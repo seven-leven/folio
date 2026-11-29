@@ -10,7 +10,7 @@ import StageMark from "../components/StageMark.astro";
 <BaseLayout
   page="sem6.html"
   title="Known Again"
-  description="Known Again: eighty-one homes in two buildings round a courtyard on Malé's old port. Design Studio VI: the group's masterplan, the artwork, the Part 3A ring and the Part 3B design."
+  description="Known Again: eighty-one homes in two buildings round a courtyard on Malé's old port. Design Studio VI: the group's masterplan, the artwork, the Part 3A ring, the Part 3B design, the Part 4A final and the film."
   shareDescription="Known Again: eighty-one homes in two buildings round a courtyard on Malé's old port. Design Studio VI."
   image="assets/img/cover-sem6.webp"
   styles={["sem6"]}
@@ -52,7 +52,8 @@ import StageMark from "../components/StageMark.astro";
           <a href="#breaking">II · Breaking</a>
           <a href="#known">III · Known</a>
           <a href="#known-again">IV · Known again</a>
-          <a href="#next">What comes next</a>
+          <a href="#final">V · The final</a>
+          <a href="#film">The film</a>
           <a href="#journal">Process journal</a>
         </div>
       </nav>
@@ -279,7 +280,7 @@ import StageMark from "../components/StageMark.astro";
           </section>
         </div>
 
-        <StageMark id="stage-development" no="02" label="Development" say="The Part 3A ring, and what the crit and the marks made of it." />
+        <StageMark id="stage-development" no="02" label="Development" say="The Part 3A ring, what the crit and the marks made of it, and the break into two buildings at Part 3B." />
         <!-- III · Known -->
         <div class="pk-act" id="known">
           <header class="pk-act__head">
@@ -408,7 +409,6 @@ import StageMark from "../components/StageMark.astro";
           </section>
         </div>
 
-        <StageMark id="stage-final" no="03" label="Final" say="Part 3B: the ring broken into two buildings, with the life inside the frame left free." />
         <!-- IV · Known again -->
         <div class="pk-act" id="known-again">
           <header class="pk-act__head">
@@ -483,14 +483,69 @@ import StageMark from "../components/StageMark.astro";
           </section>
         </div>
 
-        <section id="next" class="pk-section--tint animate-on-scroll-target">
-          <h2 data-label="Still to come">What comes next</h2>
-          <p>This page is written as the semester happens. These parts are added when they do.</p>
-          <ul class="pk-list">
-            <li><b>Part 4A · Week 15.</b> The final board, renders and the final model.</li>
-            <li><b>Looking back.</b> After the final crit.</li>
-          </ul>
-        </section>
+        <StageMark id="stage-final" no="03" label="Final" say="Part 4A: the final board, the final model, and the film." />
+        <!-- V · The final -->
+        <div class="pk-act" id="final">
+          <header class="pk-act__head">
+            <p class="pk-act__no">Part V · Final presentation, Part 4A · 26 November</p>
+            <h2 class="pk-act__title">The <em>final</em></h2>
+            <p class="pk-act__say">The frame is the engineer’s part; the rest is left free.</p>
+          </header>
+
+          <section class="animate-on-scroll-target">
+            <h2 data-label="V · Part 4A">The board</h2>
+            <p>
+              One board, eight feet by four: the problem and the concept, the plans, the sections, the
+              elevations, the exploded structure and the four views, with the model in front of it.
+            </p>
+            <figure>
+              <img src="assets/projects/sem6/4a-board.webp" alt="The Part 4A final board, eight by four feet, landscape: diagrams, plans, a perspective section, elevations, an exploded axonometric and renders" width="2400" height="1200" loading="lazy" decoding="async">
+              <figcaption>Known Again, Part 4A.</figcaption>
+            </figure>
+          </section>
+
+          <section class="animate-on-scroll-target">
+            <h2 data-label="V">Inside the frame</h2>
+            <figure>
+              <img src="assets/projects/sem6/4a-section-s1.webp" alt="Perspective section through both buildings and the courtyard, with homes, corridors, planting and people on every floor" width="2400" height="1533" loading="lazy" decoding="async">
+              <figcaption>Section S1: both buildings and the courtyard between them.</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/projects/sem6/4a-courtyard.webp" alt="The courtyard at eye level: the funa tree on its island, benches, the channels and stepping stones, the floors rising round it" width="2400" height="2056" loading="lazy" decoding="async">
+              <figcaption>The courtyard, drawn from the model.</figcaption>
+            </figure>
+          </section>
+
+          <section class="animate-on-scroll-target">
+            <h2 data-label="V · 1:150">The final model</h2>
+            <div class="pk-grid pk-grid--2">
+              <figure>
+                <img src="assets/projects/sem6/4a-model-1.webp" alt="The final model at 1:150: two white buildings, floors stepping in and out, on the model table" width="1200" height="1600" loading="lazy" decoding="async">
+              </figure>
+              <figure>
+                <img src="assets/projects/sem6/4a-model-2.webp" alt="The final model from above: the two L-shaped buildings round the courtyard" width="1200" height="1600" loading="lazy" decoding="async">
+              </figure>
+            </div>
+          </section>
+
+          <section id="film" class="animate-on-scroll-target">
+            <h2 data-label="V · Part 5A">The film</h2>
+            <p>Seven minutes, from the sea to plot B1: the group’s research and masterplan, the artwork, and how the building was made.</p>
+            <div class="pk-embed">
+              <iframe src="https://www.youtube-nocookie.com/embed/2UpaMOrCJjg" title="Known Again, the Semester VI film" loading="lazy"
+                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <p><a class="link-arrow" href="https://youtu.be/2UpaMOrCJjg" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>
+          </section>
+
+          <section class="pk-section--tint animate-on-scroll-target">
+            <h2 data-label="Looking back">Looking back</h2>
+            <p>
+              I went back to how I first saw Malé, a city of godowns. The first scheme read as claims, so I
+              made models until the ring broke in two. The frame is the engineer’s part; the rest is left free.
+            </p>
+          </section>
+        </div>
 
         <section id="journal" class="animate-on-scroll-target">
           <h2 data-label="Process journal · live from Tumblr">The studio, week by week</h2>
