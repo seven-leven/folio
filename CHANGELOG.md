@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- Coding timeline dates checked against the backed-up files and git history: the trapped knight is May 2024 (was Jun 2024); Titanic is Jun 2024 (was Jul 2025), so it moves into 2024; this portfolio is Oct 2026, when the Astro build landed (was Sep 2026), so it moves after the class book; and the full story counts 17 more projects, not 16
 - Astro 7.4.2 (from 5.18.2): the built site is byte-for-byte the same apart from whitespace in the `<head>`; the dev server's "could not be resolved" scan error is gone
 - Migration follow-ups: the homepage's "This portfolio" entry describes the Astro site; `npm run dev` sends the bare `localhost:8000/` to `/folio/`; snapshots wait for every image, so two runs of the same build always match; workflows use `actions/checkout@v7` and `actions/setup-node@v7`
 - Fonts are served from the site (`public/assets/fonts/`, `npm run fonts`) instead of Google Fonts: the same files and rules, so pages render the same, with no request to Google
