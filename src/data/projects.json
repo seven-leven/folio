@@ -4,8 +4,12 @@
     "model": {
       "file": "assets/projects/sem1/model.glb",
       "poster": "assets/projects/sem1/model-poster.webp",
-      "alt": "The reading nook model: a timber and blue-glass box with a sloped glass roof",
-      "caption": "The final SketchUp model."
+      "alt": "The reading nook as a watercolour: a box of timber bands and blue glass full of books, its door open on a lawn with stepping stones, flowers and a tree",
+      "caption": "The 2023 SketchUp model, finished in 2026 from the drawings: the books, the LED strips and the open door as drawn then; the garden, the fan and the wind are new. Press the bean bag.",
+      "look": { "style": "watercolour", "label": "Watercolour", "night": true, "tilt": true },
+      "from": "-0.5,0.5,1.15",
+      "inside": "-0.08,1.02,-0.5,0.36,0.74,1.2,66",
+      "soft": "color i03"
     }
   },
   {

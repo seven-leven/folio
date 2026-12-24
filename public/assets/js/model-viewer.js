@@ -3,8 +3,9 @@
  *
  *   <figure class="model-viewer" data-model-viewer>
  *     <div class="model-viewer__stage"> poster <img> + a [data-mv-load] button </div>
- *     <div class="model-viewer__bar"> [data-mv-view="outside|inside|above"], [data-mv-clay], [data-mv-cut],
+ *     <div class="model-viewer__bar"> [data-mv-view="outside|inside|above"], [data-mv-look], [data-mv-night], [data-mv-clay], [data-mv-cut],
  *       [data-mv-full] </div>
+ *     <div class="model-viewer__split"> [data-mv-split] (range 0–1000; the day and night look only) </div>
  *     <div class="model-viewer__cut"> [data-mv-axis="y|x|z"], [data-mv-cut-at] (range 0–1000), [data-mv-flip] </div>
  *     <a data-mv-src href="model.glb" download>…</a>   (the model to load)
  *   </figure>
@@ -12,6 +13,7 @@
  * three.js (about 1 MB) is loaded only when the visitor presses the button, through the
  * page's import map ("three", "three/addons/"), from assets/vendor/three/.
  * Models are Draco-compressed glTF (.glb), made with tools/models/ (see its README).
+ * A figure with data-look="…" draws the model like the project's killer image (model-looks.js).
  * It renders on demand (only while something moves), not every frame.
  */
 
@@ -23,6 +25,21 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 for (const fig of document.querySelectorAll("[data-model-viewer]")) {
   const button = fig.querySelector("[data-mv-load]");
   button?.addEventListener("click", () => start(fig), { once: true });
+}
+
+// A shared link can open the model straight away: sem1.html?3d#model, or ?3d=night, ?3d=inside, ?3d=night,inside
+const asked = new URLSearchParams(location.search).get("3d");
+const first = document.querySelector("[data-model-viewer]");
+if (asked !== null && first) {
+  const wait = new MutationObserver(() => {
+    if (!first.classList.contains("is-live")) return;
+    wait.disconnect();
+    for (const want of asked.split(",").filter(Boolean)) {
+      first.querySelector(want === "night" ? "[data-mv-night]" : `[data-mv-view="${CSS.escape(want)}"]`)?.click();
+    }
+  });
+  wait.observe(first, { attributes: true, attributeFilter: ["class"] });
+  first.querySelector("[data-mv-load]")?.click();
 }
 
 async function start(fig) {
@@ -83,11 +100,13 @@ async function start(fig) {
   // --- Render on demand -----------------------------------------------------------
   let queued = false;
   let tween = null;
+  let look = null; // the project's own drawing style, once the model is in
   const frame = (now) => {
     queued = false;
     if (tween) stepTween(now);
     if (controls.update() || tween) request();
-    renderer.render(scene, camera);
+    if (look?.on) look.render();
+    else renderer.render(scene, camera);
   };
   const request = () => {
     if (!queued) {
@@ -101,6 +120,7 @@ async function start(fig) {
     const { clientWidth: w, clientHeight: h } = stage;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    look?.resize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     request();
@@ -145,8 +165,35 @@ async function start(fig) {
   });
   scene.add(model);
 
+  // An open book's loose page, if the model has one, turns in the wind
+  const loose = model.getObjectByName("Page");
+  let pages = null;
+  if (loose) {
+    let print = null;
+    model.traverse((o) => {
+      if (o.isMesh && o.material.name === "Book print") print = o.material;
+    });
+    const { createPages } = await import("./model-soft.js");
+    pages = createPages({ THREE, page: loose, print: print ?? loose.material });
+    if (reduceMotion) pages.still();
+  }
+  // A desk fan: it swings, its air crosses the room, and as it passes the book it turns the pages
+  const fanHead = model.getObjectByName("Fan_head");
+  let fan = null;
+  if (fanHead && !reduceMotion) {
+    const { createFan } = await import("./model-soft.js");
+    fan = createFan({ THREE, head: fanHead, blades: model.getObjectByName("Fan_blades"), camera, room: model });
+  }
+
   // Framing from the model's size (models are exported with the floor at y = 0)
-  const box = new THREE.Box3().setFromObject(model);
+  // A "Context" object (trees, neighbours) is scenery: the views and the section cut ignore it
+  const scenery = new Set();
+  model.traverse((o) => {
+    if (/^Context/.test(o.name)) o.traverse((part) => scenery.add(part));
+  });
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  model.traverse((o) => o.isMesh && !scenery.has(o) && box.expandByObject(o));
   const size = box.getSize(new THREE.Vector3());
   const centre = box.getCenter(new THREE.Vector3());
   const span = Math.max(size.x, size.z);
@@ -163,8 +210,9 @@ async function start(fig) {
   sun.position.set(centre.x + span, box.max.y + span * 1.4, centre.z + span * 0.6);
   sun.target.position.copy(centre);
   const sc = sun.shadow.camera;
-  sc.left = sc.bottom = -span;
-  sc.right = sc.top = span;
+  const reach = scenery.size ? span * 1.7 : span; // far enough for a tree's shadow
+  sc.left = sc.bottom = -reach;
+  sc.right = sc.top = reach;
   sc.far = span * 5;
   sc.updateProjectionMatrix();
 
@@ -179,7 +227,7 @@ async function start(fig) {
   const corners = [];
   model.updateMatrixWorld(true);
   model.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || scenery.has(o)) return;
     const pos = o.geometry.attributes.position;
     const step = Math.max(1, Math.floor(pos.count / 1500));
     for (let i = 0; i < pos.count; i += step) {
@@ -225,7 +273,7 @@ async function start(fig) {
     span: Math.max(pct("x", 0.9) - pct("x", 0.1), pct("z", 0.9) - pct("z", 0.1)),
   };
   const views = {
-    outside: fitView(0.85, 0.5, 1.1),
+    outside: fitView(...(fig.dataset.from?.split(",").map(Number) ?? [0.85, 0.5, 1.1])),
     inside: {
       // From one corner of the building, looking across to the other, at seated eye height
       position: [core.x + core.span * 0.3, box.min.y + eye, core.z + core.span * 0.3],
@@ -233,17 +281,40 @@ async function start(fig) {
     },
     above: fitView(0, 1, 0.001),
   };
+  // A project can choose whose eyes "inside" is seen through: data-inside="eye x,y,z, looking at x,y,z, angle".
+  // Dragging then turns the head, rather than walking round the thing looked at
+  if (fig.dataset.inside) {
+    const n = fig.dataset.inside.split(",").map(Number);
+    const eye3 = new THREE.Vector3(...n.slice(0, 3));
+    const ahead = new THREE.Vector3(...n.slice(3, 6)).sub(eye3).setLength(0.02).add(eye3);
+    views.inside = { position: eye3.toArray(), target: ahead.toArray(), fov: n[6] ?? 40, head: true };
+  }
 
+  const FOV = camera.fov;
+  const setFov = (fov) => {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+  };
   function goTo(name, v = views[name]) {
+    controls.minDistance = 0.02;
+    controls.maxPolarAngle = v.head ? Math.PI * 0.97 : Math.PI * 0.495;
+    controls.enablePan = !v.head;
+    controls.rotateSpeed = v.head ? -0.35 : 1;
+    camera.userData.head = Boolean(v.head);
     const to = { position: new THREE.Vector3(...v.position), target: new THREE.Vector3(...v.target) };
     for (const b of fig.querySelectorAll("[data-mv-view]")) b.setAttribute("aria-pressed", b.dataset.mvView === name);
     if (reduceMotion || (!tween && !camera.userData.placed)) {
       camera.position.copy(to.position);
       controls.target.copy(to.target);
+      setFov(v.fov ?? FOV);
       camera.userData.placed = true;
       tween = null;
     } else {
-      tween = { from: { position: camera.position.clone(), target: controls.target.clone() }, to, start: -1 };
+      tween = {
+        from: { position: camera.position.clone(), target: controls.target.clone(), fov: camera.fov },
+        to: { ...to, fov: v.fov ?? FOV },
+        start: -1,
+      };
     }
     request();
   }
@@ -254,6 +325,7 @@ async function start(fig) {
     const k = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2; // ease in-out
     camera.position.lerpVectors(tween.from.position, tween.to.position, k);
     controls.target.lerpVectors(tween.from.target, tween.to.target, k);
+    setFov(tween.from.fov + (tween.to.fov - tween.from.fov) * k);
     if (t === 1) tween = null;
   }
 
@@ -284,6 +356,8 @@ async function start(fig) {
   // Ink lines on the creases, as on a drawing; made the first time clay is turned on
   let edges = null;
   const setClay = (on) => {
+    if (on) setLook(false);
+    clayBtn?.setAttribute("aria-pressed", on);
     for (const [mesh, mat] of originals) {
       mesh.material = on ? (Array.isArray(mat) ? mat.map(toClay) : toClay(mat)) : mat;
     }
@@ -292,6 +366,8 @@ async function start(fig) {
       const ink = new THREE.LineBasicMaterial({ color: 0x34322f, transparent: true, opacity: 0.45 });
       ink.clippingPlanes = planes;
       for (const mesh of originals.keys()) {
+        if (originals.get(mesh).name?.toLowerCase() === fig.dataset.soft) continue; // it moves; its lines wouldn't
+        if (pages && /^Book p/.test(originals.get(mesh).name) && mesh.parent.type === "Group" && !mesh.name) continue;
         const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 30), ink);
         mesh.add(lines);
         edges.push(lines);
@@ -302,12 +378,21 @@ async function start(fig) {
     request();
   };
   const clayBtn = fig.querySelector("[data-mv-clay]");
-  if (clayBtn?.getAttribute("aria-pressed") === "true") setClay(true);
-  clayBtn?.addEventListener("click", () => {
-    const on = clayBtn.getAttribute("aria-pressed") !== "true";
-    clayBtn.setAttribute("aria-pressed", on);
-    setClay(on);
-  });
+  clayBtn?.addEventListener("click", () => setClay(clayBtn.getAttribute("aria-pressed") !== "true"));
+
+  // The look: the model drawn like the project's killer image. On at the start when its button is
+  // pressed; clay and the look turn each other off.
+  const lookBtn = fig.querySelector("[data-mv-look]");
+  const splitRow = fig.querySelector(".model-viewer__split");
+  const setLook = (on) => {
+    if (!look || look.on === on) return;
+    if (on && clayBtn?.getAttribute("aria-pressed") === "true") setClay(false);
+    look.on = on;
+    lookBtn?.setAttribute("aria-pressed", on);
+    if (splitRow) splitRow.hidden = !on;
+    request();
+  };
+  lookBtn?.addEventListener("click", () => setLook(!look?.on));
 
   // --- Section cut --------------------------------------------------------------------
   // One plane through the model only (the ground and its shadow stay whole): horizontal for a
@@ -333,7 +418,138 @@ async function start(fig) {
     new THREE.LineBasicMaterial({ color: new THREE.Color(semColour), transparent: true, opacity: 0.9 }),
   );
   outline.visible = false;
+  outline.layers.set(1); // drawn over the look's picture, not in it
+  camera.layers.enable(1);
   scene.add(outline);
+
+  if (fig.dataset.look) {
+    const { createLook } = await import("./model-looks.js");
+    look = createLook(fig.dataset.look, {
+      THREE,
+      renderer,
+      scene,
+      camera,
+      model,
+      ground,
+      sun,
+      planes,
+      box,
+      span,
+      core,
+    });
+    look.on = false;
+    const split = fig.querySelector("[data-mv-split]");
+    // The ends of the slider are all day and all night, past the picture's corners
+    const setSplit = () => look.setSplit(1.35 - (Number(split.value) / 1000) * 1.7);
+    if (split) {
+      setSplit();
+      split.addEventListener("input", () => {
+        setSplit();
+        request();
+      });
+    }
+  }
+  let soft = null;
+  const lean = (x, y) => {
+    look.setLean(x, y);
+    soft?.tip(x, y);
+  };
+  if (look?.setLean && !reduceMotion) tiltPaint(fig, stage, lean, request);
+  // One soft part, such as a bean bag, to press
+  if (fig.dataset.soft && !reduceMotion) {
+    let mesh = null;
+    model.traverse((o) => {
+      if (o.isMesh && originals.get(o)?.name?.toLowerCase() === fig.dataset.soft) mesh = o;
+    });
+    if (mesh) {
+      const { createSoft } = await import("./model-soft.js");
+      soft = createSoft({ THREE, mesh });
+      const ray = new THREE.Raycaster();
+      const under = (e) => {
+        const r = renderer.domElement.getBoundingClientRect();
+        const at = new THREE.Vector2(
+          ((e.clientX - r.left) / r.width) * 2 - 1,
+          1 - ((e.clientY - r.top) / r.height) * 2,
+        );
+        ray.setFromCamera(at, camera);
+        const hit = ray.intersectObject(mesh, false)[0];
+        return hit ? mesh.worldToLocal(hit.point) : null;
+      };
+      let from = null;
+      renderer.domElement.addEventListener("pointermove", (e) => {
+        if (e.buttons) return;
+        const point = under(e);
+        soft.touch(point);
+        renderer.domElement.classList.toggle("is-soft", point !== null);
+      });
+      renderer.domElement.addEventListener("pointerleave", () => soft.touch(null));
+      renderer.domElement.addEventListener("pointerdown", (e) => (from = [e.clientX, e.clientY]));
+      renderer.domElement.addEventListener("pointerup", (e) => {
+        const point = from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6 ? under(e) : null;
+        if (point) soft.poke(point);
+      });
+    }
+  }
+  // A look that drifts, or a soft part, is redrawn about 30 times a second, but only while it's on the screen
+  if ((look?.drift || soft || pages || fan) && !reduceMotion) {
+    let seen = false;
+    let last = 0;
+    let slow = 0;
+    let clock = 0;
+    const tick = (t) => {
+      if (!seen) return;
+      requestAnimationFrame(tick);
+      if (t - last < 30 || !(soft || pages || fan || look?.on)) return;
+      // If the device can't keep up, draw fewer pixels: the paint hides it
+      slow = last && t - last > 62 && t - last < 1000 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 12 && renderer.getPixelRatio() > 0.8) {
+        renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * 0.75));
+        resize();
+        slow = 0;
+      }
+      const dt = Math.min(t - last, 100) / 1000;
+      clock += dt;
+      last = t;
+      if (look?.on) look.drift?.(clock);
+      soft?.step(dt);
+      const blowing = fan?.angle() ?? 0;
+      fan?.step(dt);
+      if (fan && blowing < 0.85 && fan.angle() >= 0.85) pages?.gust();
+      pages?.step(dt);
+      if (soft || pages || fan) model.userData.shape = clock;
+      request();
+    };
+    new IntersectionObserver(([entry]) => {
+      const was = seen;
+      seen = entry.isIntersecting;
+      if (seen && !was) requestAnimationFrame(tick);
+    }).observe(stage);
+  }
+  // Night, for a look that has one: it falls over a couple of seconds
+  const nightBtn = fig.querySelector("[data-mv-night]");
+  if (look?.setNight && nightBtn) {
+    nightBtn.hidden = false;
+    let dark = 0;
+    nightBtn.addEventListener("click", () => {
+      const on = nightBtn.getAttribute("aria-pressed") !== "true";
+      nightBtn.setAttribute("aria-pressed", on);
+      setLook(true);
+      let last = performance.now();
+      const fall = (t) => {
+        if ((nightBtn.getAttribute("aria-pressed") === "true") !== on) return; // pressed again meanwhile
+        dark = reduceMotion
+          ? Number(on)
+          : Math.max(0, Math.min(1, dark + ((on ? 1 : -1) * Math.max(0, t - last)) / 2200));
+        last = t;
+        look.setNight(dark * dark * (3 - 2 * dark));
+        request();
+        if (dark !== Number(on)) requestAnimationFrame(fall);
+      };
+      requestAnimationFrame(fall);
+    });
+  }
+  if (lookBtn?.getAttribute("aria-pressed") === "true") setLook(true);
+  else if (clayBtn?.getAttribute("aria-pressed") === "true") setClay(true);
 
   const cutRow = fig.querySelector(".model-viewer__cut");
   const slider = fig.querySelector("[data-mv-cut-at]");
@@ -437,6 +653,79 @@ async function start(fig) {
   fig.classList.remove("is-loading");
   fig.classList.add("is-live");
   say("");
+}
+
+/**
+ * Tipping the phone makes a look's wet paint run, while the model stays still. With a mouse, the
+ * pointer's place over the model tips it instead. The way the phone is first held counts as level,
+ * and level slowly follows a new way of holding it. iPhones ask first, so it starts from a button.
+ */
+function tiltPaint(fig, stage, setLean, request) {
+  const now = [0, 0];
+  const to = [0, 0];
+  let running = false;
+  const step = () => {
+    running = false;
+    const left = [to[0] - now[0], to[1] - now[1]];
+    now[0] += left[0] * 0.07; // slow, like something wet
+    now[1] += left[1] * 0.07;
+    setLean(...now);
+    request();
+    if (Math.hypot(...left) > 0.004) go();
+  };
+  const go = () => {
+    if (!running) {
+      running = true;
+      requestAnimationFrame(step);
+    }
+  };
+  const tip = (x, y) => {
+    to[0] = Math.max(-1, Math.min(1, x));
+    to[1] = Math.max(-1, Math.min(1, y));
+    go();
+  };
+
+  if (matchMedia("(hover: hover)").matches) {
+    stage.addEventListener("pointermove", (e) => {
+      if (e.buttons) return; // turning the model
+      const r = stage.getBoundingClientRect();
+      tip(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
+    });
+    stage.addEventListener("pointerleave", () => tip(0, 0));
+  }
+
+  const button = fig.querySelector("[data-mv-tilt]");
+  if (!button || !("DeviceOrientationEvent" in window) || !matchMedia("(pointer: coarse)").matches) return;
+  button.hidden = false;
+  let level = null;
+  const angle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const onTilt = (e) => {
+    if (e.beta === null) return;
+    // Which way is down, from the phone's own axes; unlike its angles, this has no jumps
+    const [b, g] = [(e.beta * Math.PI) / 180, (e.gamma * Math.PI) / 180];
+    const down = [Math.cos(b) * Math.sin(g), -Math.sin(b), -Math.cos(b) * Math.cos(g)];
+    const turn = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
+    const x = down[0] * Math.cos(turn) - down[1] * Math.sin(turn);
+    const y = down[0] * Math.sin(turn) + down[1] * Math.cos(turn);
+    const held = [Math.asin(Math.max(-1, Math.min(1, x))), Math.atan2(y, -down[2])];
+    level ??= held.slice();
+    level = level.map((l, i) => l + angle(held[i] - l) * 0.004);
+    tip(angle(held[0] - level[0]) / 0.6, angle(held[1] - level[1]) / 0.6); // full at about 35 degrees
+  };
+  button.addEventListener("click", async () => {
+    const on = button.getAttribute("aria-pressed") !== "true";
+    if (on && DeviceOrientationEvent.requestPermission) {
+      const answer = await DeviceOrientationEvent.requestPermission().catch(() => "denied");
+      if (answer !== "granted") return;
+    }
+    button.setAttribute("aria-pressed", on);
+    level = null;
+    if (on) window.addEventListener("deviceorientation", onTilt);
+    else {
+      window.removeEventListener("deviceorientation", onTilt);
+      tip(0, 0);
+    }
+  });
 }
 
 function fail(fig, say, err) {

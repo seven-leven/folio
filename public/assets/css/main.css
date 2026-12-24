@@ -2296,6 +2296,9 @@ html.lb-lock {
 .model-viewer__canvas:active {
   cursor: grabbing;
 }
+.model-viewer__canvas.is-soft {
+  cursor: pointer;
+}
 .model-viewer__start {
   position: absolute;
   inset: auto 0 0;
