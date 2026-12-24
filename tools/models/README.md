@@ -40,6 +40,24 @@ It runs Rhino 8 (import, export FBX, quit; FBX because Rhino's glTF writer fails
 Blender with `web-model.py`, then opens the page in headless Chrome and saves the viewer's first view as the poster. To
 retake only the poster (after changing the views in `model-viewer.js`), run `npm run model -- sem4 --poster`.
 
+## Looks, details and moving parts
+
+A `look` in the project's `model` entry draws the live model like the project's main image, with
+`public/assets/js/model-looks.js`: `watercolour`, `ink` or `daynight`. `from` and `inside` set the two views, and `soft`
+names a material to press (`model-soft.js`). See `src/lib/site.ts` for each.
+
+Semester 1's model is finished by `sem1-details.py`, from its drawings and watercolour: the open door, books, LED strips,
+fan, garden and tree. Run it after `npm run model -- sem1 …`, on that fresh file, then retake the poster:
+
+```
+blender -b --python tools/models/sem1-details.py -- public/assets/projects/sem1/model.glb
+npm run model -- sem1 --poster
+```
+
+An object named `Context …` is scenery: the views and the section cut ignore it. `Page`, `Fan head` and `Fan blades` move.
+
+`sem1.html?3d#model` opens the page with its model running; `?3d=night`, `?3d=inside` and `?3d=night,inside` work too.
+
 ## What `web-model.py` does
 
 - Drops stray objects more than 30 m from the rest (Semester 3 had one 180 m away).
