@@ -2,7 +2,7 @@
 /**
  * The 3D model viewer (public/assets/js/model-viewer.js) for a project page. Put it inside the
  * page's own section, under its own heading. The model file, poster, alt text, caption and "clay"
- * (start as a white card model) come from the page's "model" entry in src/data/projects.json; the
+ * (start as a white card model) and "look" (drawn like the project's main image) come from the page's "model" entry in src/data/projects.json; the
  * download sizes are measured at build time. Make the model and poster with
  * npm run model -- semN path/to/model.skp (or .3dm); see tools/models/README.md.
  *
@@ -18,7 +18,7 @@ interface Props {
 const { page } = Astro.props;
 const project = (await projects()).find((p) => p.page === page);
 if (!project?.model) throw new Error(`${page}: give it a "model" entry in src/data/projects.json`);
-const { file, poster, alt, caption, clay = false } = project.model;
+const { file, poster, alt, caption, clay = false, look, from, inside, soft } = project.model;
 const sizes = await modelSizes(project);
 // Written out, not JSON.stringify'd, so check.ts and the browser read the same map as always
 const importMap =
@@ -27,7 +27,15 @@ const importMap =
 
 {
   sizes && (
-    <figure class="model-viewer" data-model-viewer data-label={`3D model of ${project.title}`}>
+    <figure
+      class="model-viewer"
+      data-model-viewer
+      data-label={`3D model of ${project.title}`}
+      data-look={look?.style}
+      data-from={from}
+      data-inside={inside}
+      data-soft={soft}
+    >
       <div class="model-viewer__stage">
         <img class="model-viewer__poster" src={poster} alt={alt} width="1600" height="1000" loading="lazy" decoding="async" />
         <div class="model-viewer__start">
@@ -42,6 +50,9 @@ const importMap =
           <button type="button" data-mv-view="inside" aria-pressed="false">Inside</button>
           <button type="button" data-mv-view="above" aria-pressed="false">Above</button>
         </div>
+        {look && <button type="button" data-mv-look aria-pressed={String(!clay)}>{look.label}</button>}
+        {look?.night && <button type="button" data-mv-night aria-pressed="false" hidden>Night</button>}
+        {look?.tilt && <button type="button" data-mv-tilt aria-pressed="false" hidden>Tilt</button>}
         <button type="button" data-mv-clay aria-pressed={String(clay)}>Clay</button>
         <button type="button" data-mv-cut aria-pressed="false">Section cut</button>
         <button type="button" data-mv-full aria-pressed="false" hidden>Full screen</button>
