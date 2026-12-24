@@ -17,7 +17,21 @@ export interface Project {
   label: string;
   semester: number;
   /** A 3D model for the viewer (the Model component); paths are relative to public/ */
-  model?: { file: string; poster: string; alt: string; caption: string; clay?: boolean };
+  model?: {
+    file: string;
+    poster: string;
+    alt: string;
+    caption: string;
+    clay?: boolean;
+    /** Draws the model like the project's main image (public/assets/js/model-looks.js), under this name on its button */
+    look?: { style: "watercolour" | "ink" | "daynight"; label: string; night?: boolean; tilt?: boolean };
+    /** The direction "Outside" is seen from, "x,y,z" */
+    from?: string;
+    /** Whose eyes "Inside" is seen through: "eye x,y,z, looking at x,y,z, angle" */
+    inside?: string;
+    /** The material of a soft part to press, in lower case (model-soft.js) */
+    soft?: string;
+  };
 }
 
 let projectsCache: Promise<Project[]> | undefined;
