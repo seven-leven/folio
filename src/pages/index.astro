@@ -539,7 +539,7 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                     <!-- The full story, closed by default; its animations load only once it's opened. -->
                     <details class="code-more">
                         <summary class="code-more__toggle">
-                            <span class="code-more__closed">See the full story: 16 more projects, 2021–2026</span>
+                            <span class="code-more__closed">See the full story: 17 more projects, 2021–2026</span>
                             <span class="code-more__open">Hide the full story</span>
                         </summary>
                         <p class="code-more__intro">
@@ -781,7 +781,7 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                         </li>
 
                         <li class="tl-item reveal">
-                            <p class="tl-date"><time datetime="2024-06">Jun 2024</time></p>
+                            <p class="tl-date"><time datetime="2024-05">May 2024</time></p>
                             <div class="tl-body tl-body--split">
                                 <div class="tl-copy">
                                     <p class="tl-meta">Puzzle · Visualisation</p>
@@ -796,6 +796,29 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                                 <figure class="tl-vis">
                                     <canvas data-vis="knight" role="img" aria-label="The knight's path spiralling outward over 2,015 moves until it is trapped on square 2,084"></canvas>
                                     <figcaption>Every move, drawn live</figcaption>
+                                </figure>
+                            </div>
+                        </li>
+
+                        <li class="tl-item reveal">
+                            <p class="tl-date"><time datetime="2024-06">Jun 2024</time></p>
+                            <div class="tl-body tl-body--split">
+                                <div class="tl-copy">
+                                    <p class="tl-meta">Machine learning · Python</p>
+                                    <h4 class="tl-title">Learning machine learning on the Titanic</h4>
+                                    <p class="tl-text">
+                                        I got interested in machine learning and spent a few weeks working through an
+                                        O'Reilly book for beginners, trying the basic models one by one on Kaggle's Titanic
+                                        dataset: logistic regression, k-nearest neighbours, SVMs, random forests, gradient
+                                        boosting and a small neural network in PyTorch. Rerun in September 2026 on the same held-out
+                                        passengers, the simplest of them, logistic regression, still comes out on top.
+                                        The animation first shows how each model splits passengers on just two
+                                        features, age and fare, then the real scores.
+                                    </p>
+                                </div>
+                                <figure class="tl-vis">
+                                    <canvas data-vis="titanic" role="img" aria-label="Each model's decision regions on age and fare in turn (a straight line, nearest neighbours, a margin, voting trees, boosting rounds, a network training), then a bar chart of validation accuracy: logistic regression 84.4%, SVM 83.8%, gradient boosting 81.6%, k-nearest neighbours 81.0%, neural network 79.9%, random forest 79.3%"></canvas>
+                                    <figcaption>How each model splits, then the real scores</figcaption>
                                 </figure>
                             </div>
                         </li>
@@ -877,29 +900,6 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                         <li class="tl-chapter reveal"><p>2025–2026 · Building for real</p></li>
 
                         <li class="tl-item reveal">
-                            <p class="tl-date"><time datetime="2025-07">Jul 2025</time></p>
-                            <div class="tl-body tl-body--split">
-                                <div class="tl-copy">
-                                    <p class="tl-meta">Machine learning · Python</p>
-                                    <h4 class="tl-title">Learning machine learning on the Titanic</h4>
-                                    <p class="tl-text">
-                                        I got interested in machine learning and spent a few weeks working through an
-                                        O'Reilly book for beginners, trying the basic models one by one on Kaggle's Titanic
-                                        dataset: logistic regression, k-nearest neighbours, SVMs, random forests, gradient
-                                        boosting and a small neural network in PyTorch. Rerun in September 2026 on the same held-out
-                                        passengers, the simplest of them, logistic regression, still comes out on top.
-                                        The animation first shows how each model splits passengers on just two
-                                        features, age and fare, then the real scores.
-                                    </p>
-                                </div>
-                                <figure class="tl-vis">
-                                    <canvas data-vis="titanic" role="img" aria-label="Each model's decision regions on age and fare in turn (a straight line, nearest neighbours, a margin, voting trees, boosting rounds, a network training), then a bar chart of validation accuracy: logistic regression 84.4%, SVM 83.8%, gradient boosting 81.6%, k-nearest neighbours 81.0%, neural network 79.9%, random forest 79.3%"></canvas>
-                                    <figcaption>How each model splits, then the real scores</figcaption>
-                                </figure>
-                            </div>
-                        </li>
-
-                        <li class="tl-item reveal">
                             <p class="tl-date"><time datetime="2025-08">Aug 2025</time></p>
                             <div class="tl-body tl-body--split">
                                 <div class="tl-copy">
@@ -916,32 +916,6 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                                 <figure class="tl-vis">
                                     <canvas data-vis="radar" role="img" aria-label="A radar scope sweeps over four targets; approaching ones show a positive Doppler shift, receding ones a negative shift"></canvas>
                                     <figcaption>Range from the echo, speed from the Doppler shift</figcaption>
-                                </figure>
-                            </div>
-                        </li>
-
-                        <li class="tl-item tl-item--now reveal">
-                            <p class="tl-date"><time datetime="2026-09">Sep 2026</time></p>
-                            <div class="tl-body tl-body--split">
-                                <div class="tl-copy">
-                                    <p class="tl-meta">Web · Astro</p>
-                                    <h4 class="tl-title">This portfolio</h4>
-                                    <p class="tl-text">
-                                        The site you're reading. It's hand-written pages built with Astro on Node,
-                                        with link and asset checks in CI, a rebuild every morning that pulls in the
-                                        Tumblr journal and the illustration collection, and its own fonts and
-                                        resized images.
-                                    </p>
-                                    <div class="tl-links">
-                                        <a class="link-arrow" href="https://github.com/seven-leven/folio" target="_blank" rel="noopener noreferrer">
-                                            Source on GitHub
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
-                                        </a>
-                                    </div>
-                                </div>
-                                <figure class="tl-vis">
-                                    <canvas data-vis="pipeline" role="img" aria-label="Every push to main is built, checked and deployed to GitHub Pages"></canvas>
-                                    <figcaption>From a push to the live site</figcaption>
                                 </figure>
                             </div>
                         </li>
@@ -975,6 +949,32 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                                 <figure class="tl-vis">
                                     <img src="assets/projects/class-book/site-home.webp" alt="The class book's web edition: the title Greater Malé Region beside the cover's three triangles in red, green and blue" width="2000" height="1250" loading="lazy" decoding="async">
                                     <figcaption>The book, as a website</figcaption>
+                                </figure>
+                            </div>
+                        </li>
+
+                        <li class="tl-item tl-item--now reveal">
+                            <p class="tl-date"><time datetime="2026-10">Oct 2026</time></p>
+                            <div class="tl-body tl-body--split">
+                                <div class="tl-copy">
+                                    <p class="tl-meta">Web · Astro</p>
+                                    <h4 class="tl-title">This portfolio</h4>
+                                    <p class="tl-text">
+                                        The site you're reading. It's hand-written pages built with Astro on Node,
+                                        with link and asset checks in CI, a rebuild every morning that pulls in the
+                                        Tumblr journal and the illustration collection, and its own fonts and
+                                        resized images.
+                                    </p>
+                                    <div class="tl-links">
+                                        <a class="link-arrow" href="https://github.com/seven-leven/folio" target="_blank" rel="noopener noreferrer">
+                                            Source on GitHub
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+                                        </a>
+                                    </div>
+                                </div>
+                                <figure class="tl-vis">
+                                    <canvas data-vis="pipeline" role="img" aria-label="Every push to main is built, checked and deployed to GitHub Pages"></canvas>
+                                    <figcaption>From a push to the live site</figcaption>
                                 </figure>
                             </div>
                         </li>
