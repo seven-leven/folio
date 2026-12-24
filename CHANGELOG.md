@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- Semester 1's 3D model is sharper on phones, and tilting starts by itself where the phone allows it, or says what to do
 - Coding timeline dates checked against the backed-up files and git history: the trapped knight is May 2024 (was Jun 2024); Titanic is Jun 2024 (was Jul 2025), so it moves into 2024; this portfolio is Oct 2026, when the Astro build landed (was Sep 2026), so it moves after the class book; and the full story counts 17 more projects, not 16
 - Semester 1's 3D model is drawn as a live watercolour, like the project's main image: drifting washes that run when the phone is tipped, a night in which the nook glows like a lamp, a view from the bean bag (which squashes), pages that turn as the fan passes, and the garden outside. `sem1.html?3d#model` opens straight into it
 - Astro 7.4.2 (from 5.18.2): the built site is byte-for-byte the same apart from whitespace in the `<head>`; the dev server's "could not be resolved" scan error is gone

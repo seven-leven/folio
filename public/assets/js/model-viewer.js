@@ -423,6 +423,8 @@ async function start(fig) {
   scene.add(outline);
 
   if (fig.dataset.look) {
+    // Pen lines need more dots than plain shading: at least 1.75 to a pixel, and up to 2.5 on a phone
+    renderer.setPixelRatio(Math.max(1.75, Math.min(devicePixelRatio, 2.5)));
     const { createLook } = await import("./model-looks.js");
     look = createLook(fig.dataset.look, {
       THREE,
@@ -454,7 +456,7 @@ async function start(fig) {
     look.setLean(x, y);
     soft?.tip(x, y);
   };
-  if (look?.setLean && !reduceMotion) tiltPaint(fig, stage, lean, request);
+  if (look?.setLean) tiltPaint(fig, stage, lean, request);
   // One soft part, such as a bean bag, to press
   if (fig.dataset.soft && !reduceMotion) {
     let mesh = null;
@@ -495,28 +497,42 @@ async function start(fig) {
     let seen = false;
     let last = 0;
     let slow = 0;
+    let ticks = 0;
+    // On a phone, things move on every second drawing, as hand-drawn animation does; the paint still flows on each
+    let every = matchMedia("(pointer: coarse)").matches ? 2 : 1;
+    let owed = 0;
+    const least = Math.min(devicePixelRatio, 1.6);
     let clock = 0;
     const tick = (t) => {
       if (!seen) return;
       requestAnimationFrame(tick);
       if (t - last < 30 || !(soft || pages || fan || look?.on)) return;
-      // If the device can't keep up, draw fewer pixels: the paint hides it
-      slow = last && t - last > 62 && t - last < 1000 ? slow + 1 : Math.max(0, slow - 0.5);
-      if (slow > 12 && renderer.getPixelRatio() > 0.8) {
-        renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * 0.75));
-        resize();
+      // If the device can't keep up, first move things less often, then give up a little sharpness: never
+      // below what the screen shows anyway on a plain page
+      ticks++;
+      slow = ticks > 45 && last && t - last > 58 && t - last < 400 ? slow + 1 : Math.max(0, slow - 0.5);
+      if (slow > 20) {
         slow = 0;
+        if (every < 4) every++;
+        else if (renderer.getPixelRatio() > least) {
+          renderer.setPixelRatio(Math.max(least, renderer.getPixelRatio() * 0.85));
+          resize();
+        }
       }
       const dt = Math.min(t - last, 100) / 1000;
       clock += dt;
       last = t;
       if (look?.on) look.drift?.(clock);
-      soft?.step(dt);
-      const blowing = fan?.angle() ?? 0;
-      fan?.step(dt);
-      if (fan && blowing < 0.85 && fan.angle() >= 0.85) pages?.gust();
-      pages?.step(dt);
-      if (soft || pages || fan) model.userData.shape = clock;
+      owed += dt;
+      if ((soft || pages || fan) && ticks % every === 0) {
+        soft?.step(owed);
+        const blowing = fan?.angle() ?? 0;
+        fan?.step(owed);
+        if (fan && blowing < 0.85 && fan.angle() >= 0.85) pages?.gust();
+        pages?.step(owed);
+        model.userData.shape = clock;
+        owed = 0;
+      }
       request();
     };
     new IntersectionObserver(([entry]) => {
@@ -658,7 +674,8 @@ async function start(fig) {
 /**
  * Tipping the phone makes a look's wet paint run, while the model stays still. With a mouse, the
  * pointer's place over the model tips it instead. The way the phone is first held counts as level,
- * and level slowly follows a new way of holding it. iPhones ask first, so it starts from a button.
+ * and level follows a new way of holding it over half a minute or so. It starts by itself
+ * where the phone allows; iPhones must be asked from a tap, so there it waits for the button. If nothing arrives, it says so.
  */
 function tiltPaint(fig, stage, setLean, request) {
   const now = [0, 0];
@@ -667,8 +684,8 @@ function tiltPaint(fig, stage, setLean, request) {
   const step = () => {
     running = false;
     const left = [to[0] - now[0], to[1] - now[1]];
-    now[0] += left[0] * 0.07; // slow, like something wet
-    now[1] += left[1] * 0.07;
+    now[0] += left[0] * 0.1; // slow, like something wet
+    now[1] += left[1] * 0.1;
     setLean(...now);
     request();
     if (Math.hypot(...left) > 0.004) go();
@@ -680,12 +697,12 @@ function tiltPaint(fig, stage, setLean, request) {
     }
   };
   const tip = (x, y) => {
-    to[0] = Math.max(-1, Math.min(1, x));
-    to[1] = Math.max(-1, Math.min(1, y));
+    to[0] = Math.max(-1.3, Math.min(1.3, x));
+    to[1] = Math.max(-1.3, Math.min(1.3, y));
     go();
   };
 
-  if (matchMedia("(hover: hover)").matches) {
+  if (matchMedia("(hover: hover)").matches && !reduceMotion) {
     stage.addEventListener("pointermove", (e) => {
       if (e.buttons) return; // turning the model
       const r = stage.getBoundingClientRect();
@@ -697,10 +714,15 @@ function tiltPaint(fig, stage, setLean, request) {
   const button = fig.querySelector("[data-mv-tilt]");
   if (!button || !("DeviceOrientationEvent" in window) || !matchMedia("(pointer: coarse)").matches) return;
   button.hidden = false;
+  const note = fig.querySelector("[data-mv-note]");
+  const tell = (text) => note && (note.textContent = text);
   let level = null;
+  let felt = false;
   const angle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const onTilt = (e) => {
     if (e.beta === null) return;
+    if (!felt) tell("");
+    felt = true;
     // Which way is down, from the phone's own axes; unlike its angles, this has no jumps
     const [b, g] = [(e.beta * Math.PI) / 180, (e.gamma * Math.PI) / 180];
     const down = [Math.cos(b) * Math.sin(g), -Math.sin(b), -Math.cos(b) * Math.cos(g)];
@@ -709,22 +731,45 @@ function tiltPaint(fig, stage, setLean, request) {
     const y = down[0] * Math.sin(turn) + down[1] * Math.cos(turn);
     const held = [Math.asin(Math.max(-1, Math.min(1, x))), Math.atan2(y, -down[2])];
     level ??= held.slice();
-    level = level.map((l, i) => l + angle(held[i] - l) * 0.004);
-    tip(angle(held[0] - level[0]) / 0.6, angle(held[1] - level[1]) / 0.6); // full at about 35 degrees
+    level = level.map((l, i) => l + angle(held[i] - l) * 0.0006);
+    tip(angle(held[0] - level[0]) / 0.3, angle(held[1] - level[1]) / 0.42); // full at 17 and 24 degrees
   };
-  button.addEventListener("click", async () => {
-    const on = button.getAttribute("aria-pressed") !== "true";
-    if (on && DeviceOrientationEvent.requestPermission) {
-      const answer = await DeviceOrientationEvent.requestPermission().catch(() => "denied");
-      if (answer !== "granted") return;
-    }
-    button.setAttribute("aria-pressed", on);
+  const turnOn = () => {
+    button.setAttribute("aria-pressed", true);
     level = null;
-    if (on) window.addEventListener("deviceorientation", onTilt);
-    else {
-      window.removeEventListener("deviceorientation", onTilt);
-      tip(0, 0);
+    felt = false;
+    window.addEventListener("deviceorientation", onTilt);
+    setTimeout(() => {
+      if (!felt && button.getAttribute("aria-pressed") === "true") {
+        tell("No motion data from this phone. If this opened inside another app, open the page in Safari or Chrome.");
+      }
+    }, 2500);
+  };
+  const turnOff = () => {
+    button.setAttribute("aria-pressed", false);
+    window.removeEventListener("deviceorientation", onTilt);
+    tell("");
+    tip(0, 0);
+  };
+  const mustAsk = typeof DeviceOrientationEvent.requestPermission === "function";
+  button.addEventListener("click", async () => {
+    if (button.getAttribute("aria-pressed") === "true") return turnOff();
+    if (mustAsk) {
+      const answer = await DeviceOrientationEvent.requestPermission().catch(() => "denied");
+      if (answer !== "granted") {
+        tell("Motion access was refused. Close this tab, open the link again, tap Tilt and choose Allow.");
+        return;
+      }
     }
+    turnOn();
+  });
+  if (reduceMotion) return;
+  // Where asking isn't needed, or was answered before, this is granted without a tap
+  const ready = mustAsk ? DeviceOrientationEvent.requestPermission().catch(() => "ask") : Promise.resolve("granted");
+  ready.then((answer) => {
+    if (button.getAttribute("aria-pressed") === "true") return;
+    if (answer === "granted") turnOn();
+    else tell("Tap Tilt, choose Allow, then tip your phone: the paint runs.");
   });
 }
 

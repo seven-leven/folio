@@ -2296,6 +2296,14 @@ html.lb-lock {
 .model-viewer__canvas:active {
   cursor: grabbing;
 }
+.model-viewer__note {
+  margin: 0.6rem 0 0;
+  color: var(--sem-text, var(--ink));
+  font: 500 0.85rem/1.45 var(--font-sans);
+}
+.model-viewer__note:empty {
+  display: none;
+}
 .model-viewer__canvas.is-soft {
   cursor: pointer;
 }
