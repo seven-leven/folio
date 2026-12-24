@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- Semester 5 has its 3D model: the floating house drawn live as a paper collage like its section render, with a slider that slices the whole house down to the section, furnished rooms, moorings, corals and neighbours. `sem5.html?3d=section#model` opens it already sliced
 - Semester 1's 3D model is sharper on phones, and tilting starts by itself where the phone allows it, or says what to do
 - Coding timeline dates checked against the backed-up files and git history: the trapped knight is May 2024 (was Jun 2024); Titanic is Jun 2024 (was Jul 2025), so it moves into 2024; this portfolio is Oct 2026, when the Astro build landed (was Sep 2026), so it moves after the class book; and the full story counts 17 more projects, not 16
 - Semester 1's 3D model is drawn as a live watercolour, like the project's main image: drifting washes that run when the phone is tipped, a night in which the nook glows like a lamp, a view from the bean bag (which squashes), pages that turn as the fan passes, and the garden outside. `sem1.html?3d#model` opens straight into it

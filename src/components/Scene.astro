@@ -1,0 +1,46 @@
+---
+/**
+ * A project's 3D model as a live drawing, with a slider that slices the whole building down to its section
+ * (public/assets/js/scene.js and scenes/). Put it inside the page's own section, under its own heading.
+ * The scene's name, pack, poster, alt text and caption come from the page's "scene" entry in
+ * src/data/projects.json; the download size is measured at build time. See tools/scenes/README.md.
+ */
+import { projects, sceneSize } from "../lib/site.ts";
+
+interface Props {
+  /** The page's file name in the built site, e.g. "sem5.html" */
+  page: string;
+}
+const { page } = Astro.props;
+const project = (await projects()).find((p) => p.page === page);
+if (!project?.scene) throw new Error(`${page}: give it a "scene" entry in src/data/projects.json`);
+const { name, poster, alt, caption } = project.scene;
+const size = await sceneSize(project);
+// Written out, as in Model.astro
+const importMap =
+  '{"imports": {"three": "./assets/vendor/three/three.module.min.js", "three/addons/": "./assets/vendor/three/addons/"}}';
+---
+
+<figure class="model-viewer" data-scene={name} data-label={alt}>
+  <div class="model-viewer__stage">
+    <img class="model-viewer__poster" src={poster} alt={alt} width="1600" height="1000" loading="lazy" decoding="async" />
+    <div class="model-viewer__start">
+      <button type="button" class="model-viewer__load" data-mv-load>Explore in 3D</button>
+      <span class="model-viewer__size">{size}, loads on click</span>
+      <p class="model-viewer__status" data-mv-status role="status"></p>
+    </div>
+  </div>
+  <div class="model-viewer__bar">
+    <label class="model-viewer__slider">
+      <span>Whole</span>
+      <input type="range" min="0" max="1" step="0.001" value="0" data-scene-slice aria-label="Slice from the whole building to the section" />
+      <span>Section</span>
+    </label>
+    <button type="button" data-mv-tilt aria-pressed="false" hidden>Tilt</button>
+    <button type="button" data-mv-full hidden>Full screen</button>
+  </div>
+  <p class="model-viewer__note" data-mv-note role="status"></p>
+  <figcaption>{caption} Drag to turn it, scroll or pinch to zoom, and slide to slice it.</figcaption>
+</figure>
+<script type="importmap" is:inline set:html={importMap} />
+<script type="module" src="assets/js/scene.js" is:inline></script>

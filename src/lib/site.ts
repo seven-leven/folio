@@ -32,6 +32,14 @@ export interface Project {
     /** The material of a soft part to press, in lower case (model-soft.js) */
     soft?: string;
   };
+  /** The model as a live drawing (the Scene component); paths are relative to public/ */
+  scene?: {
+    /** The module in public/assets/js/scenes/, and its pack in assets/projects/<name>/scene.pack */
+    name: "sem5";
+    poster: string;
+    alt: string;
+    caption: string;
+  };
 }
 
 let projectsCache: Promise<Project[]> | undefined;
@@ -80,4 +88,19 @@ export async function modelSizes(project: Project): Promise<{ model: string; vie
     (await totalSize(new URL("assets/vendor/three/", PUBLIC))) +
     (await stat(new URL("assets/js/model-viewer.js", PUBLIC))).size;
   return { model: megabytes(model), viewer: megabytes(viewer + model) };
+}
+
+/** What a visitor downloads for a project's drawn scene: its pack, its scripts and the part of three.js they use. */
+export async function sceneSize(project: Project): Promise<string> {
+  const name = project.scene?.name;
+  const files = [
+    `assets/projects/${name}/scene.pack`,
+    `assets/js/scenes/${name}.js`,
+    "assets/js/scenes/stage.js",
+    "assets/vendor/three/three.module.min.js",
+    "assets/vendor/three/three.core.js",
+    "assets/vendor/three/addons/controls/OrbitControls.js",
+  ];
+  const sizes = await Promise.all(files.map(async (f) => (await stat(new URL(f, PUBLIC))).size));
+  return megabytes(sizes.reduce((a, b) => a + b, 0));
 }
