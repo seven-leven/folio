@@ -25,6 +25,7 @@ const PALETTES = {
     [/^air$/i, "#ffffff", 0.62], // the fan's breeze, in white
     [/blade|petal|flower eye/i, null, 1, 92], // the garden: paint only, no pen
     [/leaf|bark/i, null, 1, 96], // the tree: brush dabs, no pen
+    [/^book /i, null, 1, 97], // the books: colour alone
     [/glass/i, "#86cde3", 0.2],
     [/floor dark/i, "#a9553a", 1, 94], // the outer bands: swirling grain,
     [/floor light/i, "#dcb25f", 1, 94],
@@ -117,7 +118,9 @@ const COMMON = /* glsl */ `
       float top = max(c.w, max(a.w, b.w));
       if (top == 0.0) continue;
       vec3 id = abs(vec3(a.z, b.z, c.z));
-      if (any(lessThan(abs(id - 92.0), vec3(0.5))) || any(lessThan(abs(id - 96.0), vec3(0.5)))) continue; // no pen on the garden or the tree
+      // A line belongs to whatever is nearest; the garden, the tree and the books are painted without any
+      float whose = a.w == top ? id.x : b.w == top ? id.y : id.z;
+      if (abs(whose - 92.0) < 0.5 || abs(whose - 96.5) < 0.9) continue;
       float jump = abs(a.w + b.w - 2.0 * c.w) / top;
       line = max(line, smoothstep(0.006, 0.02, jump));
       // In ink, also where one material meets another (a window in its wall), except round solid ink
