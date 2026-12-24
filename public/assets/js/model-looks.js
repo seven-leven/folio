@@ -78,7 +78,7 @@ const COMMON = /* glsl */ `
   uniform sampler2D tMirror; // the model upside down under a mirror floor, and its geometry
   uniform sampler2D tMirrorInfo;
   uniform sampler2D tLight;  // the look's second pass (light, or night)
-  uniform vec2 uSize;        // in CSS pixels, so lines are the same weight on every screen
+  uniform vec2 uSize;        // in the drawing's own pixels (see resize), so lines keep their weight on every screen
   uniform mat4 uUnproject;
   uniform mat4 uCamera;
   uniform vec3 uCentre;      // middle of the model, on the ground
@@ -665,6 +665,7 @@ export function createLook(name, { THREE, renderer, scene, camera, model, ground
   // The model's own passes are only drawn again when the view or the section cut has moved, so a
   // drifting wash costs one full-screen drawing a frame
   let drawn = "";
+  let shadowed = null;
   function render() {
     camera.updateMatrixWorld();
     const cuts = planes.flatMap((p) => [...p.normal.toArray(), p.constant]);
@@ -692,6 +693,11 @@ export function createLook(name, { THREE, renderer, scene, camera, model, ground
 
   function drawModel() {
     const kept = { shadows: renderer.shadowMap.autoUpdate, env: scene.environmentIntensity, ground: ground.visible };
+    // What moves is small: the shadows are only worked out again when the section cut changes
+    const cut = planes.map((p) => p.normal.toArray().join() + p.constant).join();
+    renderer.shadowMap.autoUpdate = false;
+    if (cut !== shadowed) renderer.shadowMap.needsUpdate = true;
+    shadowed = cut;
     camera.layers.set(0);
 
     if (name === "watercolour") {
@@ -755,22 +761,37 @@ export function createLook(name, { THREE, renderer, scene, camera, model, ground
 
   function resize(width, height) {
     const ratio = renderer.getPixelRatio();
-    for (const t of [info, paint, second, mirror, mirrorInfo])
-      t?.setSize(Math.round(width * ratio), Math.round(height * ratio));
-    sheet.uniforms.uSize.value.set(width, height);
+    // Washes are soft, so the watercolour's can be painted small; only the pen's texture needs every dot
+    const wash = name === "watercolour" ? Math.min(1, Math.max(0.55, 1000 / (width * ratio))) : 1;
+    for (const [t, scale] of [
+      [info, 1],
+      [paint, wash],
+      [second, wash],
+      [mirror, wash],
+      [mirrorInfo, Math.max(wash, 0.75)],
+    ])
+      t?.setSize(Math.round(width * ratio * scale), Math.round(height * ratio * scale));
+    // The pen and brush are sized for a sheet about 950 wide; a smaller picture is the same drawing, shrunk
+    const shrink = Math.min(2.4, Math.max(1, 950 / width));
+    sheet.uniforms.uSize.value.set(width * shrink, height * shrink);
   }
 
-  const setLean = name !== "daynight" ? (x, y) => (drift ? lean : sheet.uniforms.uLean.value).set(x, y) : null;
+  const setLean =
+    name === "daynight"
+      ? null
+      : (x, y) => {
+          lean.set(x, y);
+          sheet.uniforms.uLean.value.set(x + sway.x, y + sway.y);
+        };
   // Wet paint is never quite still: the sheet rocks a little on its own, and tipping it adds to that
   const lean = new THREE.Vector2();
+  const sway = new THREE.Vector2();
   const drift =
     name === "watercolour"
       ? (seconds) => {
           sheet.uniforms.uTime.value = seconds;
-          sheet.uniforms.uLean.value.set(
-            lean.x + 0.26 * Math.sin(seconds * 0.31),
-            lean.y + 0.2 * Math.sin(seconds * 0.23 + 1.3),
-          );
+          sway.set(0.26 * Math.sin(seconds * 0.31), 0.2 * Math.sin(seconds * 0.23 + 1.3));
+          sheet.uniforms.uLean.value.set(lean.x + sway.x, lean.y + sway.y);
         }
       : null;
   const setNight = name === "watercolour" ? (x) => (sheet.uniforms.uNight.value = x) : null;

@@ -69,6 +69,7 @@ const importMap =
         </label>
         <button type="button" data-mv-flip>Flip</button>
       </div>
+      {look?.tilt && <p class="model-viewer__note" data-mv-note role="status" />}
       <figcaption>
         {caption} Drag to turn it, scroll or pinch to zoom, and right-drag or use two fingers to move.
         <a data-mv-src href={file} download>Download the model (.glb, {sizes.model})</a>
