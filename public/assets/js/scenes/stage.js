@@ -117,8 +117,8 @@ export function run({ stage, renderer, resize, frame, lighter }) {
     count = slow = 0;
   };
   const play = () => renderer.setAnimationLoop(seen && !document.hidden ? tick : null);
-  new IntersectionObserver(([e]) => {
-    seen = e.isIntersecting;
+  new IntersectionObserver((entries) => {
+    seen = entries.at(-1).isIntersecting; // several may arrive at once: the last is now
     play();
   }).observe(stage);
   document.addEventListener("visibilitychange", play);
