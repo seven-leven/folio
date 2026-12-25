@@ -1,0 +1,82 @@
+/* Malé's building rules in 3D: the 2024 booklet's language (a colour per chapter, rounded clause
+   boxes, right-angled leaders ending in a ring, thin sketched buildings), redrawn. */
+.project-rules { background: #fff; --ink-line: #23262b; font-family: var(--font-book); }
+[data-tone="blue"] { --tone: #1c4da4; --tint: #e9effa; }
+[data-tone="green"] { --tone: #2f8a23; --tint: #e9f6e6; }
+[data-tone="red"] { --tone: #c21d23; --tint: #fbeaea; }
+[data-tone="amber"] { --tone: #b86e00; --tint: #fef3e0; }
+.ru-hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem 4rem; align-items: end; padding: 6.4rem 3vw 1.8rem; max-width: 1600px; margin: auto; }
+.ru-hero h1 { font: 400 clamp(2.1rem, 3.6vw, 3.3rem)/1.05 var(--font-book); letter-spacing: -0.015em; margin: 0; max-width: 20ch; text-wrap: balance; }
+.ru-kicker { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.8rem; }
+.ru-lead { font-size: 1.12rem; line-height: 1.55; color: var(--ink-2); margin: 0; max-width: 52ch; }
+.project-rules .ru { border-block: 1px solid #dcdfe4; padding: 0; scroll-margin-top: -12px; }
+.ru-toc { display: flex; padding: 0 3vw; border-bottom: 1px solid #dcdfe4; overflow-x: auto; scrollbar-width: none; }
+.ru-toc button { flex: 1 0 auto; display: grid; gap: 0.55rem; padding: 0.9rem 0.6rem 0.8rem 0; background: none; border: 0; font: 500 1rem var(--font-book); color: #565c66; text-align: left; cursor: pointer; white-space: nowrap; }
+/* the booklet's contents line, ending in a ring */
+.ru-toc i { display: block; height: 2px; background: var(--tone); opacity: 0.35; position: relative; margin-right: 12px; }
+.ru-toc i::after { content: ""; position: absolute; right: -11px; top: -5px; width: 8px; height: 8px; border: 2px solid var(--tone); border-radius: 50%; background: #fff; }
+.ru-toc button:hover, .ru-toc [aria-pressed="true"] { color: var(--ink); }
+.ru-toc button:hover i, .ru-toc [aria-pressed="true"] i { opacity: 1; }
+.ru-toc [aria-pressed="true"] i::after { background: var(--tone); }
+.ru-toc button:focus-visible, .ru-controls :focus-visible, .ru-stage canvas:focus-visible { outline: 2px solid var(--tone); outline-offset: -2px; }
+.ru-stage { position: relative; height: clamp(470px, calc(100vh - 275px), 860px); overflow: hidden; }
+.ru-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+.ru-stage canvas:active { cursor: grabbing; }
+.ru-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ru-leaders path { fill: none; stroke: var(--tone); stroke-width: 1.75; }
+.ru-leaders circle { fill: #fff; stroke: var(--tone); stroke-width: 2; }
+.ru-leaders text { fill: var(--tone); font: 700 11px var(--font-book); text-anchor: middle; }
+.ru-stage h2 { position: absolute; left: 3vw; top: 1.2rem; margin: 0; font: 400 2rem/1 var(--font-book); pointer-events: none; }
+.ru-cards { position: absolute; top: 0; bottom: 0; width: min(270px, 23vw); pointer-events: none; }
+.ru-cards--l { left: 3vw; } .ru-cards--r { right: 3vw; }
+.ru-card { position: absolute; left: 0; right: 0; transition: top 0.35s ease-out; border: 2px solid var(--tone); border-radius: 16px; background: #fff; padding: 0.75rem 0.95rem 0.85rem; font-size: 0.98rem; line-height: 1.4; color: var(--ink-2); pointer-events: auto; }
+.ru-card b { display: block; color: var(--ink); font-size: 1.05rem; line-height: 1.25; margin-bottom: 0.25rem; }
+.ru-card small { display: block; color: var(--tone); font-size: 0.85rem; font-weight: 600; margin-top: 0.4rem; }
+.ru-card em { font-style: normal; font-weight: 700; color: var(--tone); white-space: nowrap; }
+.ru-card.is-off { border-color: #c5c9d0; color: #6b7079; }
+.ru-card table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; margin-top: 0.3rem; }
+.ru-card td { padding: 0.14rem 0.35rem; } .ru-card td:last-child { text-align: right; }
+.ru-card tr.on { background: var(--tint); color: var(--tone); font-weight: 700; }
+.ru-bar { display: grid; grid-template-columns: 1fr minmax(320px, 34%); border-top: 1px solid #dcdfe4; }
+.ru-controls { display: flex; flex-wrap: wrap; gap: 1.1rem 2.4rem; padding: 1.3rem 3vw; align-items: end; }
+.ru-controls label { flex: 1 1 180px; max-width: 300px; display: grid; gap: 0.35rem; font-size: 0.98rem; }
+.ru-controls label span { display: flex; justify-content: space-between; gap: 1rem; }
+.ru-controls output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ru-controls input[type="range"] { width: 100%; height: 24px; accent-color: var(--tone); cursor: pointer; }
+.ru-controls .ru-check { flex: 0 0 auto; display: flex; align-items: center; gap: 0.5rem; min-height: 24px; cursor: pointer; }
+.ru-controls input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--tone); }
+.ru-answer { background: var(--tint); padding: 1.1rem 3vw 1.2rem 1.6rem; }
+.ru-answer strong { display: block; font: 400 2.3rem/1.05 var(--font-book); color: var(--tone); font-variant-numeric: tabular-nums; }
+.ru-answer p { margin: 0.35rem 0 0; font-size: 1rem; line-height: 1.4; color: var(--ink-2); }
+.ru-fallback { position: absolute; inset: auto 30% 45%; text-align: center; }
+.project-rules .ru-notes { padding: 3.5rem 3vw 5rem; max-width: 1600px; margin: auto; }
+.project-rules .ru-notes h2 { font: 400 1.7rem var(--font-book); margin: 0 0 0.6rem; }
+.project-rules .ru-notes p { max-width: 68ch; line-height: 1.6; margin: 0 0 0.8rem; color: var(--ink-2); }
+.project-rules .ru-fines { padding: 4rem 3vw 0; max-width: 1600px; margin: auto; display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.6rem 4rem; }
+.ru-fines h2 { grid-column: 1 / -1; font: 400 1.7rem var(--font-book); margin: 0; }
+.ru-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem 3rem; align-content: start; }
+.ru-flow li { position: relative; border: 2px solid var(--tone); border-radius: 16px; padding: 0.75rem 0.95rem 0.85rem; line-height: 1.4; color: var(--ink-2); background: #fff; }
+.ru-flow b { display: block; color: var(--ink); font-size: 1.05rem; }
+.ru-flow small { display: block; color: var(--tone); font-size: 0.85rem; font-weight: 600; margin-top: 0.4rem; }
+.ru-flow li:not(:last-child)::after { content: ""; position: absolute; border: 0 solid var(--tone); }
+.ru-flow li:nth-child(1)::after { left: 100%; top: 50%; width: 3rem; border-top-width: 2px; }
+.ru-flow li:nth-child(2)::after { top: 100%; left: 50%; height: 2.2rem; border-left-width: 2px; }
+.ru-flow li:nth-child(3) { order: 4; } .ru-flow li:nth-child(4) { order: 3; }
+.ru-flow li:nth-child(3)::after { right: 100%; top: 50%; width: 3rem; border-top-width: 2px; }
+.ru-fines table { width: 100%; border-collapse: collapse; font-size: 1rem; align-self: start; font-variant-numeric: tabular-nums; }
+.ru-fines th { text-align: left; font-weight: 600; } .ru-fines :is(th, td) { padding: 0.6rem 0; border-bottom: 1px solid #dcdfe4; }
+.ru-fines :is(th, td):last-child { text-align: right; } .ru-fines td:last-child { color: var(--tone); font-weight: 700; }
+@media (max-width: 900px) {
+  .project-rules .ru-fines, .ru-flow { grid-template-columns: 1fr; } .project-rules .ru-fines { padding: 3rem 5vw 0; } .project-rules .ru-notes { padding-inline: 5vw; }
+  .ru-flow li:nth-child(n) { order: 0; } .ru-flow li:nth-child(n):not(:last-child)::after { top: 100%; left: 50%; right: auto; width: 0; height: 2.2rem; border-width: 0 0 0 2px; }
+
+  .ru-hero { grid-template-columns: 1fr; padding-top: 6rem; }
+  .ru-toc button { padding-right: 0.9rem; }
+  .ru-stage { height: auto; display: grid; grid-template-columns: 1fr; gap: 0.8rem; padding-bottom: 1.2rem; }
+  .ru-stage canvas, .ru-leaders { position: relative; inset: auto; height: 56vh; grid-area: 1 / 1; }
+  .ru-cards, .ru-cards--r { position: static; width: auto; padding: 0 5vw; display: grid; gap: 0.8rem; }
+  .ru-card { position: relative; top: auto; padding-left: 2.7rem; }
+  .ru-card::before { content: attr(data-n); position: absolute; left: 0.75rem; top: 0.8rem; width: 1.3rem; height: 1.3rem; border: 2px solid var(--tone); border-radius: 50%; color: var(--tone); font: 700 0.8rem/1.3rem var(--font-book); text-align: center; }
+  .ru-bar { grid-template-columns: 1fr; } .ru-controls { padding: 1.2rem 5vw; } .ru-answer { padding: 1.1rem 5vw; order: -1; }
+  .ru-stage h2 { left: 5vw; font-size: 1.6rem; }
+}

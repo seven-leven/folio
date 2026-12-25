@@ -1,0 +1,101 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+
+const importMap =
+  '{"imports": {"three": "./assets/vendor/three/three.module.min.js", "three/addons/": "./assets/vendor/three/addons/"}}';
+const chapters = [
+  ["height", "Building height", "blue"],
+  ["tall", "Taller buildings", "green"],
+  ["air", "Light and ventilation", "red"],
+  ["road", "Over the road", "amber"],
+  ["guard", "Guardrails", "blue"],
+  ["mezz", "Mezzanine", "green"],
+  ["park", "Parking", "red"],
+  ["other", "Everything else", "amber"],
+];
+---
+
+<BaseLayout
+  page="code-male-rules.html"
+  title="Malé's Building Rules in 3D"
+  description="The Malé planning regulation as a building you can change: set the road, the plot and the rooms, and see what the rules allow."
+  image="assets/projects/male-rules/taller-buildings.webp"
+  styles={["rules"]}
+  bodyClass="project-page pk project-rules"
+>
+  <Navbar page="code-male-rules.html" active="coding" />
+  <main>
+    <header class="ru-hero">
+      <div>
+        <p class="ru-kicker">2024 to 2026 · A class booklet, made interactive</p>
+        <h1>What can you build on a plot in Malé?</h1>
+      </div>
+      <p class="ru-lead">
+        In 2024 our class illustrated the Malé planning regulation as a twelve-page booklet. This is the same
+        booklet with the drawings built in 3D, plus the rules for taller buildings. Change the road, the plot or the room, and the rules answer.
+      </p>
+    </header>
+
+    <section class="ru" data-rules data-tone="blue" aria-label="The regulation in 3D">
+      <nav class="ru-toc" aria-label="Chapters">
+        {
+          chapters.map(([id, name, tone], i) => (
+            <button type="button" data-ch={id} data-tone={tone} aria-pressed={i === 0 ? "true" : "false"}>
+              <span>{name}</span>
+              <i aria-hidden="true" />
+            </button>
+          ))
+        }
+      </nav>
+      <div class="ru-stage">
+        <canvas tabindex="0" aria-label="3D drawing. Drag, or use the left and right arrow keys, to turn it." data-canvas></canvas>
+        <svg class="ru-leaders" aria-hidden="true" data-leaders></svg>
+        <h2 data-title>Building height</h2>
+        <div class="ru-cards ru-cards--l" data-left></div>
+        <div class="ru-cards ru-cards--r" data-right></div>
+        <p class="ru-fallback" data-fallback hidden>The 3D drawing needs WebGL, which this browser has turned off. The rules still update below.</p>
+      </div>
+      <div class="ru-bar">
+        <div class="ru-controls" data-controls></div>
+        <div class="ru-answer" role="status" data-answer></div>
+      </div>
+    </section>
+
+    <section class="ru-fines" data-tone="blue">
+      <h2>If a building breaks the rules</h2>
+      <ol class="ru-flow">
+        <li><b>It gets reported</b>Someone sees a problem and reports it to the ministry.<small>Clause 12.7</small></li>
+        <li><b>The ministry can order people out</b>The order goes to the owner, who has to tell the tenants.<small>Clause 12.8</small></li>
+        <li><b>The owner can object</b>They have two weeks to send a structural engineer's report.<small>Clause 12.10</small></li>
+        <li><b>Pay, redraw, repair</b>The owner pays the fine, submits new drawings and fixes the building.<small>Clause 12.7</small></li>
+      </ol>
+      <table>
+        <thead><tr><th>What was broken</th><th>Fine, MVR</th></tr></thead>
+        <tbody>
+          <tr><td>Section 1.1 or 1.2</td><td>100 per m²</td></tr>
+          <tr><td>The rest of section 1</td><td>1,000 to 75,000</td></tr>
+          <tr><td>Section 3, foundations</td><td>50,000 to 1,000,000</td></tr>
+          <tr><td>The rest of section 3</td><td>5,000 to 150,000</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="ru-notes">
+      <h2>About the numbers</h2>
+      <p>
+        Heights, taller buildings, projections over the road, guardrails and parking follow the gazetted Malé
+        Planning Regulation (2015/R-192) with its amendments up to 2019. The other chapters follow our booklet.
+        This is a study aid: for a real project, the official Dhivehi text decides.
+      </p>
+      <p>
+        The drawing assumes a rectangular plot in Malé with neighbours on three sides, storeys of 3 m, and a
+        building that fills whatever the rules leave.
+      </p>
+    </section>
+  </main>
+  <Footer />
+  <script type="importmap" is:inline set:html={importMap} />
+  <script type="module" src="assets/js/male-rules.js" is:inline></script>
+</BaseLayout>
