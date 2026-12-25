@@ -1,0 +1,302 @@
+/* Page styles for sem5-build.html, on top of sem5.css. */
+
+.project-yield .bd-title {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+}
+.bd-hero {
+  max-width: 560px;
+}
+.project-yield .bd-hero img {
+  border-radius: var(--radius);
+}
+.bd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.yr-hero__text .yr-facts {
+  margin-top: 1.75rem;
+}
+.project-yield .bd-aside {
+  max-width: 68ch;
+  margin-top: 2.5rem;
+  padding-left: 1rem;
+  border-left: 3px solid var(--yr-lagoon);
+}
+.project-yield .yr-bigquote {
+  text-wrap: balance;
+}
+.bd-back {
+  margin-top: 2.5rem;
+}
+
+/* What people said -> what changed */
+.bd-said {
+  margin: 0;
+  border-top: 1px solid var(--yr-ink);
+}
+.bd-said div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem clamp(1.5rem, 5vw, 4rem);
+  padding: 1.3rem 0;
+  border-bottom: 1px solid var(--yr-line);
+}
+.bd-said dt {
+  font-family: var(--yr-quote);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--yr-ink);
+}
+.bd-said dd {
+  margin: 0;
+  font-size: 1.07rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--yr-deep);
+}
+
+/* The hull that was turned down, and the one that wasn't */
+.bd-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 5vw, 4rem);
+  margin-top: clamp(2.5rem, 6vw, 4rem);
+}
+.project-yield .bd-choice h3 {
+  margin-bottom: 0.6rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.project-yield .bd-choice__no h3 {
+  color: var(--yr-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+/* Approvals, drawn to scale: each step is as wide as its longest run of weeks */
+.bd-gates {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bd-gates li {
+  flex: var(--max) 1 0;
+  min-width: 0;
+}
+.bd-gates__bar {
+  display: block;
+  height: 26px;
+  margin-bottom: 1rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--yr-deep) calc(var(--min) / var(--max) * 100%), var(--yr-mist) 0);
+}
+.project-yield .bd-gates h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.project-yield .bd-gates p {
+  margin: 0.3rem 0 0;
+  padding-right: 0.8rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.project-yield .bd-gates .bd-gates__weeks {
+  font-weight: 600;
+  color: var(--yr-deep);
+}
+
+/* Twelve weeks: the picture, and the chart that drives it */
+.bd-weeks {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+.bd-weeks__view {
+  margin: 0;
+}
+.bd-weeks__stack {
+  position: relative;
+  aspect-ratio: 1240 / 1086;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #dfddc9;
+}
+.project-yield .bd-weeks__stack img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  opacity: 0;
+  /* The one leaving waits underneath, so the paper never shows through. */
+  transition: opacity 0s 0.45s;
+}
+.project-yield .bd-weeks__stack img.is-on {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+.bd-weeks figcaption {
+  min-height: 5.6em;
+  margin-top: 0.9rem;
+  line-height: 1.55;
+  color: var(--yr-text);
+}
+.bd-weeks figcaption b {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--yr-ink);
+}
+.bd-chart {
+  --week: 12;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(7.6rem, 1.1fr) repeat(12, minmax(0, 1fr));
+  row-gap: 4px;
+  align-items: center;
+}
+.bd-chart__now {
+  grid-column: calc(var(--week) + 1);
+  grid-row: 1 / 10;
+  align-self: stretch;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--yr-lagoon) 22%, transparent);
+}
+.bd-chart__label {
+  grid-column: 1;
+  min-height: 40px;
+  padding: 0 0.6rem 0 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  color: var(--yr-text);
+  text-align: left;
+}
+label.bd-chart__label {
+  display: flex;
+  grid-row: 1;
+  align-items: center;
+}
+button.bd-chart__label {
+  position: relative;
+  cursor: pointer;
+}
+button.bd-chart__label:hover,
+button.bd-chart__label[aria-pressed="true"] {
+  color: var(--yr-ink);
+  font-weight: 700;
+}
+.bd-chart__bar {
+  position: relative;
+  height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--yr-lagoon);
+  pointer-events: none;
+}
+button[aria-pressed="true"] + .bd-chart__bar {
+  background: var(--yr-sun);
+}
+/* The thumb is exactly one week wide, so it sits over its own column. */
+.bd-chart__slider {
+  position: relative;
+  grid-column: 2 / -1;
+  grid-row: 1;
+  container-type: inline-size;
+}
+.bd-chart__slider input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--yr-mist), var(--yr-mist)) center / 100% 4px no-repeat;
+  cursor: ew-resize;
+}
+.bd-chart__slider input::-webkit-slider-thumb {
+  width: calc(100cqw / 12);
+  height: 28px;
+  appearance: none;
+  border-radius: 6px;
+  background: var(--yr-deep);
+}
+.bd-chart__slider input::-moz-range-thumb {
+  width: calc(100cqw / 12);
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--yr-deep);
+}
+.bd-chart :focus-visible {
+  outline: 2px solid var(--yr-deep);
+  outline-offset: 2px;
+}
+
+/* Training terms */
+.project-yield .bd-list {
+  margin-top: 0;
+  font-size: 1.07rem;
+}
+
+/* Payment gates */
+.bd-proof {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bd-proof li {
+  padding-top: 0.9rem;
+  border-top: 2px solid var(--yr-ink);
+  font-style: italic;
+  line-height: 1.6;
+}
+.bd-proof b {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 1.25rem;
+  color: var(--yr-ink);
+}
+
+@media (max-width: 820px) {
+  .bd-weeks,
+  .bd-choice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bd-said div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bd-proof {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bd-gates {
+    flex-direction: column;
+    gap: 1.6rem;
+  }
+  .bd-gates li {
+    flex: none;
+  }
+  .bd-gates__bar {
+    width: calc(var(--max) / 12 * 100%);
+    height: 18px;
+    margin-bottom: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-yield .bd-weeks__stack img,
+  .project-yield .bd-weeks__stack img.is-on {
+    transition: none;
+  }
+}
