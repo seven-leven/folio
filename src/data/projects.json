@@ -50,5 +50,13 @@
       "caption": "The final Rhino model, drawn live like the section render, with textures and cut-outs from the drawings and rooms furnished from the plans. Slice it to follow rain, reused water and solar power through the hull’s six chambers, and turn on night to see the battery take over. The corals and footprints use the drawings’ own brushes. The pipe and wire routes, furniture heights, planting, sea-bed layers, deck lights, floor joists, steel joints, roof ribs, hull piers, balcony doors, pontoon paths, gangway, shark and neighbours’ places are new."
     }
   },
-  {"page": "sem6.html", "title": "Known Again", "label": "Semester 6 · 2026", "semester": 6}
+  {"page": "sem6.html", "title": "Known Again", "label": "Semester 6 · 2026", "semester": 6,
+    "scene": {
+      "name": "sem6",
+      "poster": "assets/projects/sem6/scene-poster.webp",
+      "alt": "Known Again cut open: two buildings half a storey apart round a courtyard with a pool and a tree, homes on every floor, corridors joined by stair-bridges, and shops at the bottom",
+      "caption": "The Part 4A model, drawn live in the colours of the final board. It begins as the artwork, then opens into the building; follow one person up the walk, visit the shops, cut it open or turn on night. The rooms and their uses follow the plans. New since the board, and ideas, not engineering: the people, much of the furniture, the rebuilt stairs, the railings at the stair cores, the stair openings and trellis frame on the roofs, the lamps, the planting, the shoreline and the soil layers. The north-east stair-bridges are turned to climb, so each lap gains a storey.",
+      "story": ["Artwork", "Built"]
+    }
+  }
 ]
