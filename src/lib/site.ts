@@ -35,10 +35,12 @@ export interface Project {
   /** The model as a live drawing (the Scene component); paths are relative to public/ */
   scene?: {
     /** The module in public/assets/js/scenes/, and its pack in assets/projects/<name>/scene.pack */
-    name: "sem4" | "sem5";
+    name: "sem3" | "sem4" | "sem5";
     poster: string;
     alt: string;
     caption: string;
+    /** The slider moves through a story instead of slicing: its two ends */
+    story?: [from: string, to: string];
   };
 }
 

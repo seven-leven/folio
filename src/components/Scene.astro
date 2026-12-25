@@ -14,7 +14,7 @@ interface Props {
 const { page } = Astro.props;
 const project = (await projects()).find((p) => p.page === page);
 if (!project?.scene) throw new Error(`${page}: give it a "scene" entry in src/data/projects.json`);
-const { name, poster, alt, caption } = project.scene;
+const { name, poster, alt, caption, story } = project.scene;
 const size = await sceneSize(project);
 // Written out, as in Model.astro
 const importMap =
@@ -31,17 +31,19 @@ const importMap =
     </div>
   </div>
   <div class="model-viewer__bar">
+    {story && <button type="button" data-mv-play hidden>Play</button>}
     <label class="model-viewer__slider">
-      <span>Whole</span>
-      <input type="range" min="0" max="1" step="0.001" value="0" data-scene-slice aria-label="Slice from the whole building to the section" />
-      <span>Section</span>
+      <span>{story?.[0] ?? "Whole"}</span>
+      <input type="range" min="0" max="1" step="0.001" value="0" data-scene-slice aria-label={story ? "Move through the story" : "Slice from the whole building to the section"} />
+      <span>{story?.[1] ?? "Section"}</span>
     </label>
+    {story && <button type="button" data-mv-whole hidden>Section</button>}
     <button type="button" data-mv-night aria-pressed="false" hidden>Night</button>
     <button type="button" data-mv-tilt aria-pressed="false" hidden>Tilt</button>
     <button type="button" data-mv-full hidden>Full screen</button>
   </div>
   <p class="model-viewer__note" data-mv-note role="status"></p>
-  <figcaption>{caption} Drag to turn it, scroll or pinch to zoom, and slide to slice it.</figcaption>
+  <figcaption>{caption} {story ? "Drag to turn it, and slide to move through it." : "Drag to turn it, scroll or pinch to zoom, and slide to slice it."}</figcaption>
 </figure>
 <script type="importmap" is:inline set:html={importMap} />
 <script type="module" src="assets/js/scene.js" is:inline></script>

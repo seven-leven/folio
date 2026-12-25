@@ -4,6 +4,7 @@
  * (?3d=section opens it already sliced).
  */
 const scenes = {
+  sem3: () => import("./scenes/sem3.js"),
   sem4: () => import("./scenes/sem4.js"),
   sem5: () => import("./scenes/sem5.js"),
 };
@@ -34,6 +35,8 @@ async function start(fig) {
       label: fig.dataset.label,
       tilt: fig.querySelector("[data-mv-tilt]"),
       note: fig.querySelector("[data-mv-note]"),
+      play: fig.querySelector("[data-mv-play]"), // these two only where the scene tells a story
+      whole: fig.querySelector("[data-mv-whole]"),
       night: fig.querySelector("[data-mv-night]"), // shown by the scenes that have a night
     });
   } catch (error) {

@@ -24,11 +24,12 @@
   },
   {
     "page": "sem3.html", "title": "Urban Acupuncture", "label": "Semester 3 · 2025", "semester": 3,
-    "model": {
-      "file": "assets/projects/sem3/model.glb",
-      "poster": "assets/projects/sem3/model-poster.webp",
-      "alt": "The Urban Acupuncture model",
-      "caption": "The final Rhino model, with its Enscape materials."
+    "scene": {
+      "name": "sem3",
+      "poster": "assets/projects/sem3/scene-poster.webp",
+      "alt": "The steel-framed building at night, lit floor by floor between its neighbours, with a tree rising through the entrance and two people on the street",
+      "caption": "The final Rhino model, drawn live as the parti: the needle goes into a stressed street, opens into the frame, hangs the first floor and releases the pressure; then section X-X, and the french drain that takes the flood water. The rooms follow the plans and the people come from the interior views. The neighbours, furniture details, sky, tank depths and pipe runs are new.",
+      "story": ["Stress", "Drain"]
     }
   },
   {
