@@ -2381,6 +2381,94 @@ html.lb-lock {
   margin-right: 0;
   background: var(--paper);
 }
+.model-viewer__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+.model-viewer__row + .model-viewer__row {
+  margin-top: 0.5rem;
+}
+.model-viewer__row[hidden] {
+  display: none;
+}
+.model-viewer__row button {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font: 500 0.85rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.model-viewer__row button:hover {
+  background: var(--paper-2);
+  color: var(--text);
+}
+.model-viewer__row button[aria-pressed="true"] {
+  background: var(--sem-text, var(--ink));
+  color: #fff;
+}
+/* Names beside the parts of a drawing; on a small screen, numbers with a list below */
+.model-viewer__tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: #1d1d1f;
+  pointer-events: none;
+}
+.model-viewer__tags b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 1px 1px;
+  border-bottom: 1.5px solid;
+  background: rgba(253, 252, 250, 0.88);
+  font: 600 0.8rem/1.25 var(--font-sans);
+  white-space: nowrap;
+}
+.model-viewer__tags em {
+  font-style: normal;
+}
+.model-viewer__tags small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.75rem;
+}
+.model-viewer__tags i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 1.5px;
+  background: currentColor;
+  transform-origin: 0 50%;
+}
+.model-viewer__tags span,
+.model-viewer__tags.is-small em {
+  display: none;
+}
+.model-viewer__tags.is-small span {
+  display: inline;
+  padding: 0 3px;
+}
+.model-viewer__tags.is-night {
+  color: #eef3ff;
+}
+.model-viewer__tags.is-night b {
+  background: rgba(12, 29, 64, 0.9);
+}
+.model-viewer__key {
+  display: none;
+  margin: 0.5rem 0 0;
+  padding-left: 1.6rem;
+  color: var(--text-2);
+  font: 400 0.85rem/1.5 var(--font-sans);
+}
+.model-viewer__key.is-small:not(:empty) {
+  display: block;
+  columns: 2;
+}
 .model-viewer__slider {
   display: flex;
   flex: 1 1 12rem;

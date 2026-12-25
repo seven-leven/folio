@@ -14,12 +14,12 @@
   },
   {
     "page": "sem2.html", "title": "Blue Canvas", "label": "Semester 2 · 2024", "semester": 2,
-    "model": {
-      "file": "assets/projects/sem2/model.glb",
-      "poster": "assets/projects/sem2/model-poster.webp",
-      "alt": "The Blue Canvas model: a hexagonal building on hexagonal piers, wrapped in a diagonal frame",
-      "caption": "The final Rhino model, shown as a clay model; turn Clay off for its layer colours.",
-      "clay": true
+    "scene": {
+      "name": "sem2",
+      "poster": "assets/projects/sem2/scene-poster.webp",
+      "alt": "Blue Canvas as a pen drawing: a three-storey hexagonal building in a park, wrapped in a diagonal timber frame, with children’s bright pictures on its white walls and people on the benches",
+      "caption": "The final Rhino model as a pen drawing, with a different hatch for each material. It draws itself as the form diagram did, then opens up: floor plans, rooms, a section, the structure and the details. The windows, solar panels, plans, frame joint and floor layers follow the boards. The furniture, people, park, stairs, railings, joint plates, beam layout, footings and soil layers are new, and are ideas, not engineering.",
+      "story": ["Paper", "Built"]
     }
   },
   {

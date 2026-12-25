@@ -1,9 +1,10 @@
 /**
  * The drawn 3D scenes on project pages (src/components/Scene.astro). three.js and the scene load only
  * when the visitor presses the button, or straight away from a link such as sem5.html?3d#model
- * (?3d=section opens it already sliced).
+ * (?3d=section opens it already sliced; Semester 2 opens any of its views by name, such as ?3d=footing).
  */
 const scenes = {
+  sem2: () => import("./scenes/sem2.js"),
   sem3: () => import("./scenes/sem3.js"),
   sem4: () => import("./scenes/sem4.js"),
   sem5: () => import("./scenes/sem5.js"),
@@ -37,6 +38,7 @@ async function start(fig) {
       note: fig.querySelector("[data-mv-note]"),
       play: fig.querySelector("[data-mv-play]"), // these two only where the scene tells a story
       whole: fig.querySelector("[data-mv-whole]"),
+      bar: fig.querySelector(".model-viewer__bar"), // a scene may put rows of its own above it
       night: fig.querySelector("[data-mv-night]"), // shown by the scenes that have a night
     });
   } catch (error) {
