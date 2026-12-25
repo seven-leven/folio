@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- 2026-12-25 | Add Semester 6's live 3D model, from the artwork to the building
 - New page, Malé's Building Rules in 3D: the class's 2024 planning regulation booklet as three interactive drawings, with the rules for buildings up to 60 m added from the official text. Linked from Coding
 - Semester 2 has its live 3D model as a pen drawing: it draws itself from a hexagon on paper, step by step as the form diagram did, then opens into floor plans, rooms, a section with footings and soil, the bare structure with arrows following the weight, and twelve details, each labelled. Children’s art is the only bright colour. It has a blue pen and a night. `sem2.html?3d=section#model` opens it at the section, and any view’s name works in its place
 - Semester 3 has its live 3D model, told as its parti: grey blocks jam a dark, flooded street, a needle falls through them and opens into the steel frame, the first floor is hung from its cables, and the lights and colours come back to the city. Then it slices into section X-X and follows the flood water down the french drain. Play it, slide it, switch between the whole building and the section, and between night and day. `sem3.html?3d=section#model` opens it at the end

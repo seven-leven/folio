@@ -2458,6 +2458,30 @@ html.lb-lock {
 .model-viewer__tags.is-night b {
   background: rgba(12, 29, 64, 0.9);
 }
+/* Signs and level marks that follow a place in the drawing (Semester 6) */
+.model-viewer__sign,
+.model-viewer__level {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  opacity: 0;
+}
+.model-viewer__sign {
+  padding: 4px 10px 5px;
+  border-radius: 6px;
+  color: #fff;
+  font: 600 0.8rem/1.25 var(--font-sans);
+  text-align: center;
+}
+.model-viewer__level {
+  font: 600 0.72rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 4px #fff, 0 0 4px #fff;
+}
+.model-viewer__tags.is-night .model-viewer__level {
+  text-shadow: 0 0 4px #0b1020, 0 0 4px #0b1020;
+}
 .model-viewer__key {
   display: none;
   margin: 0.5rem 0 0;
