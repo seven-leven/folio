@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- 2026-12-25 | Mancala page: why nothing beats the top bot, and how often bots play perfectly
 - 2026-12-25 | Add Semester 6's live 3D model, from the artwork to the building
 - New page, Malé's Building Rules in 3D: the class's 2024 planning regulation booklet as three interactive drawings, with the rules for buildings up to 60 m added from the official text. Linked from Coding
 - Semester 2 has its live 3D model as a pen drawing: it draws itself from a hexagon on paper, step by step as the form diagram did, then opens into floor plans, rooms, a section with footings and soil, the bare structure with arrows following the weight, and twelve details, each labelled. Children’s art is the only bright colour. It has a blue pen and a night. `sem2.html?3d=section#model` opens it at the section, and any view’s name works in its place
