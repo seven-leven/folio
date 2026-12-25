@@ -176,10 +176,18 @@ import Footer from "../components/Footer.astro";
           <p>
             Later that month I taught a bot by example. A small neural network, 561 numbers in plain TypeScript,
             learned to judge a position from the full search's verdicts on 200,000 of them. Paired with the 2024 bot's
-            chain search, it plays level with the full search in about a quarter of the time. I then wrote the
+            chain search, it plays level with the full search in under a third of the time. I then wrote the
             network's judgement back out as a formula a person can read, and trained two more networks to lose: they
             sit below the bot that searches ahead to lose.
           </p>
+          <figure class="pk-figure--narrow">
+            <img
+              src="assets/projects/mancala/learned-bot.webp"
+              alt="A diagram of the learned bot. Training, done once: varied games, 200,000 positions, labels from Minimax, then the network's 561 weights. Playing, every move: the position, a chain search, the network scoring the end of each line, and the move. Below, the network drawn as 16 inputs, two layers of 16 and one output"
+              width="1440" height="1520" loading="lazy" decoding="async"
+            >
+            <figcaption>How the learned bot was trained, and how it picks a move</figcaption>
+          </figure>
           <p>
             Rating all of them got fast too: every bot plays every other 240 times, on every core at once, in about
             five minutes.
@@ -188,7 +196,7 @@ import Footer from "../components/Footer.astro";
 
         <section id="found" class="animate-on-scroll-target">
           <h2>What the bots found</h2>
-          <p>With twenty-three bots, and a solver, the game could finally be measured. Three results stood out.</p>
+          <p>With twenty-three bots, and a solver, the game could finally be measured.</p>
           <div class="pk-grid pk-grid--2">
             <div class="pk-tile">
               <h3>The first move decides it</h3>
@@ -250,6 +258,20 @@ import Footer from "../components/Footer.astro";
             bots that play worse than chance, the worst of them a neural network that learned how games are lost.
           </p>
 
+          <h3>Nothing beats the top bot</h3>
+          <p>
+            In November 2026 I set an AI agent to build a bot that beats Minimax without more computing. It proved
+            instead that nothing can, from the openings the ladder is played from. Each opening is played once from
+            each seat, and in every one the seat decides: one side can always force the win, and Minimax always finds
+            it. So the best any bot can do is win one and lose one, even with perfect play.
+          </p>
+          <p>
+            There is room later in the game, from positions where nobody has a forced win yet. An unfinished prototype
+            that stops looking once it has found a win, and spends the time saved on harder positions, scored 56%
+            against Minimax there. The other way to open the game up is the pie rule, which lets the second player swap seats
+            after the opening. That one is still to build.
+          </p>
+
           <h3>Solved, on smaller boards</h3>
           <p>
             Bots can only say who plays better. To know who should win, I wrote a solver that plays perfectly, checked
@@ -265,6 +287,31 @@ import Footer from "../components/Footer.astro";
               width="1924" height="1768" loading="lazy" decoding="async"
             >
             <figcaption>Who wins with perfect play, from 1 to 10 pits a side and 1 to 10 seeds a pit</figcaption>
+          </figure>
+
+          <h3>How often a bot plays perfectly</h3>
+          <p>
+            The solver can also mark a bot's work. On 100 solved positions from the standard game, it checks whether
+            the move a bot picks is the best one there is. The bot I wrote in 2024 finds it 69% of the time, twice as
+            often as playing at random. The one that searches ahead still misses about one in six, though its misses
+            cost it little: half a seed a move, on average.
+          </p>
+          <figure class="mc-ladder">
+            <ol>
+              <li style="--lo: 0%; --elo: 84%; --hi: 84%"><span class="mc-ladder__name">Expert <span>Minimax</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">84%</span></li>
+              <li style="--lo: 0%; --elo: 82%; --hi: 82%"><span class="mc-ladder__name">Wise <span>Learned DFS</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">82%</span></li>
+              <li style="--lo: 0%; --elo: 80%; --hi: 80%"><span class="mc-ladder__name">Very hard <span>DFS v2</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">80%</span></li>
+              <li style="--lo: 0%; --elo: 69%; --hi: 69%"><span class="mc-ladder__name">Hard <span>DFS, the 2024 bot</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">69%</span></li>
+              <li style="--lo: 0%; --elo: 64%; --hi: 64%"><span class="mc-ladder__name">Sharp <span>Shrewd</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">64%</span></li>
+              <li style="--lo: 0%; --elo: 55%; --hi: 55%"><span class="mc-ladder__name">Thoughtful <span>Planner</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">55%</span></li>
+              <li style="--lo: 0%; --elo: 39%; --hi: 39%"><span class="mc-ladder__name">Average <span>Greedy</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">39%</span></li>
+              <li style="--lo: 0%; --elo: 31%; --hi: 31%"><span class="mc-ladder__name">Easy <span>Random</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">31%</span></li>
+              <li style="--lo: 0%; --elo: 18%; --hi: 18%"><span class="mc-ladder__name">Hopeless <span>Pushover</span></span><span class="mc-ladder__track"><i></i><b></b></span><span class="mc-ladder__elo">18%</span></li>
+            </ol>
+            <figcaption>
+              Share of moves that are perfect, for nine of the bots. The positions lean towards the middle and end of
+              games, where the solver is quick enough.
+            </figcaption>
           </figure>
         </section>
 
