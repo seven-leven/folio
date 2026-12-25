@@ -1,0 +1,251 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+
+// The eight trade packages, with their weeks on the report's programme (Fig. 15).
+const trades = [
+  { id: "hull", name: "Hull", from: 1, to: 3, what: "Marine concrete cast on the shipyard floor, with its fender and the plates the steel will bolt to." },
+  { id: "frame", name: "Structural frame", from: 3, to: 4, what: "Imported steel, staged in Yard A, stands on the hull: the arches, the two rings and the stair." },
+  { id: "deck", name: "Deck", from: 5, to: 5, what: "The Carpentry Co-op lays the ground deck, the bollards and the way across to the jetty." },
+  { id: "envelope", name: "FRP envelope", from: 5, to: 6, what: "Wall panels moulded and cured in the shipyard bay, so the skilled work and its pay stay on the island." },
+  { id: "floors", name: "Flooring", from: 5, to: 6, what: "The living floor and the upper floor go in while the wall panels are still being fixed." },
+  { id: "facade", name: "Timber facade", from: 7, to: 8, what: "Louvres around the living level: shade and air, with the lagoon still in view." },
+  { id: "pods", name: "Private pods", from: 7, to: 8, what: "Prefabricated rooms lifted onto the upper floor, with their doors and balconies." },
+  { id: "roof", name: "Roof and solar", from: 10, to: 12, what: "The planted roof, the panels, and the water and power systems, then the tests before anyone moves in." },
+];
+const src = (i: number) => `assets/projects/sem5/build-${i + 1}-${trades[i].id}.webp`;
+
+const gates = [
+  { name: "Island Council", min: 4, max: 6, what: "The island’s land use plan is amended, with the community behind it." },
+  { name: "EPA", min: 8, max: 12, what: "The environmental impact assessment is settled." },
+  { name: "Ministry, technical", min: 6, max: 8, what: "Stability, naval architecture and cost are checked." },
+  { name: "Ministry, permit", min: 2, max: 4, what: "The seabed lease is signed and the construction permit issued." },
+];
+---
+
+<BaseLayout
+  page="sem5-build.html"
+  title="How You’d Actually Build It"
+  description="The plan for building one floating house in Thulusdhoo’s lagoon: who owns the seabed, who has to say yes, and twelve weeks of work by eight island trades."
+  image="assets/projects/sem5/build-8-roof.webp"
+  styles={["sem5", "sem5-build"]}
+  bodyClass="project-page project-yield"
+>
+    <Navbar page="sem5-build.html" active="architecture" />
+
+    <main>
+      <header class="yr-hero">
+        <div class="yr-wrap yr-hero__grid">
+          <div class="yr-hero__text">
+            <p class="yr-kicker">Semester 5 · Professional Practice II · 2026</p>
+            <h1 class="yr-title bd-title">How you’d <span>actually build it</span></h1>
+            <p class="yr-subtitle">One floating house first, then a settlement of 150</p>
+            <p>
+              <a href="sem5.html">Yield, Register, Transmit</a> is a drawing of a settlement. This is the
+              other half: who owns the water, who has to say yes, who builds it, who gets paid when, and
+              what the first house has to prove. It is a plan from my practice report. Nothing here has
+              been built.
+            </p>
+            <dl class="yr-facts">
+              <div><dt>First</dt><dd>1<small>pilot house</small></dd></div>
+              <div><dt>Approvals</dt><dd>20–30<small>weeks</small></dd></div>
+              <div><dt>Construction</dt><dd>12<small>weeks</small></dd></div>
+              <div><dt>Separate trades</dt><dd>8<small>contracts</small></dd></div>
+            </dl>
+          </div>
+          <figure class="yr-hero__media bd-hero">
+            <img src={src(4)} alt="The floating house half built: hull, steel frame, deck, ground floor walls and floors in place, no roof yet" width="1240" height="1086" fetchpriority="high">
+            <figcaption>Week 6, from my 3D model</figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <nav class="yr-subnav" aria-label="On this page" data-spy>
+        <div class="yr-wrap yr-subnav__row">
+          <a href="#water">Whose water</a>
+          <a href="#said">What people said</a>
+          <a href="#yes">Getting to yes</a>
+          <a href="#weeks">Twelve weeks</a>
+          <a href="#hands">Whose hands</a>
+          <a href="#after">After handover</a>
+        </div>
+      </nav>
+
+      <section class="yr-chapter" id="water" aria-labelledby="ch-water">
+        <div class="yr-wrap">
+          <div class="yr-chapter__head animate-on-scroll-target">
+            <p class="yr-kicker">The first problem isn’t engineering</p>
+            <h2 class="yr-chapter__title" id="ch-water">Whose water is it?</h2>
+            <p>
+              Under Article 251 of the Constitution, the seabed belongs to the State. The Island Council can
+              plan the lagoon but can’t lease it. A developer can pay for a house but has nowhere to put it.
+              None of the three can do this alone, so the client has to be all three.
+            </p>
+          </div>
+          <div class="yr-parts animate-on-scroll-target">
+            <div class="yr-part"><h3>The State</h3><p>Owns the seabed. Grants the head lease, for public housing.</p></div>
+            <div class="yr-part"><h3>The Island Council</h3><p>Holds the land use plan, and speaks for the people who live there.</p></div>
+            <div class="yr-part"><h3>The developer</h3><p>Brings the money, and people who know how to build on water.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="yr-chapter yr-chapter--tint" id="said" aria-labelledby="ch-said">
+        <div class="yr-wrap">
+          <div class="yr-chapter__head animate-on-scroll-target">
+            <p class="yr-kicker">From the social mapping on the island</p>
+            <h2 class="yr-chapter__title" id="ch-said">What people said, <i>what changed</i></h2>
+          </div>
+          <dl class="bd-said animate-on-scroll-target">
+            <div><dt>The council: the State only thinks about housing in Malé.</dt><dd>A partnership that doesn’t wait for the state budget.</dd></div>
+            <div><dt>Surfers and divers: change the waves and you lose the breaks.</dt><dd>A coastal engineer on the team, with Cokes and Chickens to protect.</dd></div>
+            <div><dt>Residents: the north-west wind carries the smell of the dump.</dt><dd>The whole settlement turns away from that wind.</dd></div>
+            <div><dt>Residents: won’t it make us seasick?</dt><dd>Stability targets set by a naval architect, and a heavy hull that moves less.</dd></div>
+          </dl>
+          <div class="bd-choice animate-on-scroll-target">
+            <div class="bd-choice__no">
+              <h3>Plastic pontoons</h3>
+              <p>Light and cheap to start with. But years of tropical sun break plastic down, and the pieces end up in the lagoon the island lives from.</p>
+            </div>
+            <div class="bd-choice__yes">
+              <h3>Marine concrete hull</h3>
+              <p>Heavier and dearer on day one. It sheds no plastic, it lasts, and the weight itself steadies the house.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="yr-chapter" id="yes" aria-labelledby="ch-yes">
+        <div class="yr-wrap">
+          <div class="yr-chapter__head animate-on-scroll-target">
+            <p class="yr-kicker">20 to 30 weeks</p>
+            <h2 class="yr-chapter__title" id="ch-yes">Getting to yes</h2>
+            <p>
+              Four approvals, one after another. The paperwork takes about twice as long as the building.
+            </p>
+          </div>
+          <ol class="bd-gates animate-on-scroll-target">
+            {gates.map((g) => (
+              <li style={`--max:${g.max};--min:${g.min}`}>
+                <span class="bd-gates__bar" aria-hidden="true"></span>
+                <h3>{g.name}</h3>
+                <p class="bd-gates__weeks">{g.min}–{g.max} weeks</p>
+                <p>{g.what}</p>
+              </li>
+            ))}
+          </ol>
+          <p class="yr-gantt-note">Dark: the shortest it takes. Pale: the longest.</p>
+          <p class="bd-aside animate-on-scroll-target">
+            There’s a gap in the rules, too. The Maldivian building code assumes a building stands on ground.
+            For buoyancy, stability and moorings the plan borrows the Dutch guidance for floating buildings,
+            NTA 8111:2011.
+          </p>
+        </div>
+      </section>
+
+      <section class="yr-chapter yr-chapter--tint" id="weeks" aria-labelledby="ch-weeks">
+        <div class="yr-wrap">
+          <div class="yr-chapter__head animate-on-scroll-target">
+            <p class="yr-kicker">Shipyard, tow, connect</p>
+            <h2 class="yr-chapter__title" id="ch-weeks">Twelve weeks</h2>
+            <p>
+              The house is put together at Thulusdhoo’s own shipyard, towed out, then moored and plugged in.
+              Move through the weeks, or pick a trade.
+            </p>
+          </div>
+          <div class="bd-weeks" data-weeks>
+            <figure class="bd-weeks__view">
+              <div class="bd-weeks__stack">
+                {trades.map((t, i) => (
+                  <img src={src(i)} alt={`The house with the ${t.name.toLowerCase()} in place`} width="1240" height="1086" loading="lazy" data-trade={t.id} class={i === trades.length - 1 ? "is-on" : undefined} aria-hidden={i === trades.length - 1 ? undefined : "true"}>
+                ))}
+              </div>
+              <figcaption aria-live="polite"><b data-when>Weeks 10–12: Roof and solar</b><span data-what>{trades[7].what}</span></figcaption>
+            </figure>
+            <div class="bd-chart">
+              <span class="bd-chart__now" aria-hidden="true"></span>
+              <label class="bd-chart__label" for="bd-week">Week&nbsp;<b data-week>12</b></label>
+              <div class="bd-chart__slider"><input id="bd-week" type="range" min="1" max="12" step="1" value="12"></div>
+              {trades.map((t, i) => (
+                <Fragment>
+                  <button type="button" class="bd-chart__label" data-pick={i} data-from={t.from} data-to={t.to} data-say={t.what} aria-pressed={i === 7 ? "true" : "false"}>{t.name}<span class="bd-sr">, {t.from === t.to ? `week ${t.from}` : `weeks ${t.from} to ${t.to}`}</span></button>
+                  <span class="bd-chart__bar" style={`grid-column:${t.from + 1} / ${t.to + 2};grid-row:${i + 2}`} aria-hidden="true"></span>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="yr-chapter" id="hands" aria-labelledby="ch-hands">
+        <div class="yr-wrap">
+          <div class="yr-chapter__head animate-on-scroll-target">
+            <p class="yr-kicker">Eight contracts, not one</p>
+            <h2 class="yr-chapter__title" id="ch-hands">Whose hands</h2>
+            <p>
+              There’s no floating housing here to learn from, so one builder at one fixed price would be
+              guessing, and would charge for the guess. The plan uses a construction manager instead, who hires eight
+              trades directly. The hull goes to people who know hulls. The deck goes to the Carpentry Co-op.
+            </p>
+          </div>
+          <div class="yr-entry animate-on-scroll-target">
+            <div class="yr-entry__text">
+              <h3 class="yr-entry__title">Teach, or don’t get paid in full</h3>
+              <p>
+                Specialists from outside work in pairs with people from the island. Training is written into
+                their contracts, and part of their payment is held back until it’s done. By the time the
+                next houses start, the island has its own crew.
+              </p>
+            </div>
+            <ul class="yr-list bd-list">
+              <li><b>40 hours</b> of training, at least, for each local worker</li>
+              <li><b>85%</b> of the market rate while they learn</li>
+              <li><b>Signed off</b> as competent before the specialist leaves</li>
+              <li><b>First in line</b> for work on the next houses</li>
+            </ul>
+          </div>
+          <h3 class="yr-entry__title">Money follows proof, not the calendar</h3>
+          <ol class="bd-proof animate-on-scroll-target">
+            <li><b>It floats</b>The hull is launched, and sits in the water where the sums said it would.</li>
+            <li><b>It’s true</b>The frame is complete and its measurements check out.</li>
+            <li><b>It works</b>Power, water and solar are tested.</li>
+            <li><b>It’s done</b>Practical completion. The last of the held-back money is released.</li>
+          </ol>
+          <p class="bd-aside animate-on-scroll-target">
+            Building over water changes the safety plan as well: life jackets and a rescue boat on standby, proper respirators
+            for the resin work, booms around casting and towing, and a wind and swell limit where everyone
+            stops.
+          </p>
+        </div>
+      </section>
+
+      <section class="yr-chapter yr-chapter--tint" id="after" aria-labelledby="ch-after">
+        <div class="yr-wrap">
+          <div class="yr-chapter__head animate-on-scroll-target">
+            <p class="yr-kicker">The first house is a question</p>
+            <h2 class="yr-chapter__title" id="ch-after">After handover</h2>
+            <p>
+              The pilot is there to be learned from. Sensors record how much it leans and moves, the power it makes and the
+              water it yields. The family is asked how it feels at 6 months and again at 12. The answers go
+              into the next houses before they are drawn.
+            </p>
+          </div>
+          <div class="yr-parts animate-on-scroll-target">
+            <div class="yr-part"><h3>Above the water</h3><p>Walls, solar panels and water systems. Faults here are easy to see, so routine checks are enough.</p></div>
+            <div class="yr-part"><h3>At the waterline</h3><p>A line painted on the hull and kept clean. If the house sits lower than its line, something is wrong.</p></div>
+            <div class="yr-part"><h3>Below</h3><p>Divers check the hull and the anchors. On the same dive they check the coral cages.</p></div>
+          </div>
+          <p class="yr-bigquote animate-on-scroll-target">
+            And if it works, the plots are shared out fairly and in the open. It’s housing for the island, not a resort.
+          </p>
+          <p class="bd-back"><a class="link-arrow" href="sem5.html#model">Back to the house, in 3D</a></p>
+        </div>
+      </section>
+    </main>
+
+    <Footer />
+
+    <script src="assets/js/main.js" is:inline></script>
+    <script src="assets/js/build-weeks.js" is:inline></script>
+</BaseLayout>
