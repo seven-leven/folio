@@ -6,14 +6,9 @@ import Footer from "../components/Footer.astro";
 const importMap =
   '{"imports": {"three": "./assets/vendor/three/three.module.min.js", "three/addons/": "./assets/vendor/three/addons/"}}';
 const chapters = [
-  ["height", "Building height", "blue"],
-  ["tall", "Taller buildings", "green"],
-  ["air", "Light and ventilation", "red"],
-  ["road", "Over the road", "amber"],
-  ["guard", "Guardrails", "blue"],
-  ["mezz", "Mezzanine", "green"],
-  ["park", "Parking", "red"],
-  ["other", "Everything else", "amber"],
+  ["height", "Height and parking", "blue"],
+  ["edges", "Balconies and mezzanines", "green"],
+  ["rooms", "Rooms and services", "red"],
 ];
 ---
 
@@ -34,7 +29,8 @@ const chapters = [
       </div>
       <p class="ru-lead">
         In 2024 our class illustrated the Malé planning regulation as a twelve-page booklet. This is the same
-        booklet with the drawings built in 3D, plus the rules for taller buildings. Change the road, the plot or the room, and the rules answer.
+        booklet as a tool. Set the road, the plot and the storeys you want: it draws the building and lists the rules
+        that apply to it, up to 60 m.
       </p>
     </header>
 
@@ -52,7 +48,7 @@ const chapters = [
       <div class="ru-stage">
         <canvas tabindex="0" aria-label="3D drawing. Drag, or use the left and right arrow keys, to turn it." data-canvas></canvas>
         <svg class="ru-leaders" aria-hidden="true" data-leaders></svg>
-        <h2 data-title>Building height</h2>
+        <h2 data-title>Height and parking</h2>
         <div class="ru-cards ru-cards--l" data-left></div>
         <div class="ru-cards ru-cards--r" data-right></div>
         <p class="ru-fallback" data-fallback hidden>The 3D drawing needs WebGL, which this browser has turned off. The rules still update below.</p>
@@ -61,6 +57,11 @@ const chapters = [
         <div class="ru-controls" data-controls></div>
         <div class="ru-answer" role="status" data-answer></div>
       </div>
+    </section>
+
+    <section class="ru-list" aria-label="The rules for this building">
+      <h2>The rules for this building</h2>
+      <div data-list></div>
     </section>
 
     <section class="ru-fines" data-tone="blue">
