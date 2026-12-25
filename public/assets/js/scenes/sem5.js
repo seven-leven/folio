@@ -8,9 +8,14 @@ import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { breeze, GUST, sway } from "./sem5-breeze.js";
 import { brushes } from "./sem5-brushes.js";
+import { cranes } from "./sem5-crane.js";
 import { cluster } from "./sem5-cluster.js";
 import { afterDark } from "./sem5-night.js";
 import { shark } from "./sem5-shark.js";
+import { doors } from "./sem5-doors.js";
+import { clearDeck, floors } from "./sem5-floors.js";
+import { stars } from "./sem5-stars.js";
+import { joints, plantStems, trueUp } from "./sem5-steel.js";
 import { systems } from "./sem5-systems.js";
 import { leaning, loadPack, reduceMotion, run } from "./stage.js";
 
@@ -55,11 +60,11 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 13, bottom: -9, near: 1, far: 60 });
-  scene.add(sun);
   const house = new T.Group(),
     card = new T.Group(),
     sea = new T.Group(),
     far = new T.Group();
+  house.add(sun, sun.target); // rides with the house, so its shadows hold still on the walls as it bobs
   scene.add(house, card, sea, far);
   const WAVE = `float wave(vec2 p){return .10*sin(p.x*.42+t*.9)+.07*sin(p.y*.55-t*.7+p.x*.2)+.035*sin(p.x*1.3+p.y*.9+t*1.6);}`;
   // ---- the house: each part wears a texture from the drawing
@@ -117,6 +122,9 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
   }
   U.prof.value = pack.head.hull.map((v) => v || 6.49);
   const main = [];
+  clearDeck(pack.parts.wood);
+  trueUp(pack.parts.frame);
+  plantStems(pack.parts.steel);
   for (const [k, g] of Object.entries(pack.parts)) {
     const m = new T.Mesh(g, skin(k));
     m.name = k;
@@ -152,16 +160,14 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
     cut(n, card, { z: -0.12 + i * 0.004, fade: true }),
   );
   ["plants"].forEach((n) => cut(n, card, { z: -0.05, fade: true, order: 6 }));
-  const ppl = ["p-living", "p-balcony", "p-deck", "p-hull"].map((n) =>
-    cut(n, card, { z: -0.03, fade: true, order: 7, op: 0.95 }),
-  );
-  ppl[3].position.y -= 0.55; // on the hull's floor, clear of the names on the wall
-  ppl[3].position.x = -2.95;
+  const ppl = ["p-living", "p-deck", "p-hull"].map((n) => cut(n, card, { z: -0.03, fade: true, order: 7, op: 0.95 }));
+  ppl[2].position.y -= 0.55; // on the hull's floor, clear of the names on the wall
+  ppl[2].position.x = -2.95;
   for (const m of inside.slice(2, 4)) {
     m.position.x += 1.9;
     m.position.y -= 0.5;
   }
-  const fixed = new Set([...inside.slice(0, 2), ppl[1], ...inside.slice(4, 6)]); // these belong to the drawing's own angle
+  const fixed = new Set([...inside.slice(0, 2), ...inside.slice(4, 6)]); // these belong to the drawing's own angle
   cut("oysters", card, { z: 0.03, op: 0.8, fade: true, order: 9 });
   const plane = cut("plane", far, { file: "plane2", z: -30, x: -3, y: 15.6, w: 4.2, h: 2, op: 0.75 });
   const boat = cut("boat", far, { file: "v33_person-2", z: -9, x: -10, y: WL + 0.4, w: 4.6, h: 1.12, op: 1, order: 3 });
@@ -876,6 +882,9 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
       r.box(k, x, 0.5, 1.72 + (x + 5.33) * 0.36, 0.2, 0.43, 0.02, rad(-20));
     r.done();
   }
+  floors({ house, solid, timber: main.find((m) => m.name === "wood").material });
+  joints({ house, solid, steel: main.find((m) => m.name === "frame").material, dark: skin("iron") });
+  const slide = doors({ house, solid, timber: skin("walnut"), U });
   // people, always turned to you
   for (const [f, w, h, x, z] of [
     ["v32_person", 1.05, 1.05, 4.5, -3.1],
@@ -885,6 +894,18 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
     m.position.set(x, h / 2, z);
     faces.push(m);
   }
+  // the child flying the kite: on the front balcony, and on the one behind it when the slice takes the front away
+  const flyers = [
+    [4.9, -4.1],
+    [-3, -4.35],
+  ].map(([x, z]) => {
+    const m = pic("p-balcony", 0.5, 0.96, house);
+    m.position.set(x, 5.99 + 0.48, z);
+    faces.push(m);
+    return m;
+  });
+  const grip = new T.Vector3(); // the end of the string, in the hand
+  let held = 0;
   // the timber walkway and the neighbours
   const lights = [];
   const walks = [];
@@ -982,11 +1003,17 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
   const between = cluster({ scene, solid, skin, pic, look, U, night: N, rnd, dist: solo });
   between.light(lights);
   const flow = systems({ house, card, solid, room, pic, U, night: N, look });
-  // the kite, held from the balcony; and a heron passing
+  // the kite, held from the balcony; and a crane passing
   const kite = cut("plane", far, { file: "d31_kite", z: -1, x: 9.6, y: 9.3, w: 3.1, h: 3.34, op: 1 }),
     heron2 = cut("birds", far, { file: "v35_layer-2", z: -12, x: -9, y: 8.2, w: 2.1, h: 1.56, op: 0.95 });
+  heron2.scale.x = -1;
+  // the one on its post is there from the start, on a bollard; when the slice takes that away the section has its own
+  const fisher = pic("heron", 0.526, 0.677, house);
+  fisher.position.set(Math.cos(1.178) * 5.75, 1.02, Math.sin(1.178) * 5.75);
+  faces.push(fisher);
+  const beat = cranes(heron2, [inside[5], fisher]);
   const line = new T.Line(
-    new T.BufferGeometry().setFromPoints([V(), V()]),
+    new T.BufferGeometry().setFromPoints(Array.from({ length: 17 }, () => V())),
     new T.LineBasicMaterial({ color: 0xf2ead8, transparent: true, opacity: 0.7 }),
   );
   far.add(line);
@@ -1018,11 +1045,12 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
           "varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
         fragmentShader: `varying vec3 v;uniform float t,night;uniform sampler2D sky;void main(){float a=atan(v.x,-v.z),e=asin(v.y);vec3 c=texture2D(sky,vec2(a*.9+t*.004+.3,e*1.5+.12)).rgb;c=pow(c,vec3(1.25));c=mix(vec3(.80,.86,.86),c,smoothstep(-.02,.13,e));c=mix(vec3(.66,.78,.83),c,smoothstep(-.02,-.004,e));c=mix(vec3(.05,.12,.24),c,smoothstep(-.15,-.09,e));
 if(night>.001){vec3 k=mix(vec3(.10,.17,.33),vec3(.045,.075,.19),smoothstep(0.,.35,e))+c*vec3(.10,.12,.17);vec2 g=vec2(a*cos(e),e)*62.,i=floor(g);float s=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453);
-vec2 o=vec2(fract(s*91.7),fract(s*47.3))*.7+.15;k+=step(.93,s)*smoothstep(.10,.02,length(fract(g)-o))*vec3(7.,7.4,8.)*(.55+.45*sin(t*1.7+s*300.))*smoothstep(.0,.06,e);
+vec2 o=vec2(fract(s*91.7),fract(s*47.3))*.7+.15;k+=step(.95,s)*smoothstep(.07,.02,length(fract(g)-o))*vec3(1.1,1.2,1.4)*smoothstep(.0,.06,e);
 vec3 m=normalize(vec3(-.27,.205,-1.));float d=length(normalize(v)-m);vec3 paper=texture2D(sky,v.xy*3.).rgb;k=mix(k,vec3(7.6,7.2,6.2)*(.55+.55*paper.g),smoothstep(.0375,.0355,d*1.9));k+=vec3(.16,.20,.30)*exp(-d*9.);c=mix(c,k,night*smoothstep(-.02,.0,e));}gl_FragColor=vec4(c,1.);}`,
       }),
     ),
   ).renderOrder = -5;
+  const charted = stars(scene, U);
   const sg = new T.PlaneGeometry(260, 260, 220, 220);
   sg.rotateX(-Math.PI / 2);
   const surf = new T.Mesh(
@@ -1209,6 +1237,7 @@ gl_FragColor=vec4(c,.9);}`,
     between.turn(n, yaw, tide);
     isle.position.y = WL + 3.1 - tide;
     dusk.set(N.value, cam, show);
+    charted(N.value);
     deckGlow.color.setRGB(0.27 + 9 * N.value, 0.26 + 3.6 * N.value, 0.22 + 0.5 * N.value);
     sea.rotation.y = far.rotation.y = yaw;
     sea.position.copy(n).multiplyScalar(U.d.value);
@@ -1221,10 +1250,8 @@ gl_FragColor=vec4(c,.9);}`,
       -1,
     );
     kite.rotation.z = 0.09 * Math.sin(t * 1.3) + 0.04 * Math.sin(t * 5.1);
-    line.geometry.setFromPoints([V(kite.position.x - 1.5, kite.position.y - 0.5, -1), V(6.1, 6.6, 0)]);
-    heron2.position.x = ((t * 0.55 + 5) % 44) - 22;
-    heron2.scale.x = -1;
-    heron2.position.y = 8.2 + 0.3 * Math.sin(t * 0.8);
+    beat(t);
+    slide(t);
     reefFish.forEach((m, i) => {
       const s = Math.sin(t * (0.16 + 0.05 * i) + i * 2);
       m.position.x = [3.6, -4.6, 6.6][i] + s * 2.2;
@@ -1248,6 +1275,21 @@ gl_FragColor=vec4(c,.9);}`,
     boat.position.y = WL + 0.42 + 0.08 * Math.sin(t * 1.1);
     boat.rotation.z = 0.03 * Math.sin(t * 0.9);
     isle.lookAt(cam.position.x, isle.position.y, cam.position.z);
+    // also on the frames that reuse the last shadow map
+    house.updateMatrixWorld();
+    far.updateMatrixWorld();
+    const hand = flyers.map((m) => far.worldToLocal(m.localToWorld(V(-0.095, -0.08, 0.01))));
+    const gone1 = flyers[0].getWorldPosition(V(0, 0, 0)).dot(n) > U.d.value ? 1 : 0;
+    held = still ? gone1 : held + (gone1 - held) * (1 - Math.exp(-dt * 6));
+    grip.lerpVectors(hand[0], hand[1], held);
+    const top = V(kite.position.x - 1.5, kite.position.y - 0.5, -1); // where the drawing's own string ends
+    const slack = top
+      .clone()
+      .lerp(grip, 0.45)
+      .add(V(0, -0.35 - 0.1 * Math.sin(t * 1.3), 0));
+    line.geometry.setFromPoints(new T.QuadraticBezierCurve3(top, slack, grip).getPoints(16));
+    sun.shadow.camera.up.set(0, 1, 0).applyQuaternion(house.quaternion);
+    sun.shadow.updateMatrices(sun);
     r.setRenderTarget(rt);
     r.render(scene, cam);
     outline();
