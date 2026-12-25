@@ -25,6 +25,7 @@ import * as mancalaCli from "./visuals/mancala-cli.js";
 import * as pipeline from "./visuals/pipeline.js";
 import * as radar from "./visuals/radar.js";
 import * as sieve from "./visuals/sieve.js";
+import * as structureKit from "./visuals/structure-kit.js";
 import * as titanic from "./visuals/titanic.js";
 import * as traffic from "./visuals/traffic.js";
 import * as ventilation from "./visuals/ventilation.js";
@@ -46,6 +47,7 @@ const VISUALS = {
   pipeline,
   radar,
   sieve,
+  structureKit,
   titanic,
   traffic,
   ventilation,

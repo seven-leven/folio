@@ -1,0 +1,247 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<BaseLayout
+  page="code-structure-kits.html"
+  title="Buildings, Flat-Packed"
+  description="A Python pipeline that turns a Rhino or SketchUp building into a laser-cut structure kit: model audit, nesting, checked G-code, a printed manual and a 3D assembly explorer."
+  shareDescription="From a 3D model to a laser-cut structure kit, with the checks, the cutting files and the manual made by script."
+  image="assets/projects/structure-kits/explorer.webp"
+  bodyClass="project-page page-ink pk"
+>
+    <Navbar page="code-structure-kits.html" active="coding" />
+
+    <!--
+      A Coding entry page (docs/design-personal.md, section 05) for the laser toolkit and the
+      structure kits, November 2026. Facts come from the test2 folder (README, PLAN, CLAUDE.md,
+      HANDOVER, the run logs and each kit's summary). The kits were made for classmates, so no
+      names and none of their buildings are shown: every picture, the animation and the explorer
+      are of a made-up building, run through the same scripts.
+    -->
+    <main>
+      <header class="pk-hero">
+        <div class="pk-wrap pk-hero__grid">
+          <div class="pk-hero__text">
+            <p class="pk-kicker">Nov 2026 · A laser-cutting pipeline · Python, Rhino, G-code</p>
+            <h1 class="pk-title">Buildings, <em>flat-packed</em></h1>
+            <p class="pk-sub">A 3D model goes in; a box of parts and a manual come out</p>
+            <p class="pk-standfirst">
+              In Design VI we built structure models: just the columns and beams, at 1:200, in 3 mm plywood. Drawing
+              the cut sheets for one by hand means taking the whole building apart in your head. I made a set of
+              scripts, with Claude Code, that does it from the Rhino or SketchUp model. It started with my own building
+              and ended up making kits for fifteen classmates.
+            </p>
+            <dl class="pk-facts">
+              <div><dt>Made</dt><dd>5 to 28 November 2026</dd></div>
+              <div><dt>Written in</dt><dd>Python, with an HTML explorer</dd></div>
+              <div><dt>Kits</dt><dd>16 buildings, 73 sheets</dd></div>
+              <div><dt>Status</dt><dd>In use; the code is private</dd></div>
+            </dl>
+            <div class="pk-actions">
+              <a class="btn btn--light" href="assets/projects/structure-kits/explorer.html" target="_blank" rel="noopener">
+                Open a sample kit
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+              </a>
+            </div>
+          </div>
+          <figure class="pk-hero__media pk-vis">
+            <canvas data-vis="structureKit" role="img" aria-label="A seven-storey frame comes apart into floors and columns, lies flat on two plywood sheets, is cut by a laser and stacks up again"></canvas>
+            <figcaption>A made-up building, on the sheets the scripts packed for it</figcaption>
+          </figure>
+        </div>
+      </header>
+
+      <nav class="pk-subnav" aria-label="On this page" data-spy>
+        <div class="pk-wrap pk-subnav__row">
+          <a href="#itch">The itch</a>
+          <a href="#kit">What's in a kit</a>
+          <a href="#pipeline">The pipeline</a>
+          <a href="#laser">The laser toolkit</a>
+          <a href="#build">Putting it together</a>
+          <a href="#learned">What I learned</a>
+        </div>
+      </nav>
+
+      <div class="pk-wrap pk-body">
+        <section id="itch" class="animate-on-scroll-target">
+          <h2>The itch</h2>
+          <p>
+            It began at the machine, not at the model. In the first week of November I was finding out what the lab's
+            22 W laser would cut: which power, which speed, how many passes, on which board. Every job got its own
+            throwaway script, with its own copy of everything.
+          </p>
+          <p>
+            On 9 November that caught up with me. Two files drove the head past the end of its travel and the machine
+            stopped with an alarm. One board sat 50 mm too low, so part of the job ran off its edge. Another didn't cut
+            through, because the head was out of focus. None of it was hard to spot beforehand. Nothing was looking.
+          </p>
+          <p>
+            So the next day the scripts became one toolkit with one rule: a file that would go wrong never gets
+            written. The structure kits were built on top of it within a week.
+          </p>
+        </section>
+
+        <section id="kit" class="animate-on-scroll-target">
+          <h2>What's in a kit</h2>
+          <p>
+            At 1:200 a real beam is a millimetre or two wide and would burn away, so the kit isn't a scaled copy. Each
+            piece is redrawn as something that can be cut and glued.
+          </p>
+          <div class="pk-grid pk-grid--half">
+            <div class="pk-tile"><h3>Floors</h3><p>Each level's beams as one lattice, every beam widened to 3 mm, with a small node and a slot wherever a column passes through.</p></div>
+            <div class="pk-tile"><h3>Columns</h3><p>Strips 3 by 2.5 mm that run the full height. Their ends snap to the floor levels, so a building needs a few lengths, not thirty.</p></div>
+            <div class="pk-tile"><h3>A base</h3><p>The building's outline with a slot for every column that starts at the ground.</p></div>
+            <div class="pk-tile"><h3>Spacer gauges</h3><p>Little blocks one storey high. They hold each floor level while the glue sets, then move up.</p></div>
+          </div>
+          <figure>
+            <img
+              src="assets/projects/structure-kits/sheet.webp"
+              alt="A cut sheet drawn from its G-code: floor lattices, an L-shaped base full of small slots, long thin column strips along the edges, and spacer gauges packed inside the empty bays of the floors. Cuts are red, labels blue"
+              width="1500" height="1407" loading="lazy" decoding="async"
+            >
+            <figcaption>Sheet 1 of the sample kit: 72 parts, with the gauges packed into the floors' empty bays</figcaption>
+          </figure>
+        </section>
+
+        <section id="pipeline" class="animate-on-scroll-target">
+          <h2>The pipeline</h2>
+          <h3>1. Bring the model in</h3>
+          <p>
+            Models arrive however their owner drew them. SketchUp files are converted through Rhino. Models with
+            everything on one layer, or buried in blocks, are sorted by shape into columns, beams, slabs and walls. The
+            original is copied and never edited.
+          </p>
+          <h3>2. Audit it first</h3>
+          <p>
+            Before anything is cut, a script reads the model and answers fail, warn or pass. It looks for beams
+            floating far from the building, two sets of beams 20 cm apart, and tall columns with no floor between.
+            Only one of the fifteen classmates' models passed outright. Most got a warning, which is a question for whoever drew it: is that
+            a double-height space, or a floor you forgot? The script asks; it doesn't decide.
+          </p>
+          <h3>3. Write down the decisions</h3>
+          <p>
+            The audit drafts one small settings file per building. It is the only place a building's own numbers live,
+            so the same script makes every kit.
+          </p>
+          <pre class="pk-code"><b>src</b>      = "structure_src.3dm"
+<b>columns</b>  = "Columns"          # which layers to read
+<b>beams</b>    = "Beams"
+<b>levels</b>   = [3300.0, 6600.0, 9900.0, 13200.0, 16500.0, 19800.0, 23100.0]
+<b>top</b>      = 23100.0
+<b>split</b>    = "auto"             # how to divide the floors
+<b>material</b> = "plywood_3mm"      # power and speed come from here</pre>
+          <h3>4. Split and nest</h3>
+          <p>
+            Whole floors waste plywood, so each one is split into parts that fit together again on the columns. The
+            script tries two, three and four parts, then tries cutting to a maximum length, packs every version, and
+            keeps whichever needs the fewest sheets. Parts are packed by their real shape, so small ones drop
+            into the bays of big ones. This is the slow step: it can take over ten minutes.
+          </p>
+          <h3>5. Make everything else</h3>
+          <p>
+            From the same parts come the drawings for each sheet, the cutting files, a run card, a printed manual, a
+            3D explorer and a Rhino file of the kit put back together, all in one zip to send. A build that fails
+            leaves the last good kit where it was and says which step to resume from. A kit somebody is cutting from
+            can be locked.
+          </p>
+          <figure>
+            <img
+              src="assets/projects/structure-kits/workflow.webp"
+              alt="A flow diagram in four columns. Bring the model in: receive, convert and clean, save. Check and set up: audit, then one settings file. Build the kit in seven stages: read, make plates, nest, draw sheets, G-code, extras, zip. Outputs: laser files, assembly guide, kit explorer, a check model and the zip"
+              width="1600" height="985" loading="lazy" decoding="async"
+            >
+            <figcaption>The whole build, as it stood on 21 November</figcaption>
+          </figure>
+        </section>
+
+        <section id="laser" class="animate-on-scroll-target">
+          <h2>The laser toolkit</h2>
+          <p>
+            Underneath the kits is a smaller tool that turns any drawing into cutting files. It holds what the machine
+            taught me, as rules instead of memory.
+          </p>
+          <div class="pk-grid pk-grid--half">
+            <div class="pk-tile"><h3>Settings are data</h3><p>Power, speed and passes live in one table, per material, each marked as proven or still a guess. PVC is banned: it gives off chlorine gas.</p></div>
+            <div class="pk-tile"><h3>Every file is checked</h3><p>The finished file is read back and refused if it goes past the head's reach, burns off the board or leaves the laser on.</p></div>
+            <div class="pk-tile"><h3>Order matters</h3><p>Holes are cut before the outline around them, or the part drops out and shifts before it's finished.</p></div>
+            <div class="pk-tile"><h3>Mistakes became tests</h3><p>The two files that alarmed the machine are now part of the tests. The check has to refuse both of them, every time.</p></div>
+          </div>
+          <p>This is what it says about the first of those files today:</p>
+          <pre class="pk-code"><b>FAILED</b>  04b_cut_STRONG_100pc_600.nc
+  ERROR  X travel 394 mm is more than the head can reach (378 mm).
+         The machine would alarm.</pre>
+          <p>
+            The folder also has rules for the AI that helps run it. It may never write cutting code by hand, never pick
+            a power or a speed, and never get round a failed check. It fills in a short form and runs one fixed command.
+            The judgement sits in the code and the tables, where I can read it, and I run the machine myself.
+          </p>
+        </section>
+
+        <section id="build" class="animate-on-scroll-target">
+          <h2>Putting it together</h2>
+          <p>
+            A pile of a hundred or more near-identical sticks and grids is its own problem. Labels can be engraved, but engraving
+            takes time and is often skipped, so the parts need another way to be told apart.
+          </p>
+          <p>
+            The manual borrows from flat-pack furniture: what you need for this step, then a drawing with the finished
+            part in grey and the new floor in colour. The explorer is the same kit in 3D, in one file that opens in a
+            browser without the internet. Point at a part on the sheet and it lights up in the building, or the other way
+            round. Both take their colours from one file, so a floor is the same colour everywhere.
+          </p>
+          <figure>
+            <a href="assets/projects/structure-kits/explorer.html" target="_blank" rel="noopener">
+              <img
+                src="assets/projects/structure-kits/explorer.webp"
+                alt="The kit explorer: on the left a seven-storey frame in 3D with a different colour for each floor, on the right the cut sheet with every part in its floor's colour"
+                width="1800" height="1128" loading="lazy" decoding="async"
+              >
+            </a>
+            <figcaption>The explorer. <a href="assets/projects/structure-kits/explorer.html" target="_blank" rel="noopener">Try it</a>: drag the building, pull it apart, or step through the assembly</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="assets/projects/structure-kits/manual.webp"
+              alt="Two steps from the printed manual. Each lists the floor parts and gauges needed, then shows the new floor in colour being lowered over the columns onto its gauges, with arrows"
+              width="1800" height="1216" loading="lazy" decoding="async"
+            >
+            <figcaption>Two steps from the manual: place the gauges, lower the floor, glue at the slots</figcaption>
+          </figure>
+        </section>
+
+        <section id="learned" class="animate-on-scroll-target">
+          <h2>What I learned</h2>
+          <p class="pk-quote">Other people's models are where a script grows up.</p>
+          <p>
+            It worked on my building because I knew my building. New ones kept breaking something: beams drawn as frames
+            round a bay, a curved slab, a site model with the building buried in it, comb-shaped floors that
+            wouldn't split. Many of the settings in that small file are there because of one particular building.
+          </p>
+          <p>
+            Some lessons were less grand. One build seemed to take over seven hours. The laptop had gone to sleep in the
+            middle. The build now notices, and leaves that run out of its time estimates.
+          </p>
+          <p>
+            It isn't finished. The manual, the explorer and the Rhino check each rebuild the kit for themselves, when
+            they should all read one shared file.
+          </p>
+          <div class="pk-actions">
+            <a class="btn btn--light" href="assets/projects/structure-kits/explorer.html" target="_blank" rel="noopener">
+              Open a sample kit
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+            </a>
+            <a class="link-arrow link-arrow--quiet" href="sem6.html">The Semester 6 project</a>
+            <a class="link-arrow link-arrow--quiet" href="index.html#coding">All coding projects</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <Footer />
+
+    <script src="assets/js/main.js" is:inline></script>
+    <script type="module" src="assets/js/coding/index.js" is:inline></script>
+</BaseLayout>
