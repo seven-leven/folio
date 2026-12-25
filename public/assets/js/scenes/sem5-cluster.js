@@ -3,6 +3,7 @@
  * where the paths part. Metres, in the settlement; y = 0 is the deck, the water is at -1.13.
  */
 import * as T from "three";
+import { LEVEL, SWELL, swell } from "./sem5-pontoon.js";
 
 export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) {
   Object.assign(look, { bark: ["wood", 0.7, 0x9a8a78, 0x9a8a78], bench: ["wood", 0.6, 0xf0d6b4, 0xd9b98f] });
@@ -112,8 +113,9 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
   });
 
   // ---- the shared deck: boards on a frame, a bench, two neighbours and what grows beside them
+  const RAISE = 0.42; // its boards were drawn for a lower path: now level with the houses
   const deck = new T.Group();
-  deck.position.set(10.6, 0, -18.6);
+  deck.position.set(10.6, RAISE, -18.6);
   deck.rotation.y = -0.42;
   scene.add(deck);
   const u = { value: 0.12, gone: { value: 0 } };
@@ -124,6 +126,8 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
   };
   box("walk", 0, -0.6, 0, 7.6, 0.18, 5.2);
   for (const z of [-2.2, 0, 2.2]) box("bench", 0, -0.82, z, 7.4, 0.22, 0.16);
+  // on floats, like the paths
+  for (const x of [-2.5, 0, 2.5]) box("concrete", x, -1.85, 0, 1.7, 1.03, 4.6);
   box("bench", -0.6, -0.02, -2.1, 3.4, 0.08, 0.5);
   box("bench", -0.6, 0.28, -2.36, 3.4, 0.28, 0.06);
   for (const x of [-2.1, 0.9]) box("bench", x, -0.42, -2.1, 0.1, 0.42, 0.44);
@@ -163,7 +167,8 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
   const glow = ending(new T.MeshBasicMaterial({ color: 0xffffff }));
   const post = new T.CylinderGeometry(0.05, 0.05, 0.6, 8).translate(0, 0.3, 0);
   const cap = new T.CylinderGeometry(0.085, 0.085, 0.12, 10).translate(0, 0.62, 0);
-  let lamps;
+  let [stands, standing] = [[], []];
+  const seat = new T.Matrix4();
   // what each lamp lights: the boards beside it, and a broken streak on the water towards you
   function lampLight(places) {
     const quad = new T.PlaneGeometry(1, 1);
@@ -191,7 +196,7 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -6,
           uniforms: { un: U.n, ud: dist, night, t: U.t },
-          vertexShader: `attribute vec2 foot,over;varying vec2 v;varying vec3 vW;varying float own;uniform float t;void main(){own=foot.x+foot.y;${vertex}gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+          vertexShader: `attribute vec2 foot,over;varying vec2 v;varying vec3 vW;varying float own;uniform float t;${SWELL}void main(){own=foot.x+foot.y;${vertex}gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
           fragmentShader: `varying vec2 v;varying vec3 vW;varying float own;uniform vec3 un;uniform float ud,night,t;void main(){if(night<.01||dot(vW,un)>ud)discard;${fragment}}`,
           blending: T.CustomBlending,
           blendSrc: blend,
@@ -204,7 +209,7 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
     };
     // times the boards' own colour, so the grain shows
     make(
-      "vec2 along=normalize(vec2(-over.y,over.x));v=vec2(position.x*4.4,position.y+.5);vec2 g=foot+along*v.x+over*v.y;v.y*=2.;vW=vec3(g.x,-.405,g.y);",
+      `vec2 along=normalize(vec2(-over.y,over.x));v=vec2(position.x*4.4,position.y+.5);vec2 g=foot+along*v.x+over*v.y;v.y*=2.;vW=vec3(g.x,${LEVEL}+.03+swell(g),g.y);`,
       "float d=length(v);gl_FragColor=vec4(vec3(19.,8.6,2.9)*exp(-d*d*.55)*(1.-smoothstep(1.7,2.2,abs(v.x)))*night,1.);",
       T.DstColorFactor,
       2.5,
@@ -221,20 +226,32 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
     light(places) {
       lampLight(places);
       const feet = new T.InstancedMesh(post, ending(new T.MeshLambertMaterial({ color: 0x4b4a4a })), places.length);
-      lamps = new T.InstancedMesh(cap, glow, places.length);
+      const lamps = new T.InstancedMesh(cap, glow, places.length);
       const m = new T.Matrix4();
       places.forEach(({ p }, i) => {
-        m.makeTranslation(p.x, -0.42, p.z);
+        m.makeTranslation(p.x, LEVEL, p.z);
         feet.setMatrixAt(i, m);
         lamps.setMatrixAt(i, m);
       });
-      for (const q of [feet, lamps]) {
+      stands = places;
+      standing = [feet, lamps];
+      for (const q of standing) {
         q.frustumCulled = false;
         scene.add(q);
       }
     },
     /** Once a frame: the way to the viewer and where the cut is. */
-    turn(n, yaw, tide) {
+    turn(n, yaw, tide, t) {
+      stands.forEach(({ p, foot }, i) => {
+        const m = seat.makeTranslation(p.x, foot(), p.z);
+        for (const q of standing) q.setMatrixAt(i, m);
+      });
+      for (const q of standing) q.instanceMatrix.needsUpdate = true;
+      const { x, z } = deck.position;
+      const h = (dx, dz) => swell(x + dx, z + dz, t) * 0.6;
+      deck.position.y = RAISE + h(0, 0);
+      deck.rotation.x = (h(0, -2) - h(0, 2)) / 4;
+      deck.rotation.z = (h(3, 0) - h(-3, 0)) / 6;
       for (const g of trees) g.position.y = -tide;
       const k = night.value;
       glow.color.setRGB(0.8 + 9 * k, 0.76 + 3.1 * k, 0.66 + 0.1 * k);

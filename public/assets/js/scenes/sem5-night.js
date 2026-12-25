@@ -22,7 +22,7 @@ s+=within(y,-.25,2.78)*(r<3.6?1.05*exp(-r*r*.03)*(1.-.85*out_):.42*exp(-(r-3.4)*
 if(r>3.3&&y>-.25){ // eight uplights at the foot of the wall, and a lamp on each bollard: on the plaster and on the boards
 float c=mod(atan(q.y,q.x),.7854)-.3927,p=c*r,face=max(dot(m,q)/r,0.),wide=.30+.42*max(y,0.);
 s+=face*within(y,-.25,2.78)*(1.-smoothstep(4.2,4.6,r))*1.5*exp(-p*p/(wide*wide))*exp(-max(y,0.)*.62)*(.55+.45*smoothstep(0.,.25,y));
-if(i==0){vec2 g=vec2(p,r-4.1),b=vec2(p,r-5.6);float flat_=n.y*n.y*(1.-smoothstep(.2,.5,y));s+=flat_*(1.05*exp(-dot(g,g)*1.5)+1.25*exp(-dot(b,b)*1.35));s+=.5*exp(-dot(b,b)*1.6)*(1.-flat_)*(1.-smoothstep(.3,1.7,y));}}
+if(i==0){vec2 g=vec2(p,r-4.1),b=vec2(p,r-6.15);float flat_=n.y*n.y*(1.-smoothstep(.2,.5,y));s+=flat_*(1.05*exp(-dot(g,g)*1.5)+1.25*exp(-dot(b,b)*1.35));s+=.5*exp(-dot(b,b)*1.6)*(1.-flat_)*(1.-smoothstep(.3,1.7,y));}}
 s+=within(y,2.82,8.5)*exp(-r*r*.16)*.6; // the open middle
 s+=within(y,2.82,5.86)*(1.-smoothstep(3.3,4.3,r))*1.15*exp(-dot(vec2(r,y-4.7),vec2(r,y-4.7))*.045);
 for(int k=0;k<3;k++){float a=1.5708+2.0944*float(k);vec2 v=q-3.55*vec2(cos(a),sin(a));float p=length(v);s+=within(y,5.94,8.5)*.95*exp(-p*p*.20)*(1.-.88*smoothstep(.2,.55,dot(m,v)/max(p,.01)));}

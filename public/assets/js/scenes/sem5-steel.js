@@ -6,13 +6,13 @@
 import * as T from "three";
 
 const RAD = Math.PI / 180;
-const STEM = 4.0; // from the axis: under the arches' feet, on the ballast wall's footing
-const FOOTING = -2.33;
+const STEM = 4.0; // from the axis: under the arches' feet, over the ballast ring's wall
+export const PIER = -1.58; // the top of the piers they stand on
 const near = (a, b) => Math.abs(a - b) < 0.05;
 const wrap = (a) => ((((a + 180) % 360) + 360) % 360) - 180;
 
-// one number for each separate member, by joining triangles that share a place
-function members(g) {
+// the separate members of a part, as lists of points, by joining triangles that share a place
+export function members(g) {
   const p = g.attributes.position;
   const seen = new Map();
   const up = Array.from({ length: p.count }, (_, i) => i);
@@ -93,14 +93,15 @@ export function plantStems(g) {
       const [px, pz, nx, nz] = [p.getX(i), p.getZ(i), q.getX(i), q.getZ(i)];
       const out = STEM / r - 1;
       const [tx, tz] = [px + x * out, pz + z * out];
-      p.setXYZ(i, tx * c + tz * s, p.getY(i) > (low + high) / 2 ? -0.153 : FOOTING, tz * c - tx * s);
+      p.setXYZ(i, tx * c + tz * s, p.getY(i) > (low + high) / 2 ? -0.153 : PIER, tz * c - tx * s);
       q.setXYZ(i, nx * c + nz * s, q.getY(i), nz * c - nx * s);
     }
   }
   g.computeBoundingSphere();
 }
 
-export function joints({ house, solid, steel, dark }) {
+/** Somewhere to make plates and bolts: `at(angle)` gives the tools for one place, `done` fixes it all to the house. */
+export function bench() {
   const plates = [];
   const bolts = [];
   // each piece is made facing out along z, then swung round to its place
@@ -111,7 +112,17 @@ export function joints({ house, solid, steel, dark }) {
       const s = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y)));
       add(plates, new T.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false }).translate(0, 0, z));
     };
-    // a washer and a hexagon head, facing out or, with `flat`, up (1) or down (-1)
+    const disc = (x, y, z, r, h) => add(plates, new T.CylinderGeometry(r, r, h, 28).translate(x, y + h / 2, z));
+    // a plate standing on the radius, its outline as radius and height
+    const fin = (pts, thick, x = 0) => {
+      const s = new T.Shape(pts.map(([z, y]) => new T.Vector2(z, y)));
+      const g = new T.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false });
+      add(plates, g.rotateY(-Math.PI / 2).translate(x + thick / 2, 0, 0));
+    };
+    // a round bar lying across
+    const rod = (x, y, z, r, long) =>
+      add(plates, new T.CylinderGeometry(r, r, long, 16).rotateZ(Math.PI / 2).translate(x, y, z));
+    // a washer and a hexagon head, facing out or, with `flat`, up (1), down (-1) or in (2)
     const bolt = (x, y, z, flat = 0) => {
       for (const [r, h, n, list] of [
         [0.036, 0.008, 14, plates],
@@ -120,11 +131,34 @@ export function joints({ house, solid, steel, dark }) {
         const b = new T.CylinderGeometry(r, r, h, n).translate(0, h / 2, 0);
         if (!flat) b.rotateX(Math.PI / 2);
         else if (flat < 0) b.rotateX(Math.PI);
+        else if (flat === 2) b.rotateX(-Math.PI / 2);
         add(list, b.translate(x, y, z));
       }
     };
-    return { box, sheet, bolt };
+    return { box, sheet, disc, fin, rod, bolt };
   };
+  const done = ({ house, solid, steel, dark }) => {
+    for (const [list, material] of [
+      [plates, steel],
+      [bolts, dark],
+    ]) {
+      const g = new T.BufferGeometry();
+      for (const name of ["position", "normal"])
+        g.setAttribute(
+          name,
+          new T.Float32BufferAttribute(
+            list.flatMap((b) => [...b.attributes[name].array]),
+            3,
+          ),
+        );
+      solid(g, material, house);
+    }
+  };
+  return { at, done };
+}
+
+export function joints(to) {
+  const { at, done } = bench();
 
   for (const a of [30, 150, -90]) {
     // the feet, where two lower arches come down through the deck: a base plate, a fin between them
@@ -167,8 +201,8 @@ export function joints({ house, solid, steel, dark }) {
       [0, -0.68],
     ])
       f.bolt(x, y, STEM + 0.16);
-    f.box(0, FOOTING + 0.012, STEM - 0.06, 0.42, 0.024, 0.34);
-    for (const x of [-0.16, 0.16]) for (const z of [STEM - 0.18, STEM + 0.06]) f.bolt(x, FOOTING + 0.024, z, 1);
+    f.box(0, PIER + 0.012, STEM, 0.46, 0.024, 0.4);
+    for (const x of [-0.16, 0.16]) for (const z of [STEM - 0.14, STEM + 0.14]) f.bolt(x, PIER + 0.024, z, 1);
     // under the upper ring, where two middle arches meet: an end plate and a gusset over both
     f.box(0, 5.505, 4.8, 0.78, 0.024, 0.34);
     f.sheet(
@@ -225,19 +259,5 @@ export function joints({ house, solid, steel, dark }) {
     for (const x of [-0.18, -0.06, 0.06, 0.18]) r.bolt(x, 2.64, 4.011);
   }
 
-  for (const [list, material] of [
-    [plates, steel],
-    [bolts, dark],
-  ]) {
-    const g = new T.BufferGeometry();
-    for (const name of ["position", "normal"])
-      g.setAttribute(
-        name,
-        new T.Float32BufferAttribute(
-          list.flatMap((b) => [...b.attributes[name].array]),
-          3,
-        ),
-      );
-    solid(g, material, house);
-  }
+  done(to);
 }

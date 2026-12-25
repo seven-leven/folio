@@ -6,6 +6,7 @@
  * and bird, redrawn from the painted schools and flock.
  */
 import * as T from "three";
+import { LEVEL, SWELL } from "./sem5-pontoon.js";
 import { flock } from "./sem5-flock.js";
 
 const [FOOT, CORAL] = [0, 2];
@@ -24,7 +25,7 @@ export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR
   function stroke(
     marks,
     group,
-    { vertex, fragment = "", head = "", order, cut = false, depth = true, heading = false, uniforms = {} },
+    { vertex, fragment = "", head = "", above = "", order, cut = false, depth = true, heading = false, uniforms = {} },
   ) {
     const g = new T.InstancedBufferGeometry();
     const flat = new T.PlaneGeometry(1, 1, 5, 5);
@@ -60,7 +61,7 @@ export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -4,
         uniforms: { t: U.t, un: U.n, ud: U.d, night, tip: { value: tip }, wake, ...uniforms },
-        vertexShader: `${heading ? "attribute vec3 way;" : ""}attribute vec4 at,size,paint;varying vec2 vU,vT;varying vec4 vP;varying vec3 vW;varying float vO;uniform float t;uniform vec3 wake;
+        vertexShader: `${heading ? "attribute vec3 way;" : ""}attribute vec4 at,size,paint;varying vec2 vU,vT;varying vec4 vP;varying vec3 vW;varying float vO;uniform float t;uniform vec3 wake;${above}
 void main(){vU=uv;vP=paint;vO=size.w;vT=vec2(mod(size.z,4.),1.-floor(size.z/4.));vec3 p=vec3(position.xy*size.xy,0.);${vertex}
 vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
         fragmentShader: `varying vec2 vU,vT;varying vec4 vP;varying vec3 vW;varying float vO;uniform sampler2D tip;uniform vec3 un;uniform float ud,t,night;${head}
@@ -278,13 +279,13 @@ float wing=max(position.y-.06,0.)*size.y;p.y+=wing*(beat-1.);p=at.xyz+f*p.x+up*p
   walker(round(1.75, 6, 0.4), prints.deck, 2.96);
   walker(round(1.3, 0.3, 5.8), prints.deck, 6.03);
   for (const c of walks) {
-    walker(c, prints.path, -0.39, { wide: 0.12 });
+    walker(c, prints.path, LEVEL + 0.03, { wide: 0.12 });
     walker(
       new T.CatmullRomCurve3(
         c.points.map((p, i) => p.clone().add(new T.Vector3(0.45 * Math.sin(i * 2), 0, 0.4))).reverse(),
       ),
       prints.path,
-      -0.39,
+      LEVEL + 0.03,
       { wide: 0.12 },
     ); // prettier-ignore
   }
@@ -301,7 +302,9 @@ k*=smoothstep(0.,.07,age)*(1.-smoothstep(3.2,8.5,age))*.8;`,
     [prints.deck, plan],
     [prints.path, scene],
   ]) {
-    stroke(marks, group, step);
+    // those on the paths ride with them
+    const rides = { ...step, above: SWELL, vertex: `${step.vertex}p.y+=swell(at.xz);` };
+    stroke(marks, group, group === scene ? rides : step);
   }
 
   /** Once a frame: time, the step, how far the cut is in front of the middle, how much of the section shows, the tide. */

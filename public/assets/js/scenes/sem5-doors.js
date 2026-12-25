@@ -1,6 +1,7 @@
 /**
  * The balcony doors of the three upper rooms. The Rhino model leaves the openings empty, so these are new: two
  * glazed leaves on the curve of the wall, one fixed and one that slides behind it, each room in its own time.
+ * Timber louvres fill the wall over each door, as in the student's detail 3.
  * A linen curtain hangs inside each; when the door slides back the breeze fills it and it billows into the room.
  */
 import * as T from "three";
@@ -11,6 +12,10 @@ const OUT = 4.955;
 const HALF = 0.755; // half the opening, in radians round the arc
 const [SILL, HEAD] = [6.02, 7.9];
 const LAP = 0.03;
+const TOP = 8.72; // the louvres over the door run up to here, under the ceiling
+
+/** For the plaster's shader: the wall over each door is left out, for the louvres. Distant houses keep theirs. */
+export const OPENING = `if(mist<.01&&vL.y>${HEAD.toFixed(2)}&&vL.y<${TOP.toFixed(2)})for(int i=0;i<3;i++){float a=2.0944*float(i);vec2 e=vec2(sin(a),cos(a)),d=vL.xz-e*${OUT.toFixed(3)};if(length(d)>.93&&dot(d,e)>length(d)*${Math.cos(HALF).toFixed(4)})discard;}`;
 
 // a curved bar or pane between two angles
 function curve(r0, r1, a0, a1, y0, y1) {
@@ -24,7 +29,7 @@ function curve(r0, r1, a0, a1, y0, y1) {
   return g;
 }
 
-export function doors({ house, solid, timber, U }) {
+export function doors({ house, solid, timber, slats, steel, U }) {
   const glass = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -79,6 +84,24 @@ gl_FragColor=vec4(vec3(.90,.86,.77)*s,.90);}`,
       return g;
     };
     leaf(R + 0.024, -HALF, LAP);
+    // over the door, as in detail 3: flat timber louvres standing out past both faces of the wall, between the
+    // steel over the door's head and the ring beam under the roof, on slim rods
+    const over = new T.Group();
+    over.position.z = OUT;
+    room.add(over);
+    solid(curve(0.96, 1.095, -HALF, HALF, HEAD, HEAD + 0.06), steel, over);
+    solid(curve(0.96, 1.095, -HALF, HALF, TOP - 0.11, TOP), steel, over);
+    for (const s of [-1, 1]) {
+      const [a, b] = [s * HALF, s * (HALF - 0.04)];
+      solid(curve(0.955, 1.1, Math.min(a, b), Math.max(a, b), HEAD + 0.06, TOP - 0.11), timber, over);
+    }
+    for (let y = HEAD + 0.125; y < TOP - 0.14; y += 0.083)
+      solid(curve(0.9, 1.165, 0.045 - HALF, HALF - 0.045, y, y + 0.02), slats, over);
+    for (const a of [-0.38, 0, 0.38]) {
+      const rod = new T.CylinderGeometry(0.011, 0.011, TOP - HEAD - 0.17, 8);
+      solid(rod.translate(Math.sin(a) * R, (TOP + HEAD - 0.05) / 2, Math.cos(a) * R), steel, over);
+    }
+    for (const m of over.children) m.layers.enable(1); // in the white outline, like the wall it replaces
     const open = { value: 0 };
     const drape = new T.CylinderGeometry(R - 0.13, R - 0.13, HEAD - SILL - 0.08, 72, 28, true, 0.02, HALF - 0.02);
     const cloth = new T.Mesh(drape.translate(0, (SILL + HEAD) / 2 + 0.02, 0), linen(open, i * 2.4));

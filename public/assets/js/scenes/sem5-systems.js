@@ -284,7 +284,7 @@ export function systems({ house, card, room, pic, U, night, look }) {
       vertexShader:
         "varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
       fragmentShader: `varying vec2 p;uniform float t,show,turn,slope,night,inner[31],full[6];uniform vec3 c[6];
-void main(){float r=abs(p.x);if(r<4.02||p.y<-2.86)discard;float f=clamp((p.y+3.)*10.,0.,27.);int i=int(f);if(r>mix(inner[i],inner[i+1],fract(f)))discard;
+void main(){float r=abs(p.x);if(r<4.02+.28*clamp((-2.2-p.y)/.22,0.,1.)||p.y<-2.86)discard;float f=clamp((p.y+3.)*10.,0.,27.);int i=int(f);if(r>mix(inner[i],inner[i+1],fract(f)))discard;
 float a=turn+(p.x<0.?3.14159:0.);int k=int(mod(floor(a/1.0472+.5),6.));bool ballast=k==0||k==2||k==4;
 float y=full[k]-p.x*slope+(ballast?-sign(p.x)*slope*2.2:0.)+.012*sin(r*7.+t*2.1)+.008*sin(r*13.-t*3.);if(p.y>y)discard;
 vec3 q=c[k]*(.78+.35*smoothstep(-2.8,-1.8,p.y));q+=.22*smoothstep(.035,.0,y-p.y);q+=.05*sin(r*9.+t)*sin(p.y*14.-t*.7);gl_FragColor=vec4(q*(1.+.5*night),show*.93);}`,

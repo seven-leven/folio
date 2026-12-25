@@ -4,6 +4,7 @@
  * their span, a trimmed stair opening, and, upstairs, bearers so the floor rests on its beams.
  */
 import * as T from "three";
+import { members } from "./sem5-steel.js";
 
 const STEP = 0.45;
 const CORE = 0.46;
@@ -17,8 +18,20 @@ const OVER = [2.8715, 5.9465, 5.9715];
 export function clearDeck(g) {
   const p = g.attributes.position;
   const old = g.index.array;
+  // the ground deck's slab, its joists and the landing stage: sem5-deck.js lays them again
+  const slab = new Set();
+  for (const m of members(g)) {
+    let [low, high, wide] = [99, -99, 0];
+    for (const i of m) {
+      low = Math.min(low, p.getY(i));
+      high = Math.max(high, p.getY(i));
+      wide = Math.max(wide, Math.hypot(p.getX(i), p.getZ(i)));
+    }
+    if (low > -0.305 && high < 0.002 && wide > 6.3) for (const i of m) slab.add(i);
+  }
   const keep = [];
   for (let i = 0; i < old.length; i += 3) {
+    if (slab.has(old[i])) continue;
     const v = [0, 1, 2].map((k) => new T.Vector3().fromBufferAttribute(p, old[i + k]));
     const y = v.map((q) => q.y);
     const x = v.map((q) => q.x);
@@ -59,8 +72,8 @@ export function floors({ house, solid, timber }) {
   const joist = (x0, x1, z, y0, y1, w = 0.045) =>
     put(new T.BoxGeometry(x1 - x0, y1 - y0, w).translate((x0 + x1) / 2, (y0 + y1) / 2, z));
   const ring = (r, y0, y1, w = 0.07) => {
-    const s = new T.Shape().absarc(0, 0, r + w / 2, 0, 7, false);
-    s.holes.push(new T.Path().absarc(0, 0, r - w / 2, 0, 7, true));
+    const s = new T.Shape().absarc(0, 0, r + w / 2, 0, Math.PI * 2, false);
+    s.holes.push(new T.Path().absarc(0, 0, r - w / 2, 0, Math.PI * 2, true));
     const g = new T.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false, curveSegments: 40 });
     put(g.rotateX(-Math.PI / 2).translate(0, y0, 0));
   };
@@ -84,7 +97,9 @@ export function floors({ house, solid, timber }) {
   };
 
   // the deck, over the hull
-  lay([[0, 0, 6.18]], -0.119, -0.031);
+  lay([[0, 0, 6.4]], -0.131, -0.029);
+  ring(6.41, -0.131, -0.029, 0.04);
+  ring(3.5, -0.131, -0.029, 0.12); // under the wall
   ring(2.1, -0.25, -0.152);
   ring(5.05, -0.25, -0.152);
   // the living floor
