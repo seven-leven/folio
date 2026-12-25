@@ -172,6 +172,8 @@ vec2 q=abs(vN.z)>.6?vW.xy:abs(vN.x)>.6?vW.zy:vW.xz;
 ${pattern === 1 ? "c-=.16*e*grit(q*6.)+.10*e*grit(q*11.+4.);" : ""}
 ${bricks === 1 ? "if(abs(vN.y)<.5){vec2 k=q/vec2(.42,.2);k.x+=.5*mod(floor(k.y),2.);vec2 f=abs(fract(k)-.5),w=max(fwidth(k),vec2(.001));float j=max(smoothstep(.5-w.x*1.4,.5,f.x),smoothstep(.5-w.y*1.4,.5,f.y));c-=vec3(.10,.07,.07)*j*e;}" : bricks === 2 ? "if(abs(vN.y)<.5&&e>.01){vec2 a=(q+.035*sin(q.yx*6.))*vec2(4.6,6.2),i=floor(a);float f1=9.,f2=9.;vec2 id=i;for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){vec2 g=i+vec2(x,y);float r=length(a-g-.14-.72*vec2(hash(g),hash(g+7.7)));if(r<f1){f2=f1;f1=r;id=g;}else f2=min(f2,r);}float w=fwidth(a.x);float patch_=sin(id.x*.55+1.7*sin(id.y*.6))+.6*sin(id.x*.23+id.y*.9)+.9*hash(id+3.);float on=smoothstep(-.25,.35,patch_);c=mix(c,vec3(.995,.98,.97)-.085*hash(id+5.),e*(.35+.65*on));c=mix(c,vec3(.47,.56,.55),e*(.10+.72*on)*(1.-smoothstep(.045,.045+w*1.7,f2-f1)));}" : bricks === 3 ? CORRUGATED : ""}
 c=mix(c*mix(vec3(.80,.815,.80),vec3(.84,.86,.865),e),c,smoothstep(.45,1.,l));
+if(e>.01&&vW.x<-3.5&&vW.x>-11.4&&vW.y<4.757-.364*max(abs(vW.x+6.85),-2.85-vW.z)&&(vW.y>3.03||vW.x>-5.12&&vW.y>2.36&&vW.z>1.)){ // no daylight gets under the family house's roof
+float in_=cutZ-vW.z;c*=mix(vec3(1.),vec3(.65,.70,.735),e*(.28*smoothstep(.02,.12,in_)+.72*smoothstep(.1,1.6,in_)));}
 if(e>.02&&!gl_FrontFacing){c=cc;${
             pattern === 1
               ? "c-=.13*grit(vW.xy*7.)+.07*grit(vW.xy*13.+4.);"
