@@ -139,7 +139,7 @@ function atlas() {
     g.clip();
     g.translate(i * CELL, 0);
     g.strokeStyle = LINE;
-    g.lineWidth = 3.6;
+    g.lineWidth = 2.1;
     draw(g, random(70 + i * 13));
     g.restore();
   });

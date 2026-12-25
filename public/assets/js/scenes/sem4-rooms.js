@@ -1,4 +1,5 @@
 /** Semester 4's section, furnished: rooms, lamps, planters, vine and string lights, drawn here in metres. */
+import { CEILING } from "./sem4-roof.js";
 import * as T from "three";
 
 const INK = "#4f6765";
@@ -379,8 +380,8 @@ export function rooms(fine) {
       ); // prettier-ignore
     // toilet: door, exhaust (its blades are live), switch, dustbin, basin with a mirror
     p.door(-5.04, F, 0.68, 2.02, false);
-    box(-4.95, 2.56, 0.4, 0.36, WHITE, 0.03);
-    oval(-4.75, 2.74, 0.15, 0.15, GREY);
+    box(-4.05, 2.01, 0.3, 0.29, WHITE, 0.025);
+    oval(-3.9, 2.155, 0.12, 0.12, GREY);
     box(-4.24, 1.38, 0.1, 0.13, WHITE, 0.012);
     box(-4.21, 1.41, 0.04, 0.07, GREY, 0.004, 0.007);
     line(
@@ -574,7 +575,8 @@ export function rooms(fine) {
           0.007,
         ); // prettier-ignore
     }
-    for (const x of [-10, -7.8, -6.9, -4.35]) p.spot(x, 2.99);
+    for (const x of [-10, -7.8, -6.9]) p.spot(x, 2.99);
+    p.spot(-4.24, CEILING);
   });
   const guests = board([-2.62, G - 0.02, 0.84, 7.55], fine, (p) => {
     const { box, oval, line, curve, g } = p;
@@ -904,7 +906,7 @@ vec2 v=vec2(p.x,p.y*turn)*leaf.y;gl_Position=projectionMatrix*modelViewMatrix*ve
       fragmentShader: `varying vec2 p;varying float tone;uniform float opacity;
 void main(){float wide=.36*pow(max(sin(3.1416*pow(clamp(p.x,0.,1.),.62)),0.),.85);float d=abs(p.y)-wide,w=max(fwidth(p.y),fwidth(p.x));if(d>w)discard;
 vec3 c=mix(vec3(.74,.82,.765),vec3(.86,.905,.86),tone);c=mix(c,c*.93,step(0.,p.y));vec3 ink=vec3(.31,.42,.40);
-c=mix(c,ink,.85*(1.-smoothstep(w*.4,w*1.4,abs(p.y)))*step(p.x,.88));c=mix(c,ink,smoothstep(-w*2.,-w*.8,d));
+c=mix(c,ink,.7*(1.-smoothstep(w*.2,w*1.,abs(p.y)))*step(p.x,.88));c=mix(c,ink,.9*smoothstep(-w*1.3,-w*.4,d));
 gl_FragColor=vec4(c,(1.-smoothstep(0.,w,d))*opacity);}`,
     }),
   );

@@ -32,6 +32,7 @@ import { onRoof, PANELS, power, sunlit, TURN as SLANT } from "./sem4-energy.js";
 import { planting } from "./sem4-hedge.js";
 import { afterDark } from "./sem4-night.js";
 import { garland, leaves, planter, rooms, vine } from "./sem4-rooms.js";
+import { houseRoof } from "./sem4-roof.js";
 import { neighbours, street } from "./sem4-street.js";
 import { leaning, loadPack, reduceMotion, run } from "./stage.js";
 
@@ -119,7 +120,8 @@ export async function start({ stage, slider, say, label, tilt, note, night }) {
     exwall: [0xf6f7ef, 0xf4f5f5, 0x4f6765, 2, 1],
     exroof: [0xf6f7ef, 0xe4e7e7, 0x4f6765, 0, 3],
     exshower: [0xf6f7ef, 0xeceeee, 0x4f6765, 0, 0],
-    extruss: [0xf6f7ef, 0xf6e6e0, 0xf0d9cf, 0, 0],
+    extruss: [0xf6f7ef, 0xf6e6e0, 0xe2bda9, 0, 0],
+    ceiling: [0xf6f7ef, 0xfafafa, 0x4f6765, 0, 0],
   };
   const NOISE = `float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float grit(vec2 p){vec2 c=floor(p),f=fract(p);float d=9.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 o=vec2(i,j),h=vec2(hash(c+o),hash(c+o+7.3));float s=.10+.22*hash(c+o+3.1);d=min(d,length((f-o-h)*vec2(1.,1.5))/s);}return 1.-smoothstep(.85,1.15,d);}`;
@@ -227,9 +229,20 @@ void main(){if(z>cutZ+.002)discard;if(dash.x>0.&&mod(s,dash.x+dash.y)>dash.x)dis
   const blue = ink(0x2f55cc, 0x7f9f9d);
   const blueDark = ink(0x1c3fb8, teal);
 
+  // the toilet's walls stop under the roof's ties, like the walls around them
+  const lowered = (list, of) => {
+    for (let i = 0; i < list.length; i += 3)
+      if (list[i] > -5.3 && list[i] < -3.4 && Math.abs(list[i + 1] - 3.171) < 0.01) list[i + 1] = 3.02;
+    // and stand a hair clear of the wall they touch
+    for (let i = 0; i < list.length; i += 3)
+      if (Math.abs(list[i] + 5.25) < 0.003 && list[i + 2] > 0.9 && list[i + 2] < 1.9) list[i] = -5.24;
+    if (of) of.needsUpdate = true;
+  };
+  lowered(pack.parts.wall.attributes.position.array, pack.parts.wall.attributes.position);
+  lowered(pack.lines.wall);
   const oldParts = [];
   for (const [k, g] of Object.entries(pack.parts)) {
-    if (!KIND[k]) continue;
+    if (!KIND[k] || k === "extruss") continue; // the roof is framed afresh below
     const old = k.startsWith("ex");
     const m = new T.Mesh(g, skin(k, old));
     m.castShadow = !old || k === "exwall";
@@ -259,7 +272,27 @@ void main(){if(z>cutZ+.002)discard;if(dash.x>0.&&mod(s,dash.x+dash.y)>dash.x)dis
       innerPen = pen(inside, redSoft, 0.7);
     } else pen(p, fine.has(k) ? redSoft : red, fine.has(k) ? 0.75 : 1.1);
   }
-  const truss = pen(pack.lines.extruss, green, 0.7);
+  const { frame: timber, ceiling } = houseRoof();
+  for (const [kind, { solids }] of [
+    ["extruss", timber],
+    ["ceiling", ceiling],
+  ]) {
+    const g = new T.BufferGeometry();
+    for (const name of ["position", "normal"])
+      g.setAttribute(
+        name,
+        new T.Float32BufferAttribute(
+          solids.flatMap((s) => [...s.attributes[name].array]),
+          3,
+        ),
+      );
+    const m = new T.Mesh(g, skin(kind, true));
+    m.receiveShadow = true;
+    m.renderOrder = 1;
+    oldParts.push(m);
+    scene.add(m);
+  }
+  const truss = pen([...timber.lines, ...ceiling.lines], green, 0.7);
 
   // the print reads the picture's alpha as "may be outlined": what is drawn over the model clears it
   const over = { blending: T.CustomBlending, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor };
@@ -902,13 +935,14 @@ c=mix(c,bg,e*.8);c=mix(c*vec3(.84,.855,.86),c,sh);gl_FragColor=vec4(c,1.);}`,
   })();
 
   // ---- people, trees and the buggy: the drawing's cut-outs, inked blue, standing where the plan has them
+  const plant = { lo: 0.42, hi: 0.88, fill: 0xe3eedf }; // drawn finer than the people, and a little green
   const life = [];
   function stand(
     name,
     x,
     z,
     h,
-    { y = 0, lo = 0.5, hi = 0.93, op = 0.92, flip = 1, sway = 0, keep = 0.1, low = false } = {},
+    { y = 0, lo = 0.5, hi = 0.93, op = 0.92, flip = 1, sway = 0, keep = 0.1, low = false, fill = 0xf7f8f6 } = {},
   ) {
     const map = typeof name === "string" ? tex(name) : name;
     const g = new T.PlaneGeometry(1, 1);
@@ -926,7 +960,7 @@ c=mix(c,bg,e*.8);c=mix(c*vec3(.84,.855,.86),c,sh);gl_FragColor=vec4(c,1.);}`,
           t: time,
           a: { value: op },
           line: { value: blue },
-          fill: { value: new T.Color(0xf7f8f6) },
+          fill: { value: new T.Color(fill) },
           k: { value: new T.Vector3(lo, hi, sway) },
           ph: { value: x * 2.1 + z },
         },
@@ -962,9 +996,9 @@ c=mix(c,bg,e*.8);c=mix(c*vec3(.84,.855,.86),c,sh);gl_FragColor=vec4(c,1.);}`,
     [1120, 1270, 2.9, 1],
     [1257, 1252, 2.2, 2],
   ].forEach(([px, py, h, n], i) => {
-    stand(`tree${n}`, ...plan(px, py), h, { op: 0.86, lo: 0.6, hi: 0.95, sway: 0.012, flip: i % 2 ? -1 : 1 });
+    stand(`tree${n}`, ...plan(px, py), h, { ...plant, op: 0.86, sway: 0.012, flip: i % 2 ? -1 : 1 });
   });
-  stand("hedge", 12.2, 1.6, 1.8);
+  stand("hedge", 12.2, 1.6, 1.8, { lo: 0.42, hi: 0.86 });
   stand("fish", 10.9, -3.1, 1.15);
   stand("cards", -0.6, -3.7, 1.4, { y: DECK });
   stand("lounge", 0.4, 4.1, 1.15, { y: DECK, lo: 0.5, hi: 0.77 });
@@ -980,7 +1014,7 @@ c=mix(c,bg,e*.8);c=mix(c*vec3(.84,.855,.86),c,sh);gl_FragColor=vec4(c,1.);}`,
     [13.4, -12.4, 6.2, 1],
     [16.5, -4.9, 5.6, 0],
   ].forEach(([x, z, h, n], i) => {
-    stand(palms[n], x, z, h, { op: 0.9, lo: 0.45, hi: 0.9, sway: 0.03, keep: 0.62, flip: i % 3 ? 1 : -1 });
+    stand(palms[n], x, z, h, { ...plant, op: 0.9, sway: 0.03, keep: 0.62, flip: i % 3 ? 1 : -1 });
   });
   stand(washing(), 6.2, -5.9, 1.9, { sway: 0.02, low: true, lo: 0.45, hi: 0.9 });
   stand(bicycle(), 17.2, -2.2, 1.15, { lo: 0.45, hi: 0.9 });
@@ -1199,9 +1233,10 @@ float l=dot(c.rgb,vec3(.3,.59,.11));vec3 o=mix(line,mix(vec3(.995,.985,.96),c.rg
     }),
     0.8,
     -0.02,
-    -4.75,
-    2.74,
+    -3.9,
+    2.155,
   );
+  exhaust.scale.setScalar(0.8);
   const hands = [
     [0.075, 2.2],
     [0.115, 1.5],
@@ -1350,7 +1385,7 @@ float line=max(1.-smoothstep(w*.5,w*1.5,abs(d)),1.-smoothstep(0.,w,cap));c=mix(c
     sheet.add(at);
     const pot = new T.ShapeGeometry(new T.Shape(corners.map((c) => new T.Vector2(...c))));
     const body = put(new T.Mesh(pot, flat(0xe9c5b8, 1, { clippingPlanes: null, ...over })), 0, 6, 1);
-    const line = drawn(lines, 0.9, 0, 0, 0, at);
+    const line = drawn(lines, 0.65, 0, 0, 0, at);
     line.renderOrder = 6.5;
     const green = put(leaves(list, { t: time, opacity: { value: 0 } }), 0, 7, 1);
     at.add(body, green);
@@ -1358,7 +1393,7 @@ float line=max(1.-smoothstep(w*.5,w*1.5,abs(d)),1.-smoothstep(0.,w,cap));c=mix(c
   });
   {
     const { stems, list } = vine(1.7, 3.98);
-    drawn(stems, 1.3, -1.73 - CUT);
+    drawn(stems, 0.95, -1.73 - CUT);
     put(leaves(list, { t: time, opacity: { value: 0 } }), -1.72 - CUT, 7, 1);
   }
   // the lamps, lit the same way: by the bed, on the walls, and in the ceilings either side of the fans
@@ -1375,7 +1410,7 @@ float line=max(1.-smoothstep(w*.5,w*1.5,abs(d)),1.-smoothstep(0.,w,cap));c=mix(c
       [[-10, 2.86], 1.7, 2.6, 1],
       [[-7.8, 2.86], 1.7, 2.6, 1],
       [[-6.9, 2.86], 1.7, 2.6, 1],
-      [[-4.35, 2.86], 1.5, 2.6, 1],
+      [[-4.24, 2.22], 1.15, 2, 1],
       [[-8.82, 1.25], 1.2, 1.2, 0],
     ].entries()) {
       const g = new T.PlaneGeometry(w, h);
@@ -1533,19 +1568,21 @@ float line=max(1.-smoothstep(w*.5,w*1.5,abs(d)),1.-smoothstep(0.,w,cap));c=mix(c
       depthWrite: false,
       ...over,
       side: T.DoubleSide,
-      uniforms: { t: time, len: { value: len }, opacity: { value: 0 } },
-      vertexShader: `uniform float t;varying vec2 u;
+      uniforms: { t: time, len: { value: len }, night: N, opacity: { value: 0 } },
+      vertexShader: `uniform float t;varying vec2 u;varying float x_;
 float knock(float p){p=fract(p);return smoothstep(0.,.055,p)*exp(-5.*p)*cos(p*9.5);} // down at once, then up past where it was
-void main(){u=uv;vec3 p=position;${
+void main(){u=uv;x_=position.x;vec3 p=position;${
         row
           ? ""
           : `float x=p.x-(${hub.toFixed(3)}),turn=t*${(TURN / 6.2832).toFixed(5)};float under=exp(-x*x/.75);p.y-=.80*under*knock(turn);
 p.y-=.30*(1.-under)*step(x,0.)*exp(x*.45)*knock(turn+x*.16);`
       }gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
       // dashes that travel, with an arrowhead every few metres
-      fragmentShader: `varying vec2 u;uniform float t,len,opacity;void main(){float s=u.x-t*.55,y=abs(u.y)*.2,w=fwidth(y)+.004;
+      fragmentShader: `varying vec2 u;varying float x_;uniform float t,len,opacity,night;void main(){float s=u.x-t*.55,y=abs(u.y)*.2,w=fwidth(y)+.004;
 float dash=step(fract(s/.27),.62)*smoothstep(.02+w,.02,y);float a=mod(s,3.4);float head=smoothstep(.022+w,.022,abs(a+y*1.1-3.2))*step(y,.17);if(abs(a-3.1)<.24)dash*=step(a,3.2);
-vec3 c=mix(vec3(.62,.85,.95),vec3(.96,.66,.67),smoothstep(.15,.65,u.x/min(len,12.)));float k=max(dash,head)*smoothstep(0.,.5,u.x)*smoothstep(len,len-.5,u.x);if(k<.06)discard;gl_FragColor=vec4(c,k*opacity);}`,
+vec3 c=mix(vec3(.62,.85,.95),vec3(.96,.66,.67),smoothstep(.15,.65,u.x/min(len,12.)));float k=max(dash,head)*smoothstep(0.,.5,u.x)*smoothstep(len,len-.5,u.x);if(k<.06)discard;
+k*=1.-(1.-night)*max(${row ? "0." : ".4"},.75*exp(-pow((x_+3.3)/.55,2.))); // by day it gives way to the wires
+gl_FragColor=vec4(c,k*opacity);}`,
     });
     return put(new T.Mesh(g, m), 0.03, 9, row === 2 ? 0.7 : 1);
   });

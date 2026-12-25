@@ -32,7 +32,7 @@ export function palm(seed = 0) {
     const N = 26;
     const side = (s) => Array.from({ length: N + 1 }, (_, i) => [trunk(i / N)[0] + s * wide(i / N), trunk(i / N)[1]]);
     path(g, [...side(-1), ...side(1).reverse()], { close: true, fill: true });
-    g.lineWidth = 2.5;
+    g.lineWidth = 1.7;
     for (let i = 1; i < N; i++) {
       const [x, y] = trunk(i / N);
       const w = wide(i / N);
@@ -65,7 +65,7 @@ export function palm(seed = 0) {
         edge.push([x, y], tip(1));
         back.unshift(tip(-1), [x, y]);
       }
-      g.lineWidth = 3;
+      g.lineWidth = 2;
       path(g, [...edge, at(1.03), ...back], { close: true, fill: true });
       path(
         g,

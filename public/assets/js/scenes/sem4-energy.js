@@ -2,6 +2,7 @@
  * Semester 4's power. By day the panels feed the inverter, and it runs the house and fills the battery;
  * after dark the battery runs the house. Wires are drawn thin, with dashes moving the way the power goes.
  */
+import { CEILING } from "./sem4-roof.js";
 import * as T from "three";
 
 export const TURN = Math.atan(0.31); // the new roof's slant on plan
@@ -141,7 +142,8 @@ export function power({ scene, put, strip, screen, pens, cutZ, t, night }) {
           [-10, HALL],
           [-10, HALL - 0.05],
         ),
-        ...[-4.34, -6.9, -7.8].map((x) => flat([x, HALL], [x, HALL - 0.05])),
+        ...[-6.9, -7.8].map((x) => flat([x, HALL], [x, HALL - 0.05])),
+        flat([-4.24, HALL], [-4.24, CEILING - 0.02]), // down through the toilet's ceiling
       ],
       house,
       5,

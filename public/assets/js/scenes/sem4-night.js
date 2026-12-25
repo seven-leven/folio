@@ -12,7 +12,7 @@ const POSTS = [-11.2, -4.4, 2.6, 9.7, 16.2];
 const LAMPS = [
   // the family's rooms
   [[-8.4, 2.5, 0.6], [-11.6, -0.1, -7.55], [-5.2, 3.02, 7.7], { reach: 5.2, strength: 0.95, sheet: 0.05 }],
-  [[-4.3, 2.5, 0.8], [-5.2, -0.1, -4.4], [-3.55, 3.02, 7.7], { reach: 3.2, strength: 0.85, sheet: 0.05 }],
+  [[-4.24, 2.1, 0.8], [-5.2, -0.1, -4.4], [-3.55, 2.345, 7.7], { reach: 3.2, strength: 0.85, sheet: 0.05 }],
   // the guests' rooms, one after another along the building
   [[2.6, 6.9, 1.2], [0.05, 4.42, -0.8], [5.32, 7.75, 3.4], { reach: 3.4, strength: 0.95, turned: 1 }],
   [[2.6, 6.9, 5.4], [0.05, 4.42, 3.4], [5.32, 7.75, 7.25], { reach: 3.6, strength: 1, turned: 1, sheet: 0.05 }],
