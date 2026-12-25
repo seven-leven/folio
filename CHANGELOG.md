@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- Semester 4 has its 3D model: the homestay drawn live as its red and blue axonometric, with a slider that slices it into the 1:40 section, and a night mode where the battery takes over from the solar panels. `sem4.html?3d=section#model` opens it already sliced
 - Semester 5 has its 3D model: the floating house drawn live as a paper collage like its section render, with a slider that slices the whole house down to the section, furnished rooms, moorings, corals and neighbours. `sem5.html?3d=section#model` opens it already sliced
 - Semester 1's 3D model is sharper on phones, and tilting starts by itself where the phone allows it, or says what to do
 - Coding timeline dates checked against the backed-up files and git history: the trapped knight is May 2024 (was Jun 2024); Titanic is Jun 2024 (was Jul 2025), so it moves into 2024; this portfolio is Oct 2026, when the Astro build landed (was Sep 2026), so it moves after the class book; and the full story counts 17 more projects, not 16

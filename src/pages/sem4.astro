@@ -4,6 +4,7 @@ import StageMark from "../components/StageMark.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import Scene from "../components/Scene.astro";
 ---
 
 <BaseLayout
@@ -54,6 +55,7 @@ import Footer from "../components/Footer.astro";
           <a href="#context">01 Context</a>
           <a href="#concept">02 Concept</a>
           <a href="#proposal">03 Proposal</a>
+          <a href="#model">Model</a>
           <a href="#technical">04 Technical</a>
           <a href="#reflection">05 Reflection</a>
           <span class="me-subnav__sep" aria-hidden="true"></span>
@@ -350,6 +352,11 @@ import Footer from "../components/Footer.astro";
               <div class="me-block__media">
                 <figure class="me-fig"><img src="assets/projects/sem4/board-19.webp" alt="Board 19: section at 1:40" width="1800" height="1800" loading="lazy"><figcaption>Board 19 · Section (1:40)</figcaption></figure>
               </div>
+            </div>
+
+            <div class="animate-on-scroll-target" id="model">
+              <h3 class="me-sub">The Model</h3>
+              <Scene page="sem4.html" />
             </div>
           </section>
 
