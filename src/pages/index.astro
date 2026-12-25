@@ -539,7 +539,7 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                     <!-- The full story, closed by default; its animations load only once it's opened. -->
                     <details class="code-more">
                         <summary class="code-more__toggle">
-                            <span class="code-more__closed">See the full story: 17 more projects, 2021–2026</span>
+                            <span class="code-more__closed">See the full story: 19 more projects, 2021–2026</span>
                             <span class="code-more__open">Hide the full story</span>
                         </summary>
                         <p class="code-more__intro">
@@ -975,6 +975,33 @@ const kind = (label: string) => label.charAt(0).toUpperCase() + label.slice(1);
                                 <figure class="tl-vis">
                                     <canvas data-vis="pipeline" role="img" aria-label="Every push to main is built, checked and deployed to GitHub Pages"></canvas>
                                     <figcaption>From a push to the live site</figcaption>
+                                </figure>
+                            </div>
+                        </li>
+
+                        <li class="tl-item reveal">
+                            <p class="tl-date"><time datetime="2026-11">Nov 2026</time></p>
+                            <div class="tl-body tl-body--split">
+                                <div class="tl-copy">
+                                    <p class="tl-meta">Laser cutting · Python, Rhino, G-code</p>
+                                    <h4 class="tl-title">Buildings, flat-packed</h4>
+                                    <p class="tl-text">
+                                        A set of scripts, written with Claude Code, that turns a Rhino or SketchUp model
+                                        into a laser-cut structure model: it checks the model, takes the columns and beams
+                                        apart, packs them onto plywood sheets, writes cutting files the machine can't
+                                        choke on, and makes a building manual to go with them. It began with my own
+                                        Design VI model and went on to make kits for fifteen classmates.
+                                    </p>
+                                    <div class="tl-links">
+                                        <a class="link-arrow" href="code-structure-kits.html">
+                                            Read the full story
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                                        </a>
+                                    </div>
+                                </div>
+                                <figure class="tl-vis">
+                                    <canvas data-vis="structureKit" role="img" aria-label="A seven-storey frame comes apart into floors and columns, lies flat on two plywood sheets, is cut by a laser and stacks up again"></canvas>
+                                    <figcaption>From model to sheet, and back</figcaption>
                                 </figure>
                             </div>
                         </li>

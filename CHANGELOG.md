@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- 2026-12-25 | feat(coding): add the structure-kit pipeline entry
 - 2026-12-25 | Mancala page: why nothing beats the top bot, and how often bots play perfectly
 - 2026-12-25 | Add Semester 6's live 3D model, from the artwork to the building
 - New page, Malé's Building Rules in 3D: the class's 2024 planning regulation booklet as three interactive drawings, with the rules for buildings up to 60 m added from the official text. Linked from Coding
