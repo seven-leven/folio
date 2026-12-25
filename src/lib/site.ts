@@ -35,7 +35,7 @@ export interface Project {
   /** The model as a live drawing (the Scene component); paths are relative to public/ */
   scene?: {
     /** The module in public/assets/js/scenes/, and its pack in assets/projects/<name>/scene.pack */
-    name: "sem5";
+    name: "sem4" | "sem5";
     poster: string;
     alt: string;
     caption: string;
@@ -93,9 +93,13 @@ export async function modelSizes(project: Project): Promise<{ model: string; vie
 /** What a visitor downloads for a project's drawn scene: its pack, its scripts and the part of three.js they use. */
 export async function sceneSize(project: Project): Promise<string> {
   const name = project.scene?.name;
+  // a scene may be split over several scripts: sem4.js, sem4-garden.js…
+  const scripts = (await readdir(new URL("assets/js/scenes/", PUBLIC))).filter(
+    (f) => f === `${name}.js` || f.startsWith(`${name}-`),
+  );
   const files = [
     `assets/projects/${name}/scene.pack`,
-    `assets/js/scenes/${name}.js`,
+    ...scripts.map((f) => `assets/js/scenes/${f}`),
     "assets/js/scenes/stage.js",
     "assets/vendor/three/three.module.min.js",
     "assets/vendor/three/three.core.js",

@@ -31,7 +31,15 @@
       "caption": "The final Rhino model, with its Enscape materials."
     }
   },
-  {"page": "sem4.html", "title": "Measured Embrace", "label": "Semester 4 · 2025", "semester": 4},
+  {
+    "page": "sem4.html", "title": "Measured Embrace", "label": "Semester 4 · 2025", "semester": 4,
+    "scene": {
+      "name": "sem4",
+      "poster": "assets/projects/sem4/scene-poster.webp",
+      "alt": "The homestay drawn in red and blue line: guest rooms raised on columns under a solar roof, the family house beside them, a walled courtyard with trees and garden beds, and the island street behind",
+      "caption": "The final Rhino model, drawn live: the axonometric outside, the 1:40 section when it is sliced. Turn on night to see the battery take over from the solar panels. The furnishings, planting, footings, the family house's roof frame, wiring, battery position and street are new."
+    }
+  },
   {
     "page": "sem5.html", "title": "Yield, Register, Transmit", "label": "Semester 5 · 2026", "semester": 5,
     "scene": {

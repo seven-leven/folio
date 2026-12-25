@@ -6,7 +6,7 @@ import * as THREE from "three";
 
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Reads a pack: { head, parts: { material: BufferGeometry }, tex(name, repeat), ready() }. */
+/** Reads a pack: { head, parts: { material: BufferGeometry }, lines, tex(name, repeat), ready() }. */
 export async function loadPack(url, say) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${res.status} for ${url}`);
@@ -44,6 +44,9 @@ export async function loadPack(url, say) {
     );
     parts[name] = g;
   }
+  const lines = {}; // drawn edges, as x y z x y z for each segment
+  for (const [name, l] of Object.entries(head.lines ?? {}))
+    lines[name] = Float32Array.from(new Int16Array(model, l.at, l.segs * 6), (v) => v / head.scale);
 
   const pictures = new Map();
   const waiting = [];
@@ -66,7 +69,7 @@ export async function loadPack(url, say) {
     pictures.set(key, t);
     return t;
   };
-  return { head, parts, tex, ready: () => Promise.all(waiting) };
+  return { head, parts, lines, tex, ready: () => Promise.all(waiting) };
 }
 
 /**

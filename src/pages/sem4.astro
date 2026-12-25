@@ -4,6 +4,7 @@ import StageMark from "../components/StageMark.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+import Scene from "../components/Scene.astro";
 ---
 
 <BaseLayout
@@ -54,6 +55,7 @@ import Footer from "../components/Footer.astro";
           <a href="#context">01 Context</a>
           <a href="#concept">02 Concept</a>
           <a href="#proposal">03 Proposal</a>
+          <a href="#model">Model</a>
           <a href="#technical">04 Technical</a>
           <a href="#reflection">05 Reflection</a>
           <span class="me-subnav__sep" aria-hidden="true"></span>
@@ -350,6 +352,11 @@ import Footer from "../components/Footer.astro";
               <div class="me-block__media">
                 <figure class="me-fig"><img src="assets/projects/sem4/board-19.webp" alt="Board 19: section at 1:40" width="1800" height="1800" loading="lazy"><figcaption>Board 19 · Section (1:40)</figcaption></figure>
               </div>
+            </div>
+
+            <div class="animate-on-scroll-target" id="model">
+              <h3 class="me-sub">The Model</h3>
+              <Scene page="sem4.html" />
             </div>
           </section>
 
@@ -757,8 +764,9 @@ import Footer from "../components/Footer.astro";
               <span class="me-fp">3.5 Visualization</span>
               <figure class="me-fig me-sheet"><img src="assets/projects/sem4/cutaway-shared.webp" alt="Anatomy cutaway of the shared space" width="2400" height="1697" loading="lazy"><figcaption>Fig 3.10 · Anatomy cutaway: the Metabolic Interface</figcaption></figure>
               <p>
-                The Metabolic Interface exposed: the Hard Engine tucks 10kWh batteries and gravity-fed
-                greywater filtration within the raised plinth and stair void. Exposed structure
+                The Metabolic Interface exposed: the Hard Engine keeps its 10kWh batteries under the
+                new roof, close to the solar panels, and tucks gravity-fed greywater filtration within the raised
+                plinth and stair void. Exposed structure
                 choreographs resource flows, demonstrating how technical systems generate both spatial
                 experience and community revenue.
               </p>

@@ -2,7 +2,8 @@
 
 The folder holds model.json + model.bin (triangles by material: position and normal floats) and tex/.
 The pack is a uint32 (header length), a JSON header, then the files. The model is welded, stored as
-16-bit positions and 8-bit normals, and gzipped; pictures become WebP. public/assets/js/scenes/stage.js reads it.
+16-bit positions and 8-bit normals, and gzipped, with any drawn edges; pictures become WebP (name:2400 keeps up to
+2400 px). public/assets/js/scenes/stage.js reads it.
 """
 import gzip, io, json, os, struct, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -26,16 +27,20 @@ for k, p in man["parts"].items():
     parts[k] = {"at": len(body), "verts": len(V), "index": p["tris"] * 3}
     for a in (inv.astype("<u4").tobytes(), V[:, :3].astype("<i2").tobytes(), V[:, 3:].astype("i1").tobytes()):
         body += a + b"\0" * (-len(a) % 4)
+lines = {}
+for k, l in man.get("lines", {}).items():  # drawn edges: two points a segment
+    lines[k] = {"at": len(body), "segs": l["segs"]}
+    b = np.round(raw[l["at"]:l["at"] + l["segs"] * 6] * S).astype("<i2").tobytes(); body += b + b"\0" * (-len(b) % 4)
 def add(name, b):
     global at
     files[name] = [at, len(b)]; blobs.append(b); at += len(b)
 add("model", gzip.compress(body, 9, mtime=0))
 def picture(f):
-    im = Image.open(f"{src}/tex/{f}"); photo = f.endswith(".jpg"); im.thumbnail((1448, 1448) if photo else (1300, 1300))
+    f, _, most = f.partition(":"); im = Image.open(f"{src}/tex/{f}"); photo = f.endswith(".jpg"); most = int(most or (1448 if photo else 1300)); im.thumbnail((most, most))
     b = io.BytesIO(); im.convert("RGB" if im.mode == "RGB" else "RGBA").save(b, "webp", quality=74 if photo else 80, method=4); return f.rsplit(".", 1)[0], b.getvalue()
 with ThreadPoolExecutor(8) as pool:
     for f in pool.map(picture, names): add(*f)
-head = {"scale": S, "parts": parts, "files": files, **{k: v for k, v in man.items() if k != "parts"}}
+head = {"scale": S, "parts": parts, "files": files, **{k: v for k, v in man.items() if k not in ("parts", "lines")}, **({"lines": lines} if lines else {})}
 if os.path.exists(f"{src}/sprites.json"): head["sprites"] = json.load(open(f"{src}/sprites.json"))
 h = json.dumps(head, separators=(",", ":")).encode()
 open(out, "wb").write(struct.pack("<I", len(h)) + h + b"".join(blobs))
