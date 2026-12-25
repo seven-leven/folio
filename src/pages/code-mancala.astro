@@ -272,13 +272,24 @@ import Footer from "../components/Footer.astro";
             after the opening. That one is still to build.
           </p>
 
-          <h3>Solved, on smaller boards</h3>
+          <h3>Solved, board by board</h3>
           <p>
             Bots can only say who plays better. To know who should win, I wrote a solver that plays perfectly, checked
-            seed for seed against the game's own rules. It solves every board up to six pits a side exactly, and most
-            with seven, the standard game among them; on bigger boards it narrows the score, or at least proves who
-            wins. On almost every board the first player wins by force. The second player wins only on a narrow band of
-            small boards with many seeds, and two boards are draws.
+            seed for seed against the game's own rules. It gives the exact score on every board up to six pits a side,
+            and on most with seven, the standard game among them. On almost every board the first player wins by
+            force. The second player wins only on a narrow band of small boards with many seeds, and two boards are
+            draws.
+          </p>
+          <p>
+            The big boards beat it at first: on eleven of them, 200 million positions each didn't even say who
+            wins. What worked was a smaller question. Landing in your own store gives you another turn, so I searched
+            only for one long chain of those turns. If the chain ends the game, the other player never gets to move,
+            and nothing they might have done matters. Ten of the eleven fell that way. The last needed one quiet
+            opening move, then a winning chain ready for each of the eight replies.
+          </p>
+          <p>
+            So the map has no gaps left: every board has a proven result. Where a square shows a range, the winner is
+            certain but the exact score isn't.
           </p>
           <figure>
             <img
