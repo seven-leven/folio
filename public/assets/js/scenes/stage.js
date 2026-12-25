@@ -6,6 +6,13 @@ import * as THREE from "three";
 
 export const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+const settled = (img) =>
+  new Promise((done, failed) => {
+    const look = () => (img.naturalWidth ? done() : failed(new Error("A picture in the scene didn't open")));
+    if (img.complete) look();
+    else img.onload = img.onerror = look;
+  });
+
 /** Reads a pack: { head, parts: { material: BufferGeometry }, lines, tex(name, repeat), ready() }. */
 export async function loadPack(url, say) {
   const res = await fetch(url);
@@ -60,11 +67,15 @@ export async function loadPack(url, say) {
     const img = new Image();
     img.src = URL.createObjectURL(file(name));
     waiting.push(
-      img.decode().then(() => {
-        t.image = img;
-        t.needsUpdate = true;
-        URL.revokeObjectURL(img.src);
-      }),
+      // decode() can fail when many pictures open at once; the picture itself may still load
+      img
+        .decode()
+        .catch(() => settled(img))
+        .then(() => {
+          t.image = img;
+          t.needsUpdate = true;
+          URL.revokeObjectURL(img.src);
+        }),
     );
     pictures.set(key, t);
     return t;
