@@ -6,7 +6,8 @@ import { nodes } from "./design/nodes.js";
 import { LAYERS, bar, box, dress, hexa, joint, skylight } from "./design/parts.js";
 import { furnish, upstairs } from "./design/rooms.js";
 import { ROUTES, floors } from "./design/structure.js";
-import { CRAYON, FRAMES, art, scroll } from "./life/drawings.js";
+import { CRAYON, art, scroll } from "./design/art.js";
+import { FRAMES } from "./life/drawings.js";
 import { MARK, PEN, mark, handFrom } from "./look/pen.js";
 
 /** The three blocks the form grows from */

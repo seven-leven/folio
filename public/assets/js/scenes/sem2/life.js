@@ -1,8 +1,9 @@
-/** What lives in it: people and the kite (drawn in life/drawings.js). */
+/** What lives in it: people and the kite (drawn in life/drawings.js, poses in life/poses.js). */
 import * as T from "three";
 import { box, dress } from "./design/parts.js";
-import { folk } from "./design/rooms.js";
-import { KIDS, ROW, people } from "./life/drawings.js";
+import { folk } from "./life/crowd.js";
+import { KIDS, ROW } from "./life/poses.js";
+import { people } from "./life/drawings.js";
 import { MARK, mark, handFrom } from "./look/pen.js";
 
 /** The people: flat drawings that turn to face you */

@@ -2,7 +2,7 @@
 import * as T from "three";
 import { COLS, bar, box, dress, footings, hexa, strip } from "./design/parts.js";
 import { at } from "./design/rooms.js";
-import { park as drawPark } from "./life/drawings.js";
+import { park as drawPark } from "./context/trees.js";
 import { MARK, mark, handFrom } from "./look/pen.js";
 
 /** The ground, and what is under it */

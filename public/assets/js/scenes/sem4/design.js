@@ -1,7 +1,7 @@
 /** The design itself: the homestay outside and in (pieces in design/). */
 import * as T from "three";
 import { houseRoof } from "./design/roof.js";
-import { screenDoor } from "./look/drawn.js";
+import { screenDoor } from "./design/cloth.js";
 
 /** The house: walls, floors, ceilings and roof timbers */
 export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {

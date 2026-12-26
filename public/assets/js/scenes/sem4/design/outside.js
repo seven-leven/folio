@@ -1,6 +1,7 @@
 /** The homestay's outside: solar panels, decks, rain covers, railings, and what stands on the roof. */
 import * as T from "three";
-import { bunting, kite, pipe, prism, vane } from "../look/drawn.js";
+import { bunting, kite, vane } from "./rooftop.js";
+import { pipe, prism } from "../look/sheet.js";
 import { PANELS, TURN as SLANT, onRoof, sunlit } from "./energy.js";
 
 /** Solar panels, two rows of five along the roof */

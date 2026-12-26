@@ -3,7 +3,8 @@ import * as T from "three";
 import { courtyard } from "./context/garden.js";
 import { planting } from "./context/hedge.js";
 import { neighbours, street } from "./context/street.js";
-import { palm, plotOutline, plotSides, soil } from "./look/drawn.js";
+import { palm } from "./context/palm.js";
+import { plotOutline, plotSides, soil } from "./context/plot.js";
 import { gardenNoise, gardenStipple, houseVertex, houseFragment } from "./shaders/context.js";
 
 /** The ground: the garden's stipple, the earth below, and where the block ends */

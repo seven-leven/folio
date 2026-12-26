@@ -1,6 +1,6 @@
 /** Semester 4's electric buggy, built in metres (nose to +x), and its round along the road. */
 import * as T from "three";
-import { pipe, prism } from "../look/drawn.js";
+import { pipe, prism } from "../look/sheet.js";
 
 /** The buggy: { group, roll(metres, steer) }. */
 function build({ flat, ink, over, pen, blue }) {

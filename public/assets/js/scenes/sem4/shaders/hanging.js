@@ -1,4 +1,4 @@
-/** The drawing code (GLSL) of ../design/rooms.js. A shader that needs something from the scene is a function that asks for it. */
+/** The drawing code (GLSL) of ../design/hanging.js. A shader that needs something from the scene is a function that asks for it. */
 
 export const leavesVertex = /* glsl */ `
 attribute vec2 spot;

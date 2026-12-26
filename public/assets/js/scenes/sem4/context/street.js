@@ -3,7 +3,7 @@
  * under corrugated roofs, garden walls between them with green behind, and net seats (joali) out in front.
  */
 import * as T from "three";
-import { board, random } from "../design/rooms.js";
+import { board, random } from "../look/board.js";
 
 const WHITE = "#fbfbfa";
 const GREY = "#dde2e2";

@@ -1,6 +1,6 @@
 /** Behind everything: the sky and the wind. */
 import * as T from "three";
-import { sky } from "./look/drawn.js";
+import { sky } from "./background/sky.js";
 import { at19 } from "./measures.js";
 import { windVertex, windFragment } from "./shaders/background.js";
 

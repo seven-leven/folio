@@ -9,13 +9,14 @@ with `<Scene page="sem5.html" />` (Semester 1, an ordinary `.glb` model, with `<
 | File in `semN/` | What it holds |
 | --- | --- |
 | `index.js` | The list of parts, in the order they are made. Start here |
-| `look.js` | Canvas, colours, materials, light, pens, and the print or paper over the picture |
-| `background.js` | What is behind everything: sky, clouds, sea, wind |
-| `context.js` | What is around the design: ground, street, garden, neighbours |
+| `look.js` | Canvas, camera, colours, materials, light, pens: what the rest draws with |
 | `design.js` | The design itself, with its rooms and furniture |
+| `context.js` | What is around the design: ground, street, garden, neighbours |
+| `background.js` | What is behind everything: sky, clouds, sea, wind |
 | `life.js` | People, animals, vehicles and whatever moves in it |
+| `finish.js` | What goes over the whole picture: print, paper, outlines |
 | `night.js` | What changes after dark |
-| `views.js` | Cameras, named views, the story, buttons, turning by hand |
+| `views.js` | Where it is seen from: named views, the story, buttons, turning by hand |
 | `frame.js` | What happens on every frame, and when the size changes |
 | `measures.js` | Colours and levels that several of these share |
 | `shaders/` | The drawing code (GLSL), in files named after the ones that use it: `shaders/sky.js` for `background/sky.js` |
@@ -26,6 +27,18 @@ paper, and Semester 1's garden comes with its model.
 
 What the scenes share is in `kit/`: `build.js` (puts the parts together), `pack.js` (loading), `stage.js` (running, pausing
 off screen, tilt), `controls.js` (canvas, button rows, Night) and `ease.js`.
+
+## Order and names
+
+Every `index.js` lists its parts in the order of the table, and `kit/build.js` stops with a message if one is out of place. A
+part can use anything made above it. The design comes before its context because the ground and street are sized from it.
+
+Chance is always the same (`kit/chance.js`), and each part has a seed of its own, so a new bench doesn't move the leaves on a
+tree. In Semester 2, `handFrom` does the same for the pen strokes.
+
+Names say what a thing is: `geometry`, `mesh`, `material`, `points`, `flight`. Short ones are only for the usual: `x y z`, `w h`,
+`i j k`, `dt`, and `T` for three.js. `SHARED` holds the values every shader of a scene reads; inside the shaders those keep
+short names of their own.
 
 ## Changing one
 
@@ -41,11 +54,11 @@ export function tree({ scene, wood }) {
 ```
 
 Then add it to `index.js`: `["context", context.tree],`. Values that change while the scene runs are in `state`, which every
-part can ask for. Keep the order of the list unless you mean to change it: a part can only use what is above it, and where
+part can ask for. A part can only use what is above it, and where
 two surfaces lie on each other, the later one is drawn over the earlier.
 
 A shader is a piece of text in `shaders/`. One that needs a value from the scene when it is made is a function that asks for
-it (`seaVertex({ WAVE, WL })`); what changes while it runs comes in through its uniforms.
+it (`seaVertex({ WAVE, WATERLINE })`); what changes while it runs comes in through its uniforms.
 
 To see one layer alone, add `only` to the address: `sem4.html?3d&only=design#model`, or several, `only=design,context`. The
 layers are `background`, `context`, `design` and `life`. In Semester 1 the garden and the book's pages are inside the model,

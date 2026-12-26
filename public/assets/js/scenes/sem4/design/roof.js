@@ -3,7 +3,7 @@
  * either side and struts between them, on the walls; hip and jack rafters round the back; purlins under the
  * sheets. And the toilet's own ceiling, hung below the ties. Metres.
  */
-import { prism } from "../look/drawn.js";
+import { prism } from "../look/sheet.js";
 
 const RIDGE = -6.85; // the ridge's x
 const HIP = -2.88; // where the ridge stops and the back hip starts

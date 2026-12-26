@@ -1,6 +1,6 @@
 /** Semester 4's planting: the hedge inside the boundary wall, and what the household grows in the raised beds. */
 import * as T from "three";
-import { random } from "../design/rooms.js";
+import { random } from "../look/board.js";
 import { leavesVertex, leavesFragment } from "../shaders/hedge.js";
 
 const CELL = 256;

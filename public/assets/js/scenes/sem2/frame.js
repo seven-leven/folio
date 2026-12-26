@@ -3,7 +3,8 @@ import * as T from "three";
 import { ease } from "../kit/ease.js";
 import { LAYERS } from "./design/parts.js";
 import { PATH } from "./design/rooms.js";
-import { FRAMES, KIDS } from "./life/drawings.js";
+import { FRAMES } from "./life/drawings.js";
+import { KIDS } from "./life/poses.js";
 import { SHEET, PEN } from "./look/pen.js";
 
 /** Fits the drawing to its figure */

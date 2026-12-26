@@ -1,9 +1,12 @@
 /** The homestay's inside: tiles, the charger, the section's rooms, and every lamp. */
 import * as T from "three";
-import { curtain, floorAndFootings, roots } from "../look/drawn.js";
+import { curtain } from "./cloth.js";
+import { floorAndFootings } from "./footings.js";
+import { roots } from "../context/plot.js";
 import { CUT, SHEET, at19 } from "../measures.js";
 import { power } from "./energy.js";
-import { garland, leaves, planter, rooms, vine } from "./rooms.js";
+import { garland, leaves, planter, vine } from "./hanging.js";
+import { rooms } from "./rooms.js";
 import {
   bulbVertex,
   bulbFragment,

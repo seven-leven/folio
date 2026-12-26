@@ -1,7 +1,7 @@
 /** What lives in it: people, the buggy, the hand-drawn figures. */
 import * as T from "three";
 import { buggy } from "./life/buggy.js";
-import { bicycle, butterfly, scooter, washing } from "./look/drawn.js";
+import { bicycle, butterfly, scooter, washing } from "./life/things.js";
 import { CUT, SHEET } from "./measures.js";
 import { figureBreeze, figureVertex, figureFragment } from "./shaders/life.js";
 import { SHEET_UNIT, PAIR } from "./measures.js";

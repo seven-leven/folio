@@ -1,4 +1,4 @@
-/** The look of Semester 4: canvas, inks, light, surfaces, pens, the print (small things drawn in code: look/drawn.js). */
+/** The look of Semester 4: canvas, inks, light, surfaces, pens, the print (sheets to draw on: look/sheet.js). */
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { dress } from "../kit/controls.js";
