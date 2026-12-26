@@ -41,21 +41,21 @@ export async function loadPack(from, say) {
 
   const model = await unzip(file("model"));
   const parts = {};
-  for (const [name, p] of Object.entries(head.parts)) {
-    const at = p.at + p.index * 4;
-    const position = Float32Array.from(new Int16Array(model, at, p.verts * 3), (v) => v / head.scale);
-    const normal = new Int8Array(model, at + Math.ceil((p.verts * 6) / 4) * 4, p.verts * 3);
-    const g = new THREE.BufferGeometry();
-    g.setIndex(new THREE.BufferAttribute(new Uint32Array(model, p.at, p.index), 1));
-    g.setAttribute("position", new THREE.BufferAttribute(position, 3));
-    g.setAttribute(
+  for (const [name, entry] of Object.entries(head.parts)) {
+    const at = entry.at + entry.index * 4;
+    const position = Float32Array.from(new Int16Array(model, at, entry.verts * 3), (v) => v / head.scale);
+    const normal = new Int8Array(model, at + Math.ceil((entry.verts * 6) / 4) * 4, entry.verts * 3);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(model, entry.at, entry.index), 1));
+    geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+    geometry.setAttribute(
       "normal",
       new THREE.BufferAttribute(
         Float32Array.from(normal, (v) => v / 127),
         3,
       ),
     );
-    parts[name] = g;
+    parts[name] = geometry;
   }
   const lines = {}; // drawn edges, as x y z x y z for each segment
   for (const [name, l] of Object.entries(head.lines ?? {}))
@@ -66,10 +66,10 @@ export async function loadPack(from, say) {
   const tex = (name, repeat = true) => {
     const key = `${name}|${repeat}`;
     if (pictures.has(key)) return pictures.get(key);
-    const t = new THREE.Texture();
-    t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    if (repeat) t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+    const texture = new THREE.Texture();
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    if (repeat) texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
     const img = new Image();
     img.src = URL.createObjectURL(file(name));
     waiting.push(
@@ -78,13 +78,13 @@ export async function loadPack(from, say) {
         .decode()
         .catch(() => settled(img))
         .then(() => {
-          t.image = img;
-          t.needsUpdate = true;
+          texture.image = img;
+          texture.needsUpdate = true;
           URL.revokeObjectURL(img.src);
         }),
     );
-    pictures.set(key, t);
-    return t;
+    pictures.set(key, texture);
+    return texture;
   };
   return { head, parts, lines, tex, ready: () => Promise.all(waiting) };
 }

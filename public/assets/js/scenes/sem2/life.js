@@ -3,18 +3,18 @@ import * as T from "three";
 import { box, dress } from "./design/parts.js";
 import { folk } from "./design/rooms.js";
 import { KIDS, ROW, people } from "./life/drawings.js";
-import { M, mark, handFrom } from "./look/pen.js";
+import { MARK, mark, handFrom } from "./look/pen.js";
 
 /** The people: flat drawings that turn to face you */
-export function visitors({ groups, group, tex, F }) {
+export function visitors({ groups, group, tex, furniture }) {
   handFrom(109, 9234);
   const manT = tex(people()),
     quad = dress(new T.PlaneGeometry(1, 1).translate(0, 0.465, 0)),
-    CR = 1 / (KIDS * 2),
-    men = folk(F.benches);
+    ROW_SHARE = 1 / (KIDS * 2),
+    men = folk(furniture.benches);
   group("men");
   for (const p of men) {
-    p.mat = mark(M.sprite, { pic: manT });
+    p.mat = mark(MARK.sprite, { pic: manT });
     groups.men.userData.m.push(p.mat);
     p.o = new T.Mesh(quad, p.mat);
     p.o.scale.setScalar(p.h * 1.22);
@@ -27,7 +27,7 @@ export function visitors({ groups, group, tex, F }) {
     );
     if (p.to) p.face.set(p.to[0] - p.x, 0, p.to[1] - p.z);
   }
-  return { CR, men };
+  return { ROW_SHARE, men };
 }
 
 /** The kite, and its string */
@@ -36,7 +36,10 @@ export function kite({ groups }) {
   const kite = new T.Group();
   groups.men.add(kite);
   {
-    const m = [mark(M.plaster, { col: 0xe5483a, warm: 0.92 }), mark(M.plaster, { col: 0xf6b524, warm: 0.92 })];
+    const kiteMarks = [
+      mark(MARK.plaster, { col: 0xe5483a, warm: 0.92 }),
+      mark(MARK.plaster, { col: 0xf6b524, warm: 0.92 }),
+    ];
     [
       [
         [0, 0.7],
@@ -59,15 +62,15 @@ export function kite({ groups }) {
         [0, -0.8],
       ],
     ].forEach((p, i) => {
-      const g = new T.BufferGeometry().setFromPoints(p.map(([a, b]) => new T.Vector3(a, b, 0)));
-      g.computeVertexNormals();
-      const o = new T.Mesh(dress(g), m[i === 0 || i === 3 ? 0 : 1]);
-      o.frustumCulled = false;
-      kite.add(o);
+      const geometry = new T.BufferGeometry().setFromPoints(p.map(([a, b]) => new T.Vector3(a, b, 0)));
+      geometry.computeVertexNormals();
+      const mesh = new T.Mesh(dress(geometry), kiteMarks[i === 0 || i === 3 ? 0 : 1]);
+      mesh.frustumCulled = false;
+      kite.add(mesh);
     });
-    groups.men.userData.m.push(...m);
+    groups.men.userData.m.push(...kiteMarks);
   }
-  const lineM = mark(M.membrane, { edge: 0.3 });
+  const lineM = mark(MARK.membrane, { edge: 0.3 });
   groups.men.userData.m.push(lineM);
   const string = new T.Mesh(box(1, 1, 1), lineM);
   string.frustumCulled = false;

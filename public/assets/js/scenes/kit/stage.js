@@ -16,10 +16,10 @@ export function run({ stage, renderer, resize, frame, lighter }) {
   const fit = () => {
     if (stage.clientWidth && stage.clientHeight) resize(stage.clientWidth, stage.clientHeight, dots);
   };
-  const tick = (ms) => {
-    const gap = ms - last;
-    last = ms;
-    frame(ms, Math.min(0.05, gap / 1000 || 0.016));
+  const tick = (millis) => {
+    const gap = millis - last;
+    last = millis;
+    frame(millis, Math.min(0.05, gap / 1000 || 0.016));
     // Forty frames in a row decide; a gap over 250 ms is a pause, not a slow frame
     if (gap > 250) return;
     count++;
@@ -52,11 +52,11 @@ export function run({ stage, renderer, resize, frame, lighter }) {
  */
 export function leaning(stage, button, note) {
   const lean = { x: 0, z: 0 };
-  stage.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
+  stage.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
     const box = stage.getBoundingClientRect();
-    lean.x = ((e.clientX - box.left) / box.width) * 2 - 1;
-    lean.z = ((e.clientY - box.top) / box.height) * 2 - 1;
+    lean.x = ((event.clientX - box.left) / box.width) * 2 - 1;
+    lean.z = ((event.clientY - box.top) / box.height) * 2 - 1;
   });
   stage.addEventListener("pointerleave", () => {
     lean.x = lean.z = 0;

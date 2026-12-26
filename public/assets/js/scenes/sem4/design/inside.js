@@ -28,10 +28,10 @@ export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
   const charging = flat(0x58c4b4, 1);
   {
     const [x, y, z] = [-0.62, 1.66, -6.12];
-    const L = [];
+    const lines = [];
     const stroke = (pts, at = z) =>
       pts.slice(1).forEach((p, i) => {
-        L.push(...pts[i], at, ...p, at);
+        lines.push(...pts[i], at, ...p, at);
       });
     const oval = (u, v, a, b, from = 0, to = 6.2832) =>
       Array.from({ length: 25 }, (_, i) => {
@@ -39,10 +39,10 @@ export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
         return [u + a * Math.cos(t), v + b * Math.sin(t)];
       });
     const disc = (radius, u, v, material, at) => {
-      const m = new T.Mesh(new T.CircleGeometry(radius, 28), material);
-      m.position.set(u, v, at);
-      m.renderOrder = 3;
-      scene.add(m);
+      const mesh = new T.Mesh(new T.CircleGeometry(radius, 28), material);
+      mesh.position.set(u, v, at);
+      mesh.renderOrder = 3;
+      scene.add(mesh);
     };
     disc(0.145, x, y, flat(0xfafafa, 1), z - 0.01);
     stroke(oval(x, y, 0.145, 0.145));
@@ -73,7 +73,7 @@ export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
       [x + 0.17, 0.78],
       [x + 0.13, 0.86],
     ]); // prettier-ignore
-    pen(L, blueDark, 1.2);
+    pen(lines, blueDark, 1.2);
     disc(0.05, -0.32, 1.66, charging, z + 0.02);
   }
   return { charging };
@@ -247,16 +247,16 @@ export function lamps({
     [2.31, 7.74, 0.86, 14, 0.72],
   ].map(([x, y, long, seed, z]) => {
     const { lines, shape: corners, list } = planter(long, seed);
-    const at = new T.Group();
-    at.position.set(x, y, z - CUT);
-    sheet.add(at);
+    const group = new T.Group();
+    group.position.set(x, y, z - CUT);
+    sheet.add(group);
     const pot = new T.ShapeGeometry(new T.Shape(corners.map((c) => new T.Vector2(...c))));
     const body = put(new T.Mesh(pot, flat(0xe9c5b8, 1, { clippingPlanes: null, ...over })), 0, 6, 1);
-    const line = drawn(lines, 0.65, 0, 0, 0, at);
+    const line = drawn(lines, 0.65, 0, 0, 0, group);
     line.renderOrder = 6.5;
     const green = put(leaves(list, { t: time, opacity: { value: 0 } }), 0, 7, 1);
-    at.add(body, green);
-    return at;
+    group.add(body, green);
+    return group;
   });
   {
     const { stems, list } = vine(1.7, 3.98);
@@ -265,8 +265,8 @@ export function lamps({
   }
   // the lamps, lit the same way: by the bed, on the walls, and in the ceilings either side of the fans
   {
-    const k = SHEET.w / 1400;
-    const on = (x, y) => [SHEET.x + x * k, SHEET.y - y * k];
+    const unit = SHEET.w / 1400;
+    const on = (x, y) => [SHEET.x + x * unit, SHEET.y - y * unit];
     for (const [i, [[x, y], w, h, cone]] of [
       [[-1.57, 5.72], 1.4, 1.4, 0],
       [[-0.2, 5.72], 1.4, 1.4, 0],
@@ -280,24 +280,24 @@ export function lamps({
       [[-4.24, 2.22], 1.15, 2, 1],
       [[-8.82, 1.25], 1.2, 1.2, 0],
     ].entries()) {
-      const g = new T.PlaneGeometry(w, h);
-      g.translate(x, cone ? y - h / 2 : y, 0);
-      const m = new T.ShaderMaterial({
+      const geometry = new T.PlaneGeometry(w, h);
+      geometry.translate(x, cone ? y - h / 2 : y, 0);
+      const material = new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         uniforms: { t: time, opacity: { value: 0 } },
         vertexShader: lampGlowVertex,
         fragmentShader: lampGlowFragment({ cone, i }),
       });
-      const lamp = put(new T.Mesh(g, m), -0.02, 7, 1);
+      const lamp = put(new T.Mesh(geometry, material), -0.02, 7, 1);
       if (i === 2 || i === 3) onlyFlat.push(lamp);
     }
     // steam off the coffee, and water from the can
-    const g = new T.PlaneGeometry(0.42, 0.55);
-    g.translate(on(873, 648)[0] - 0.2, on(873, 648)[1], 0);
+    const steamGeometry = new T.PlaneGeometry(0.42, 0.55);
+    steamGeometry.translate(on(873, 648)[0] - 0.2, on(873, 648)[1], 0);
     put(
       new T.Mesh(
-        g,
+        steamGeometry,
         new T.ShaderMaterial({
           transparent: true,
           depthWrite: false,
@@ -311,22 +311,22 @@ export function lamps({
       9,
       1,
     );
-    const n = 14;
-    const d = new T.BufferGeometry();
-    d.setAttribute(
+    const DROPS = 14;
+    const dropGeometry = new T.BufferGeometry();
+    dropGeometry.setAttribute(
       "position",
-      new T.Float32BufferAttribute(Array.from({ length: n }, () => [...on(1241, 795), 0]).flat(), 3),
+      new T.Float32BufferAttribute(Array.from({ length: DROPS }, () => [...on(1241, 795), 0]).flat(), 3),
     );
-    d.setAttribute(
+    dropGeometry.setAttribute(
       "n",
       new T.Float32BufferAttribute(
-        Array.from({ length: n }, (_, i) => i / n),
+        Array.from({ length: DROPS }, (_, i) => i / DROPS),
         1,
       ),
     ); // prettier-ignore
     state.drops = put(
       new T.Points(
-        d,
+        dropGeometry,
         new T.ShaderMaterial({
           transparent: true,
           depthWrite: false,

@@ -20,15 +20,15 @@ export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
   for (const [k, g] of Object.entries(pack.parts)) {
     if (!KIND[k] || k === "extruss") continue; // the roof is framed afresh below
     const old = k.startsWith("ex");
-    const m = new T.Mesh(g, skin(k, old));
-    m.castShadow = !old || k === "exwall";
-    m.receiveShadow = true;
+    const mesh = new T.Mesh(g, skin(k, old));
+    mesh.castShadow = !old || k === "exwall";
+    mesh.receiveShadow = true;
     if (old) {
-      m.renderOrder = 1;
-      oldParts.push(m);
-    } else m.layers.enable(1);
-    if (k === "footing") m.layers.disable(1);
-    scene.add(m);
+      mesh.renderOrder = 1;
+      oldParts.push(mesh);
+    } else mesh.layers.enable(1);
+    if (k === "footing") mesh.layers.disable(1);
+    scene.add(mesh);
   }
   let deckPen;
   let innerPen;
@@ -53,20 +53,20 @@ export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
     ["extruss", timber],
     ["ceiling", ceiling],
   ]) {
-    const g = new T.BufferGeometry();
+    const geometry = new T.BufferGeometry();
     for (const name of ["position", "normal"])
-      g.setAttribute(
+      geometry.setAttribute(
         name,
         new T.Float32BufferAttribute(
           solids.flatMap((s) => [...s.attributes[name].array]),
           3,
         ),
       );
-    const m = new T.Mesh(g, skin(kind, true));
-    m.receiveShadow = true;
-    m.renderOrder = 1;
-    oldParts.push(m);
-    scene.add(m);
+    const mesh = new T.Mesh(geometry, skin(kind, true));
+    mesh.receiveShadow = true;
+    mesh.renderOrder = 1;
+    oldParts.push(mesh);
+    scene.add(mesh);
   }
   const truss = pen([...timber.lines, ...ceiling.lines], green, 0.7);
   return { oldParts, deckPen, innerPen, truss };
@@ -154,8 +154,8 @@ export function glassAndTank({ pack, scene, over, flat }) {
     );
   }
   const outer_ = []; // the two sides of it, wherever they are seen from
-  for (const s of [-1, 1])
-    for (const [a, b] of [
+  for (const sign of [-1, 1])
+    for (const [start, end] of [
       [
         [0.925, 0.17],
         [0.925, 2.3],
@@ -177,7 +177,7 @@ export function glassAndTank({ pack, scene, over, flat }) {
         [0.305, 2.8],
       ],
     ]) // prettier-ignore
-      outer_.push(s * a[0], a[1], 0, s * b[0], b[1], 0);
+      outer_.push(sign * start[0], start[1], 0, sign * end[0], end[1], 0);
   return { tankWet, TANK_AT, tankSkin, tankLines, outer_ };
 }
 
@@ -189,9 +189,9 @@ export function partingScreen({ scene, sliced, skin, pen, red }) {
     [0.45, 0.03],
     [2.58, 0.07],
   ]) {
-    const g = new T.BoxGeometry(3.5, h, 0.24).translate(-0.44, y + h / 2, 0.87);
-    scene.add(new T.Mesh(g, skin("frame", false)));
-    pen(new T.EdgesGeometry(g).attributes.position.array, red, 0.9);
+    const geometry = new T.BoxGeometry(3.5, h, 0.24).translate(-0.44, y + h / 2, 0.87);
+    scene.add(new T.Mesh(geometry, skin("frame", false)));
+    pen(new T.EdgesGeometry(geometry).attributes.position.array, red, 0.9);
   }
   /** Open for a good while, then drawn across, held, and pushed back. */
   const parted = (t) => {

@@ -15,7 +15,7 @@ export function afterDark(houses, float) {
     homes: { value: houses.map(([x, z, a]) => new T.Vector4(x, z, Math.cos(a), Math.sin(a))) },
   };
   const glsl = afterDarkLight({ houses });
-  const m = new T.Matrix4();
+  const matrix = new T.Matrix4();
   return {
     uniforms,
     glsl,
@@ -23,7 +23,7 @@ export function afterDark(houses, float) {
       uniforms.night.value = dark;
       if (dark < 0.001) return;
       cam.updateMatrixWorld();
-      uniforms.back.value.copy(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).invert();
+      uniforms.back.value.copy(matrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).invert();
       uniforms.cutaway.value = open;
       float.updateMatrixWorld();
       uniforms.level.value.copy(float.matrixWorld).invert();

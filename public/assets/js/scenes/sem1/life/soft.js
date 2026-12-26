@@ -48,19 +48,19 @@ export function createSoft({ mesh }) {
       const up = Math.max(0, Math.min(1, (y - min.y) / height));
       // Pressed down, it spreads at the waist: beans move, they don't shrink
       const spread = 1 + (0.34 * squash[0] - 0.5 * breath) * Math.sin(Math.PI * Math.min(1, up * 0.85 + 0.1));
-      let px = middle.x + (x - middle.x) * spread + lean[0][0] * up * up * 0.12;
-      let py = min.y + (y - min.y) * (1 - 0.42 * squash[0] + breath);
-      let pz = middle.z + (z - middle.z) * spread - lean[1][0] * up * up * 0.12;
+      let newX = middle.x + (x - middle.x) * spread + lean[0][0] * up * up * 0.12;
+      let newY = min.y + (y - min.y) * (1 - 0.42 * squash[0] + breath);
+      let newZ = middle.z + (z - middle.z) * spread - lean[1][0] * up * up * 0.12;
       const far = Math.hypot(x - at.x, y - at.y, z - at.z);
       // The dent, a raised lip round it, and a ripple running outwards after a press
       const dip = dent[0] * Math.exp(-(far * far) / (2 * reach * reach));
       const lip = dent[0] * 0.3 * Math.exp(-((far - 2.1 * reach) ** 2) / (0.8 * reach * reach));
       const ripple =
         since < 2 ? 0.016 * Math.sin(far * 17 - since * 15) * Math.exp(-since * 2.8) * Math.min(1, up * 3) : 0;
-      px += inward.x * (dip - lip - ripple);
-      py = Math.max(min.y, py + inward.y * (dip - lip - ripple));
-      pz += inward.z * (dip - lip - ripple);
-      place.setXYZ(i, px, py, pz);
+      newX += inward.x * (dip - lip - ripple);
+      newY = Math.max(min.y, newY + inward.y * (dip - lip - ripple));
+      newZ += inward.z * (dip - lip - ripple);
+      place.setXYZ(i, newX, newY, newZ);
     }
     place.needsUpdate = true;
   }
@@ -280,30 +280,30 @@ export function createFan({ head, blades, camera, room, rest = 0.5, swing = 0.68
       head.rotation.y = -angle();
       blades.rotation.z -= dt * 21;
       camera.getWorldPosition(eye);
-      for (const k of strokes) {
-        k.at += dt * k.fast;
-        if (k.at > 1.32 || k.at < 0) {
-          if (k.at > 1.32) k.at = 0;
-          k.aim = angle();
-          k.side = (Math.random() - 0.5) * 0.09;
-          k.lift = (Math.random() - 0.5) * 0.08;
-          k.fast = 0.3 + Math.random() * 0.14;
+      for (const stroke of strokes) {
+        stroke.at += dt * stroke.fast;
+        if (stroke.at > 1.32 || stroke.at < 0) {
+          if (stroke.at > 1.32) stroke.at = 0;
+          stroke.aim = angle();
+          stroke.side = (Math.random() - 0.5) * 0.09;
+          stroke.lift = (Math.random() - 0.5) * 0.08;
+          stroke.fast = 0.3 + Math.random() * 0.14;
         }
-        const place = k.mesh.geometry.attributes.position;
+        const place = stroke.mesh.geometry.attributes.position;
         for (let i = 0; i < BITS; i++) {
-          const f = i / (BITS - 1);
-          const s = Math.max(0, Math.min(1, k.at - 0.32 * (1 - f)));
-          along(k, s, spot);
-          along(k, Math.min(1.01, s + 0.01), next);
+          const share = i / (BITS - 1);
+          const amount = Math.max(0, Math.min(1, stroke.at - 0.32 * (1 - share)));
+          along(stroke, amount, spot);
+          along(stroke, Math.min(1.01, amount + 0.01), next);
           across.subVectors(next, spot).cross(eye.clone().sub(spot)).normalize();
           // A brush stroke: pointed at both ends, thinning as it dies away
           const wide =
-            k.at < 0
+            stroke.at < 0
               ? 0
               : 0.0085 *
-                Math.sin(Math.PI * f) ** 0.7 *
-                Math.min(1, k.at * 5) *
-                Math.max(0, Math.min(1, (1.3 - k.at) * 3));
+                Math.sin(Math.PI * share) ** 0.7 *
+                Math.min(1, stroke.at * 5) *
+                Math.max(0, Math.min(1, (1.3 - stroke.at) * 3));
           place.setXYZ(2 * i, spot.x + across.x * wide, spot.y + across.y * wide, spot.z + across.z * wide);
           place.setXYZ(2 * i + 1, spot.x - across.x * wide, spot.y - across.y * wide, spot.z - across.z * wide);
         }

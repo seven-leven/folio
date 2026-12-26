@@ -19,10 +19,10 @@ export function building({ pack, scene, solid, steel, pale, timber, furn, glass,
     into(+i, MATS[mat], g.toNonIndexed().attributes.position.array);
   }
   for (const [lo, hi] of pack.head.cables) {
-    const n = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 6), cable);
-    n.userData = { lo: new T.Vector3(...lo), hi: new T.Vector3(...hi) };
-    needles.push(n);
-    home.add(n);
+    const mesh = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 6), cable);
+    mesh.userData = { lo: new T.Vector3(...lo), hi: new T.Vector3(...hi) };
+    needles.push(mesh);
+    home.add(mesh);
   }
   const plain = (color, o) => solid(color, o),
     lit = (color) => new T.MeshBasicMaterial({ color, side: T.DoubleSide });
@@ -56,20 +56,20 @@ export function building({ pack, scene, solid, steel, pale, timber, furn, glass,
   bins.forEach((bin, i) => {
     for (const [mat, parts] of bin) {
       const all = new Float32Array(parts.reduce((s, p) => s + p.length, 0));
-      let k = 0;
+      let index = 0;
       for (const p of parts) {
-        all.set(p, k);
-        k += p.length;
+        all.set(p, index);
+        index += p.length;
       }
-      const g = new T.BufferGeometry();
-      g.setAttribute("position", new T.BufferAttribute(all, 3));
-      g.computeVertexNormals();
-      const m = new T.Mesh(g, mat),
+      const geometry = new T.BufferGeometry();
+      geometry.setAttribute("position", new T.BufferAttribute(all, 3));
+      geometry.computeVertexNormals();
+      const mesh = new T.Mesh(geometry, mat),
         to = i ? storeys[i - 1] : skeleton;
-      m.castShadow = m.receiveShadow = !mat.transparent;
-      to.add(m);
+      mesh.castShadow = mesh.receiveShadow = !mat.transparent;
+      to.add(mesh);
       if (!mat.isMeshBasicMaterial && mat !== LEAF && mat !== glass)
-        to.add(new T.LineSegments(new T.EdgesGeometry(g, 32), pen));
+        to.add(new T.LineSegments(new T.EdgesGeometry(geometry, 32), pen));
     }
   });
   return { skeleton, storeys, needles, pen };

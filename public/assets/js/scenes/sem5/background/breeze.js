@@ -14,21 +14,21 @@ export function sway(o, t, much, from = 0) {
   );
 }
 
-export function breeze({ far, card, U, rnd }) {
+export function breeze({ far, card, SHARED, rnd }) {
   const strip = new T.PlaneGeometry(1, 1, 90, 1);
   function strokes(list, group, { path, order, fade }) {
-    const g = new T.InstancedBufferGeometry();
-    g.setIndex(strip.index);
-    g.setAttribute("position", strip.attributes.position);
-    g.setAttribute("a", new T.InstancedBufferAttribute(new Float32Array(list.flat()), 4));
-    g.instanceCount = list.length;
+    const geometry = new T.InstancedBufferGeometry();
+    geometry.setIndex(strip.index);
+    geometry.setAttribute("position", strip.attributes.position);
+    geometry.setAttribute("a", new T.InstancedBufferAttribute(new Float32Array(list.flat()), 4));
+    geometry.instanceCount = list.length;
     const mesh = new T.Mesh(
-      g,
+      geometry,
       new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
         side: T.DoubleSide,
-        uniforms: { t: U.t, fade },
+        uniforms: { t: SHARED.t, fade },
         vertexShader: windStrokeVertex({ path }),
         fragmentShader: windStrokeFragment,
       }),

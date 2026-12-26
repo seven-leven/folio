@@ -37,9 +37,9 @@ export function cuts({ renderer }) {
 /** What everything is made of; the inside of a cut shows flat */
 export function materials() {
   const DAY = { value: 0 }; // 0 night, 1 day
-  const solid = (color, o = {}) => {
-    const { roughness, metalness, ...rest } = o,
-      m = new T.MeshLambertMaterial({
+  const solid = (color, options = {}) => {
+    const { roughness, metalness, ...rest } = options,
+      material = new T.MeshLambertMaterial({
         color,
         side: T.DoubleSide,
         polygonOffset: true,
@@ -47,27 +47,27 @@ export function materials() {
         polygonOffsetUnits: 1,
         ...rest,
       });
-    m.onBeforeCompile = (s) => {
-      s.uniforms.uDay = DAY;
-      s.fragmentShader = s.fragmentShader
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uDay = DAY;
+      shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", "#include <common>\n uniform float uDay;")
         .replace("#include <dithering_fragment>", cutFace);
-      if (!o.userData?.planks) {
-        s.vertexShader = s.vertexShader
+      if (!options.userData?.planks) {
+        shader.vertexShader = shader.vertexShader
           .replace("#include <common>", "#include <common>\n varying vec3 vP;")
           .replace("#include <begin_vertex>", "#include <begin_vertex>\n vP = position;");
-        s.fragmentShader = s.fragmentShader
+        shader.fragmentShader = shader.fragmentShader
           .replace("#include <common>", solidNoise)
           .replace(
             "#include <color_fragment>",
             "#include <color_fragment>\n diffuseColor.rgb*=.88+.2*pN(vP*1.6)+.035*pN(vP*vec3(22.,4.,22.));",
           );
       }
-      if (o.userData?.planks) {
-        s.vertexShader = s.vertexShader
+      if (options.userData?.planks) {
+        shader.vertexShader = shader.vertexShader
           .replace("#include <common>", "#include <common>\n varying vec3 vP;")
           .replace("#include <begin_vertex>", "#include <begin_vertex>\n vP = position;");
-        s.fragmentShader = s.fragmentShader
+        shader.fragmentShader = shader.fragmentShader
           .replace(
             "#include <common>",
             "#include <common>\n varying vec3 vP; float h1(float n){return fract(sin(n*91.7)*4371.3);}",
@@ -75,8 +75,8 @@ export function materials() {
           .replace("#include <color_fragment>", solidGrain);
       }
     };
-    if (o.userData?.planks) m.customProgramCacheKey = () => "planks";
-    return m;
+    if (options.userData?.planks) material.customProgramCacheKey = () => "planks";
+    return material;
   };
   const steel = solid(0x3a4052, { roughness: 0.55, metalness: 0.35 }),
     pale = solid(0xb9b7bb),
@@ -101,13 +101,13 @@ export function materials() {
     polygonOffsetUnits: -2,
   });
   const CUT = { value: 90 };
-  frost.onBeforeCompile = (s) => {
-    s.uniforms.uDay = DAY;
-    s.uniforms.uCut = CUT;
-    s.vertexShader = s.vertexShader
+  frost.onBeforeCompile = (shader) => {
+    shader.uniforms.uDay = DAY;
+    shader.uniforms.uCut = CUT;
+    shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\n varying vec3 vP, vQ;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\n vP = position; vQ = normal;");
-    s.fragmentShader = s.fragmentShader
+    shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", frostCracks)
       .replace("#include <color_fragment>", frostPanes);
   };

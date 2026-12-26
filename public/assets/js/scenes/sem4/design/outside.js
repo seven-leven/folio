@@ -6,17 +6,17 @@ import { PANELS, TURN as SLANT, onRoof, sunlit } from "./energy.js";
 /** Solar panels, two rows of five along the roof */
 export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
   {
-    const L = [];
-    const D = [];
+    const cellLines = [];
+    const frameLines = [];
     const seg = (to, a, b) => to.push(...a, ...b);
     const y = 8.12;
     const on = (u, v, h = y) => onRoof(u, v, h);
-    for (const [n, { u, v, w, d }] of PANELS.entries()) {
-      const g = new T.BoxGeometry(w, 0.07, d);
-      g.rotateY(SLANT);
-      g.translate(...on(u + w / 2, v + d / 2, y - 0.04));
-      const m = new T.Mesh(
-        g,
+    for (const [number, { u: along, v: down, w, d: deep }] of PANELS.entries()) {
+      const geometry = new T.BoxGeometry(w, 0.07, deep);
+      geometry.rotateY(SLANT);
+      geometry.translate(...on(along + w / 2, down + deep / 2, y - 0.04));
+      const panel = new T.Mesh(
+        geometry,
         sunlit(
           flat(0xf1f4fb, 1, {
             transparent: false,
@@ -25,25 +25,27 @@ export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
             polygonOffsetFactor: 1,
             polygonOffsetUnits: 2,
           }),
-          n,
+          number,
           { t: time, night },
         ),
       );
-      m.castShadow = true;
-      m.layers.enable(1);
-      scene.add(m);
-      for (let k = 0; k <= 7; k++) seg(k % 7 ? L : D, on(u, v + (d * k) / 7), on(u + w, v + (d * k) / 7));
-      for (let k = 0; k <= 4; k++) seg(k % 4 ? L : D, on(u + (w * k) / 4, v), on(u + (w * k) / 4, v + d));
+      panel.castShadow = true;
+      panel.layers.enable(1);
+      scene.add(panel);
+      for (let k = 0; k <= 7; k++)
+        seg(k % 7 ? cellLines : frameLines, on(along, down + (deep * k) / 7), on(along + w, down + (deep * k) / 7));
+      for (let k = 0; k <= 4; k++)
+        seg(k % 4 ? cellLines : frameLines, on(along + (w * k) / 4, down), on(along + (w * k) / 4, down + deep));
       for (const [a, b] of [
         [0, 0],
         [w, 0],
-        [w, d],
-        [0, d],
+        [w, deep],
+        [0, deep],
       ])
-        seg(D, on(u + a, v + b), on(u + a, v + b, y - 0.08));
+        seg(frameLines, on(along + a, down + b), on(along + a, down + b, y - 0.08));
     }
-    pen(L, blue, 0.9);
-    pen(D, blueDark, 1.8);
+    pen(cellLines, blue, 0.9);
+    pen(frameLines, blueDark, 1.8);
   }
 }
 
@@ -52,12 +54,12 @@ export function decks({ scene, skin, pen, red, redSoft }) {
   {
     const timber = skin("timber", false);
     const plastic = skin("plastic", false);
-    const [L, M, B] = [[], [], []];
+    const [blockLines, beamLines, boardLines] = [[], [], []];
     const add = (g, material, lines, lit = false) => {
-      const m = new T.Mesh(g, material);
-      m.castShadow = m.receiveShadow = true;
-      if (lit) m.layers.enable(1);
-      scene.add(m);
+      const mesh = new T.Mesh(g, material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      if (lit) mesh.layers.enable(1);
+      scene.add(mesh);
       if (lines) lines.push(...new T.EdgesGeometry(g, 20).attributes.position.array);
     };
     const [TOP, BOARD, JOIST, BEARER] = [0.46, 0.028, 0.14, 0.19];
@@ -70,23 +72,40 @@ export function decks({ scene, skin, pen, red, redSoft }) {
           [0, BOARD, 0],
         ),
         timber,
-        L,
+        blockLines,
       ); // prettier-ignore
     const joist = (x0, x1, z) =>
-      add(new T.BoxGeometry(x1 - x0, JOIST, 0.05).translate((x0 + x1) / 2, under_ + JOIST / 2, z), timber, M); // prettier-ignore
+      add(new T.BoxGeometry(x1 - x0, JOIST, 0.05).translate((x0 + x1) / 2, under_ + JOIST / 2, z), timber, beamLines); // prettier-ignore
     // one block: a wide foot, ribbed sloping sides, and four lugs that leave a cross-shaped slot
     const deckBlock = (x, z) => {
       const [foot, top, h] = [0.15, 0.11, ground_ - 0.004];
       const body = new T.CylinderGeometry(top * Math.SQRT2, foot * Math.SQRT2, h - 0.018, 4, 1).rotateY(Math.PI / 4);
-      add(body.translate(x, 0.018 + (h - 0.018) / 2, z), plastic, B);
-      add(new T.BoxGeometry(0.33, 0.018, 0.33).translate(x, 0.009, z), plastic, B);
+      add(body.translate(x, 0.018 + (h - 0.018) / 2, z), plastic, boardLines);
+      add(new T.BoxGeometry(0.33, 0.018, 0.33).translate(x, 0.009, z), plastic, boardLines);
       for (const a of [-1, 1])
         for (const b of [-1, 1])
-          add(new T.BoxGeometry(0.052, 0.045, 0.052).translate(x + a * 0.079, h + 0.0225, z + b * 0.079), plastic, B);
+          add(
+            new T.BoxGeometry(0.052, 0.045, 0.052).translate(x + a * 0.079, h + 0.0225, z + b * 0.079),
+            plastic,
+            boardLines,
+          );
       for (const k of [-0.6, -0.2, 0.2, 0.6])
         for (const q of [-1, 1]) {
           const [u, v, lo] = [foot * 1.01, top * 1.01, 0.018];
-          B.push(x + k * u, lo, z + q * u, x + k * v, h, z + q * v, x + q * u, lo, z + k * u, x + q * v, h, z + k * v);
+          boardLines.push(
+            x + k * u,
+            lo,
+            z + q * u,
+            x + k * v,
+            h,
+            z + q * v,
+            x + q * u,
+            lo,
+            z + k * u,
+            x + q * v,
+            h,
+            z + k * v,
+          );
         }
     };
     const bearer = ([x0, z0], [x1, z1], blocks) => {
@@ -102,7 +121,7 @@ export function decks({ scene, skin, pen, red, redSoft }) {
           [0, BEARER, 0],
         ),
         timber,
-        M,
+        beamLines,
       ); // prettier-ignore
       for (const k of blocks) {
         const [x, z] = [x0 + (x1 - x0) * k, z0 + (z1 - z0) * k];
@@ -137,14 +156,14 @@ export function decks({ scene, skin, pen, red, redSoft }) {
     for (let x = -2.74; x < 0.6; x += 0.12) {
       const at = (u, z) => [Math.max(-2.14, u + (lean_ * (z + 3.02)) / 2.1), z];
       const cross = (u) => -3.02 + ((-2.14 - u) * 2.1) / lean_; // where a board meets the old floor's edge
-      const c = [];
+      const centres = [];
       for (const [u, z] of [
         [x, -3.02],
         [x + 0.1, -3.02],
         [x + 0.1, -0.92],
         [x, -0.92],
       ])
-        c.push([u, z]); // prettier-ignore
+        centres.push([u, z]); // prettier-ignore
       const line = [];
       if (x + 0.1 < -2.14) line.push([-2.14, cross(x + 0.1)]);
       else line.push(at(x + 0.1, -3.02));
@@ -160,9 +179,9 @@ export function decks({ scene, skin, pen, red, redSoft }) {
     bearer([-0.6, -4.33], [-0.6, -0.94], [0.04, 0.5, 0.96]);
     bearer([0.45, -4.33], [0.45, -3.02], [0.1, 0.9]);
     bearer([0.45, -3.02], [1.12, -0.94], [0.5, 0.95]);
-    pen(L, redSoft, 0.7);
-    pen(M, red, 0.8);
-    pen(B, red, 0.6);
+    pen(blockLines, redSoft, 0.7);
+    pen(beamLines, red, 0.8);
+    pen(boardLines, red, 0.6);
   }
 }
 
@@ -170,12 +189,12 @@ export function decks({ scene, skin, pen, red, redSoft }) {
 export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, outer_ }) {
   {
     const metal = skin("metal", false);
-    const L = [];
+    const lines = [];
     const solid = (g, edges = true) => {
-      const m = new T.Mesh(g, metal);
-      m.castShadow = m.receiveShadow = true;
-      scene.add(m);
-      if (edges) L.push(...new T.EdgesGeometry(g, 20).attributes.position.array);
+      const mesh = new T.Mesh(g, metal);
+      mesh.castShadow = mesh.receiveShadow = true;
+      scene.add(mesh);
+      if (edges) lines.push(...new T.EdgesGeometry(g, 20).attributes.position.array);
     };
     // the open ends of the cut, closed from the roof down to the wall
     solid(
@@ -293,7 +312,7 @@ export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, 
       [-11.56, 2.94, 7.5],
       [-11.56, 0.1, 7.5],
     ]); // prettier-ignore
-    pen(L, red, 0.8);
+    pen(lines, red, 0.8);
   }
   pen(
     tankLines.map((v, i) => v + TANK_AT[i % 3]),
@@ -337,16 +356,29 @@ export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, 
       ])
         scene.add(new T.Mesh(pipe(up(h), r), rail));
       for (let i = 1; i < path.length; i++) {
-        const [a, b] = [path[i - 1], path[i]];
-        const l = Math.hypot(b[0] - a[0], b[2] - a[2]);
-        if (l < 0.1) continue;
-        const n = Math.max(2, Math.round(l / 0.125));
-        const bays = Math.max(1, Math.round(l / 0.95));
-        fine_.push(a[0], a[1] + HIGH, a[2], b[0], b[1] + HIGH, b[2], a[0], a[1] + 0.1, a[2], b[0], b[1] + 0.1, b[2]);
-        fine_.push(a[0], a[1] + 0.52, a[2], b[0], b[1] + 0.52, b[2]);
-        const at = (k) => a.map((v, q) => v + (b[q] - v) * k);
-        for (let k = 0; k <= n; k++) {
-          const [x, y, z] = at(k / n);
+        const [start, end] = [path[i - 1], path[i]];
+        const long = Math.hypot(end[0] - start[0], end[2] - start[2]);
+        if (long < 0.1) continue;
+        const count = Math.max(2, Math.round(long / 0.125));
+        const bays = Math.max(1, Math.round(long / 0.95));
+        fine_.push(
+          start[0],
+          start[1] + HIGH,
+          start[2],
+          end[0],
+          end[1] + HIGH,
+          end[2],
+          start[0],
+          start[1] + 0.1,
+          start[2],
+          end[0],
+          end[1] + 0.1,
+          end[2],
+        );
+        fine_.push(start[0], start[1] + 0.52, start[2], end[0], end[1] + 0.52, end[2]);
+        const at = (k) => start.map((v, q) => v + (end[q] - v) * k);
+        for (let k = 0; k <= count; k++) {
+          const [x, y, z] = at(k / count);
           fine_.push(x, y + 0.1, z, x, y + HIGH, z);
         }
         for (let k = 0; k <= bays; k++) {
@@ -378,17 +410,17 @@ export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
     [5.25, 0.9],
     [5.35, 3.7],
     [-0.45, 2.2],
-  ].map(([u, v]) => {
+  ].map(([along, down]) => {
     const vent = new T.Group();
-    vent.position.set(...roofAt(u, v));
+    vent.position.set(...roofAt(along, down));
     const base = new T.CylinderGeometry(0.15, 0.2, 0.2, 20).translate(0, 0.1, 0);
     const ball = new T.SphereGeometry(1, 20, 14).scale(0.25, 0.2, 0.25).translate(0, 0.38, 0);
     const solid = { transparent: false, depthWrite: true };
     vent.add(new T.Mesh(base, flat(0xeef0ee, 1, solid)), new T.Mesh(ball, flat(0xfafaf8, 1, solid)));
-    const L = [];
+    const lines = [];
     const hoop = (r, y) => {
       for (let i = 0; i < 20; i++)
-        for (const k of [i, i + 1]) L.push(r * Math.cos(k * 0.31416), y, r * Math.sin(k * 0.31416));
+        for (const k of [i, i + 1]) lines.push(r * Math.cos(k * 0.31416), y, r * Math.sin(k * 0.31416));
     };
     hoop(0.155, 0.2);
     hoop(0.205, 0.005);
@@ -398,13 +430,13 @@ export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
         for (const k of [i, i + 1]) {
           const lat = -1.1 + k * 0.29;
           const a = n * 0.5236 + k * 0.07;
-          L.push(
+          lines.push(
             0.258 * Math.cos(lat) * Math.cos(a),
             0.38 + 0.208 * Math.sin(lat),
             0.258 * Math.cos(lat) * Math.sin(a),
           );
         }
-    pen(L, blueDark, 0.9, { clipped: false, parent: vent });
+    pen(lines, blueDark, 0.9, { clipped: false, parent: vent });
     scene.add(vent);
     return vent;
   });
@@ -418,9 +450,9 @@ export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
   }
   const kiteUp = stand(kite(), 5, -2.4, 1.25, { y: 9, lo: 0.45, hi: 0.9, op: 1, keep: 1 });
   const thread = pen(new Array(60).fill(0), blueDark, 0.6);
-  const breezy = (t) => {
-    for (const [i, v] of vents.entries()) v.rotation.y = t * (2.6 + 0.5 * i);
-    const [x, y, z] = [5 + 0.35 * Math.sin(t * 0.5), 8.6 + 0.22 * Math.sin(t * 0.83 + 1), -2.4];
+  const breezy = (time) => {
+    for (const [i, v] of vents.entries()) v.rotation.y = time * (2.6 + 0.5 * i);
+    const [x, y, z] = [5 + 0.35 * Math.sin(time * 0.5), 8.6 + 0.22 * Math.sin(time * 0.83 + 1), -2.4];
     kiteUp.position.set(x, y - 0.35, z);
     const from = roofAt(5.35, 4.9, ROOF + 0.55);
     const line = thread.geometry.attributes.from.data;

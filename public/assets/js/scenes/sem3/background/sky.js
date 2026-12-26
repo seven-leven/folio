@@ -67,13 +67,13 @@ const CHARTS = {
     ],
   ],
 };
-export const PX = { value: 1 }; // dots to a pixel
-export function sky(S, DAY) {
-  const U = {
+export const PIXEL = { value: 1 }; // dots to a pixel
+export function sky(scene, DAY) {
+  const uniforms = {
     uDay: DAY,
     uClear: { value: 0 },
     uT: { value: 0 },
-    uHor: { value: S.fog.color },
+    uHor: { value: scene.fog.color },
     uMoon: { value: new T.Vector2(0.2, 0.115) },
   };
   const dome = new T.Mesh(
@@ -82,18 +82,18 @@ export function sky(S, DAY) {
       side: T.BackSide,
       depthWrite: false,
       fog: false,
-      uniforms: U,
+      uniforms: uniforms,
       vertexShader: domeVertex,
       fragmentShader: domeFragment,
     }),
   );
   dome.renderOrder = 10; // last of the solid things, so only the sky that shows is painted
   dome.frustumCulled = false;
-  S.add(dome);
-  const P = [],
+  scene.add(dome);
+  const starPoints = [],
     size = [],
-    Lp = [];
-  for (const [name, az, el, scale, lean] of [
+    linePoints = [];
+  for (const [name, azimuth, elevation, scale, lean] of [
     ["crux", 0.57, 0.1, 0.42, 0.1],
     ["scorpius", 0.93, 0.105, 0.26, 0.5],
     ["orion", 1.545, 0.095, 0.42, -0.25],
@@ -103,22 +103,22 @@ export function sky(S, DAY) {
     const at = stars.map(([r, d]) => {
       const x = -(r - mid[0]) * 15 * Math.cos((mid[1] * Math.PI) / 180) * scale,
         y = (d - mid[1]) * scale,
-        a = az + ((x * Math.cos(lean) - y * Math.sin(lean)) * Math.PI) / 180,
-        e = el + ((x * Math.sin(lean) + y * Math.cos(lean)) * Math.PI) / 180;
+        a = azimuth + ((x * Math.cos(lean) - y * Math.sin(lean)) * Math.PI) / 180,
+        e = elevation + ((x * Math.sin(lean) + y * Math.cos(lean)) * Math.PI) / 180;
       return [Math.sin(a) * Math.cos(e) * 165, Math.sin(e) * 165 + 9, -Math.cos(a) * Math.cos(e) * 165];
     });
     at.forEach((p, i) => {
-      P.push(...p);
+      starPoints.push(...p);
       size.push(Math.max(1.6, 5 - stars[i][2] * 0.9));
     });
-    for (const run of lines) for (let i = 1; i < run.length; i++) Lp.push(...at[run[i - 1]], ...at[run[i]]);
+    for (const run of lines) for (let i = 1; i < run.length; i++) linePoints.push(...at[run[i - 1]], ...at[run[i]]);
   }
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
-  g.setAttribute("size", new T.Float32BufferAttribute(size, 1));
-  const look = { transparent: true, depthWrite: false, uniforms: { ...U, uPx: PX } };
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(starPoints, 3));
+  geometry.setAttribute("size", new T.Float32BufferAttribute(size, 1));
+  const look = { transparent: true, depthWrite: false, uniforms: { ...uniforms, uPx: PIXEL } };
   const pts = new T.Points(
-    g,
+    geometry,
     new T.ShaderMaterial({
       ...look,
       vertexShader: starVertex,
@@ -126,7 +126,7 @@ export function sky(S, DAY) {
     }),
   );
   const lin = new T.LineSegments(
-    new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(Lp, 3)),
+    new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(linePoints, 3)),
     new T.ShaderMaterial({
       ...look,
       vertexShader: constellationVertex,
@@ -136,11 +136,11 @@ export function sky(S, DAY) {
   for (const m of [pts, lin]) {
     m.frustumCulled = false;
     m.renderOrder = 11;
-    S.add(m);
+    scene.add(m);
   }
   return (clear, t) => {
-    U.uClear.value = clear;
-    U.uT.value = t;
+    uniforms.uClear.value = clear;
+    uniforms.uT.value = t;
     pts.visible = lin.visible = clear > 0.01 && DAY.value < 0.99;
   };
 }

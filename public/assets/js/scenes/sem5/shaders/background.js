@@ -37,14 +37,14 @@ void main(){
 }
 `;
 
-export const seaVertex = ({ WAVE, WL }) => /* glsl */ `
+export const seaVertex = ({ WAVE, WATERLINE }) => /* glsl */ `
 varying vec3 w;
 uniform float t;
 ${WAVE}
 void main(){
   vec3 p=position;
   p.xz*=mix(.12,1.,smoothstep(0.,130.,length(p.xz)));
-  p.y=${WL.toFixed(2)}+wave(p.xz);
+  p.y=${WATERLINE.toFixed(2)}+wave(p.xz);
   w=p;
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 }
@@ -94,14 +94,14 @@ void main(){
 }
 `;
 
-export const waterSheetVertex = ({ WAVE, WL }) => /* glsl */ `
+export const waterSheetVertex = ({ WAVE, WATERLINE }) => /* glsl */ `
 varying vec3 w;
 varying vec2 l;
 uniform float t;
 ${WAVE}
 void main(){
   vec4 p=modelMatrix*vec4(position,1.);
-  if(position.y>0.)p.y=${WL.toFixed(2)}+wave(p.xz);
+  if(position.y>0.)p.y=${WATERLINE.toFixed(2)}+wave(p.xz);
   else p.y=-46.;
   w=p.xyz;
   l=position.xy;
@@ -109,7 +109,7 @@ void main(){
 }
 `;
 
-export const waterSheetFragment = ({ WL }) => /* glsl */ `
+export const waterSheetFragment = ({ WATERLINE }) => /* glsl */ `
 varying vec3 w;
 varying vec2 l;
 uniform float t,d,heave;
@@ -124,7 +124,7 @@ void main(){
     float R=mix(prof[i],prof[min(i+1,30)],fract(f));
     if(length(vec2(l.x,d))<R)discard;
   }
-  float q=clamp((${WL.toFixed(2)}-w.y)/9.,0.,1.);
+  float q=clamp((${WATERLINE.toFixed(2)}-w.y)/9.,0.,1.);
   vec3 a=texture2D(water,vec2(l.x,w.y)*.055+vec2(t*.006,t*.004)).rgb;
   vec3 c=mix(vec3(.30,.47,.62),vec3(.10,.16,.33),q);
   c+=(a-.35)*.22*(1.-q*.6);

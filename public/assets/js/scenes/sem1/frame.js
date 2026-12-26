@@ -14,14 +14,14 @@ export function keepMoving({ stage, renderer, request, resize, model, pages, fan
     let owed = 0;
     const least = Math.min(devicePixelRatio, 1.6);
     let clock = 0;
-    const tick = (t) => {
+    const tick = (now) => {
       if (!seen) return;
       requestAnimationFrame(tick);
-      if (t - last < 30 || !(soft || pages || fan || state.look?.on)) return;
+      if (now - last < 30 || !(soft || pages || fan || state.look?.on)) return;
       // If the device can't keep up, first move things less often, then give up a little sharpness: never
       // below what the screen shows anyway on a plain page
       ticks++;
-      slow = ticks > 45 && last && t - last > 58 && t - last < 400 ? slow + 1 : Math.max(0, slow - 0.5);
+      slow = ticks > 45 && last && now - last > 58 && now - last < 400 ? slow + 1 : Math.max(0, slow - 0.5);
       if (slow > 20) {
         slow = 0;
         if (every < 4) every++;
@@ -30,9 +30,9 @@ export function keepMoving({ stage, renderer, request, resize, model, pages, fan
           resize();
         }
       }
-      const dt = Math.min(t - last, 100) / 1000;
+      const dt = Math.min(now - last, 100) / 1000;
       clock += dt;
-      last = t;
+      last = now;
       if (state.look?.on) state.look.drift?.(clock);
       owed += dt;
       if ((soft || pages || fan) && ticks % every === 0) {

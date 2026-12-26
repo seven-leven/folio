@@ -18,9 +18,9 @@ export function tiltPaint(fig, stage, setLean, request) {
     now[1] += left[1] * 0.1;
     setLean(...now);
     request();
-    if (Math.hypot(...left) > 0.004) go();
+    if (Math.hypot(...left) > 0.004) chase();
   };
-  const go = () => {
+  const chase = () => {
     if (!running) {
       running = true;
       requestAnimationFrame(step);
@@ -29,14 +29,14 @@ export function tiltPaint(fig, stage, setLean, request) {
   const tip = (x, y) => {
     to[0] = Math.max(-1.3, Math.min(1.3, x));
     to[1] = Math.max(-1.3, Math.min(1.3, y));
-    go();
+    chase();
   };
 
   if (matchMedia("(hover: hover)").matches && !reduceMotion) {
-    stage.addEventListener("pointermove", (e) => {
-      if (e.buttons) return; // turning the model
-      const r = stage.getBoundingClientRect();
-      tip(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2);
+    stage.addEventListener("pointermove", (event) => {
+      if (event.buttons) return; // turning the model
+      const frame = stage.getBoundingClientRect();
+      tip(((event.clientX - frame.left) / frame.width) * 2 - 1, 1 - ((event.clientY - frame.top) / frame.height) * 2);
     });
     stage.addEventListener("pointerleave", () => tip(0, 0));
   }

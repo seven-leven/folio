@@ -3,7 +3,7 @@
 // outline pen needs (normal, piece, distance).
 import * as T from "three";
 import { NOISE, vert, frag } from "../shaders/pen.js";
-export const M = {
+export const MARK = {
   grass: 0,
   timber: 1,
   slat: 2,
@@ -23,7 +23,7 @@ export const M = {
   flash: 16,
   solar: 17,
 };
-export const U = {
+export const PEN = {
   uSun: { value: new T.Vector3(-0.5, 0.75, 0.62).normalize() },
   uShade: { value: null },
   uShadeM: { value: new T.Matrix4() },
@@ -56,24 +56,24 @@ export const nextPiece = () => hand.piece++;
 const kept = {},
   only = (mat) =>
     (kept[mat] ??= (() => {
-      let s = frag,
+      let code = frag,
         from = 0;
-      const re = /if\((uMat==\d+(?:\|\|uMat==\d+)*)\)\{/g;
+      const branches = /if\((uMat==\d+(?:\|\|uMat==\d+)*)\)\{/g;
       for (;;) {
-        re.lastIndex = from;
-        const m = re.exec(s);
-        if (!m) return s;
-        const open = m.index + m[0].length;
+        branches.lastIndex = from;
+        const match = branches.exec(code);
+        if (!match) return code;
+        const open = match.index + match[0].length;
         from = open;
-        if (m[1].split("||").some((t) => +t.slice(6) === mat)) continue;
-        let d = 1,
+        if (match[1].split("||").some((t) => +t.slice(6) === mat)) continue;
+        let depth = 1,
           i = open;
-        for (; d; i++) {
-          if (s[i] === "/" && s[i + 1] === "/") while (s[i] !== "\n") i++;
-          if (s[i] === "{") d++;
-          else if (s[i] === "}") d--;
+        for (; depth; i++) {
+          if (code[i] === "/" && code[i + 1] === "/") while (code[i] !== "\n") i++;
+          if (code[i] === "{") depth++;
+          else if (code[i] === "}") depth--;
         }
-        s = s.slice(0, m.index) + "if(false){" + s.slice(i - 1);
+        code = code.slice(0, match.index) + "if(false){" + code.slice(i - 1);
       }
     })());
 export const setAll = (k, v) => all.forEach((m) => (m.uniforms[k].value = v));
@@ -94,14 +94,14 @@ export function mark(
     side = T.DoubleSide,
   } = {},
 ) {
-  const m = new T.ShaderMaterial({
+  const material = new T.ShaderMaterial({
     glslVersion: T.GLSL3,
     vertexShader: vert,
     defines: { uMat: mat },
     fragmentShader: only(mat),
     side,
     uniforms: {
-      ...U,
+      ...PEN,
       uSeed: { value: mat * 1.37 + hand.mark++ * 0.61 },
       uPrio: { value: prio },
       uEdge: { value: edge },
@@ -117,8 +117,8 @@ export function mark(
       uCell: { value: new T.Vector4(...cell) },
     },
   });
-  if (mat === M.glass && prio < 0)
-    Object.assign(m, {
+  if (mat === MARK.glass && prio < 0)
+    Object.assign(material, {
       transparent: true,
       depthWrite: false,
       blending: T.CustomBlending,
@@ -126,8 +126,8 @@ export function mark(
       blendSrc: T.OneFactor,
       blendDst: T.OneMinusSrcAlphaFactor,
     });
-  all.push(m);
-  return m;
+  all.push(material);
+  return material;
 }
 // The outline pen and the paper: finds where one thing ends and another starts, and draws it with a loose hand
 export const SHEET = {
@@ -135,13 +135,13 @@ export const SHEET = {
   uB: { value: null },
   uC: { value: null },
   uR: { value: new T.Vector2() },
-  uPx: U.uPx,
+  uPx: PEN.uPx,
   uSky: { value: 0 },
   uLow: { value: -0.2 },
   uInk: { value: new T.Color(0x1d1d1f) },
   uT: { value: 0 },
   uInv: { value: new T.Matrix4() },
-  uEye: U.uEye,
+  uEye: PEN.uEye,
   uDraw: { value: 1 },
   uPaint: { value: null },
   uHorizon: { value: 0 },

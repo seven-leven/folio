@@ -17,24 +17,24 @@ export async function nook({ fig, say, scene }) {
   draco.dispose();
 
   const model = gltf.scene;
-  model.traverse((o) => {
-    if (!o.isMesh) return;
-    o.castShadow = o.receiveShadow = true;
-    for (const m of [o.material].flat()) {
+  model.traverse((child) => {
+    if (!child.isMesh) return;
+    child.castShadow = child.receiveShadow = true;
+    for (const material of [child.material].flat()) {
       // SketchUp faces are one-sided and often drawn inside out
-      m.side = T.DoubleSide;
+      material.side = T.DoubleSide;
       // The glass comes through the export opaque; make it read as glass again
-      if (/glass/i.test(m.name)) {
-        m.transparent = true;
-        m.opacity = 0.28;
-        m.depthWrite = false;
-        m.roughness = 0.05;
-        m.metalness = 0;
-        o.castShadow = false;
-      } else if (m.transparent) {
+      if (/glass/i.test(material.name)) {
+        material.transparent = true;
+        material.opacity = 0.28;
+        material.depthWrite = false;
+        material.roughness = 0.05;
+        material.metalness = 0;
+        child.castShadow = false;
+      } else if (material.transparent) {
         // Already see-through (e.g. Rhino/Enscape glass): don't hide what's behind it
-        m.depthWrite = false;
-        o.castShadow = false;
+        material.depthWrite = false;
+        child.castShadow = false;
       }
     }
   });
@@ -47,12 +47,12 @@ export function extent({ model }) {
   // Framing from the model's size (models are exported with the floor at y = 0)
   // A "Context" object (trees, neighbours) is scenery: the views and the section cut ignore it
   const scenery = new Set();
-  model.traverse((o) => {
-    if (/^Context/.test(o.name)) o.traverse((part) => scenery.add(part));
+  model.traverse((child) => {
+    if (/^Context/.test(child.name)) child.traverse((part) => scenery.add(part));
   });
   model.updateMatrixWorld(true);
   const box = new T.Box3();
-  model.traverse((o) => o.isMesh && !scenery.has(o) && box.expandByObject(o));
+  model.traverse((child) => child.isMesh && !scenery.has(child) && box.expandByObject(child));
   const size = box.getSize(new T.Vector3());
   const centre = box.getCenter(new T.Vector3());
   const span = Math.max(size.x, size.z);

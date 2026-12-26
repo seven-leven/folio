@@ -188,7 +188,7 @@ const HUNG = [
 const FAR = 290;
 const RAD = Math.PI / 180;
 
-export function stars(scene, { t, night }) {
+export function stars(scene, { t: time, night }) {
   const place = (az, el) =>
     new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(FAR);
   const [position, corner, kind, index] = [[], [], [], []];
@@ -207,16 +207,19 @@ export function stars(scene, { t, night }) {
     }
     index.push(n, n + 1, n + 2, n, n + 2, n + 3);
   };
-  HUNG.forEach(([name, az, el, size, lean], k) => {
+  HUNG.forEach(([name, azimuth, elevation, size, lean], index) => {
     const [list, runs] = CHARTS[name];
     const mean = (i) => list.reduce((sum, s) => sum + s[i], 0) / list.length;
     const [ra0, dec0] = [mean(0), mean(1)];
-    const [c, s] = [Math.cos(lean * RAD), Math.sin(lean * RAD)];
+    const [cos, sin] = [Math.cos(lean * RAD), Math.sin(lean * RAD)];
     const at = list.map(([ra, dec]) => {
       // looking up, with north at the top, east is on the left
       const x = -(ra - ra0) * 15 * Math.cos(dec * RAD) * size;
       const y = (dec - dec0) * size;
-      return place((az + (x * c - y * s) / Math.cos(el * RAD)) * RAD, (el + x * s + y * c) * RAD);
+      return place(
+        (azimuth + (x * cos - y * sin) / Math.cos(elevation * RAD)) * RAD,
+        (elevation + x * sin + y * cos) * RAD,
+      );
     });
     at.forEach((p, i) => {
       const r = FAR * RAD * 0.27 * 10 ** (-0.1 * list[i][2]);
@@ -226,7 +229,7 @@ export function stars(scene, { t, night }) {
         x.clone().multiplyScalar(r),
         x.cross(p).normalize().multiplyScalar(r),
         1.25 - 0.17 * list[i][2],
-        k + i * 0.13,
+        index + i * 0.13,
       );
     });
     for (const run of runs)
@@ -243,26 +246,26 @@ export function stars(scene, { t, night }) {
         quad(a.clone().add(b).multiplyScalar(0.5), x.multiplyScalar(0.5 - gap / long), y, -1, long);
       }
   });
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
-  g.setAttribute("corner", new T.Float32BufferAttribute(corner, 2));
-  g.setAttribute("kind", new T.Float32BufferAttribute(kind, 2));
-  g.setIndex(index);
-  const m = new T.Mesh(
-    g,
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(position, 3));
+  geometry.setAttribute("corner", new T.Float32BufferAttribute(corner, 2));
+  geometry.setAttribute("kind", new T.Float32BufferAttribute(kind, 2));
+  geometry.setIndex(index);
+  const mesh = new T.Mesh(
+    geometry,
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       side: T.DoubleSide,
-      uniforms: { t, night },
+      uniforms: { t: time, night },
       vertexShader: starVertex,
       fragmentShader: starFragment,
     }),
   );
-  m.frustumCulled = false;
-  m.renderOrder = -4;
-  scene.add(m);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -4;
+  scene.add(mesh);
   return (dark) => {
-    m.visible = dark > 0.01;
+    mesh.visible = dark > 0.01;
   };
 }

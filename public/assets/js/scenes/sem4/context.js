@@ -10,12 +10,12 @@ import { gardenNoise, gardenStipple, houseVertex, houseFragment } from "./shader
 export function ground({ scene, clip, sliced, time, cutZ, paper, NOISE, pen, red }) {
   // ---- the ground: the garden's stipple inside the coral wall, plain paper beyond it
   const garden = new T.MeshLambertMaterial({ color: 0xffffff, clippingPlanes: clip, transparent: true });
-  garden.onBeforeCompile = (o) => {
-    Object.assign(o.uniforms, { e: sliced, t: time, bg: { value: paper } });
-    o.vertexShader = o.vertexShader
+  garden.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { e: sliced, t: time, bg: { value: paper } });
+    shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vW;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;");
-    o.fragmentShader = o.fragmentShader
+    shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", gardenNoise({ NOISE }))
       .replace("#include <opaque_fragment>", gardenStipple);
   };
@@ -126,10 +126,10 @@ export function gardenBeds({ scene, sliced, time, cutZ, skin, pen, red, redSoft,
 export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over, flat, grow }) {
   // ---- across the road: the same houses the section shows behind the wall, with some depth
   const [fronts, roofs] = neighbours(sharp * 0.55);
-  for (const [g, map] of [...fronts, ...roofs]) {
-    const above = roofs.some(([o]) => o === g);
-    const m = new T.Mesh(
-      g,
+  for (const [geometry, map] of [...fronts, ...roofs]) {
+    const above = roofs.some(([o]) => o === geometry);
+    const mesh = new T.Mesh(
+      geometry,
       new T.ShaderMaterial({
         transparent: true,
         side: T.DoubleSide,
@@ -145,20 +145,20 @@ export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over
         fragmentShader: houseFragment,
       }),
     );
-    m.position.z = above ? -12.89 : -12.9;
-    m.renderOrder = above ? 1.1 : 1;
-    scene.add(m);
+    mesh.position.z = above ? -12.89 : -12.9;
+    mesh.renderOrder = above ? 1.1 : 1;
+    scene.add(mesh);
   }
   const outdoors = []; // what the section leaves out: [material, how strong]
   {
     outdoors.push(...street({ scene, flat, pen, green, blue: blueDark }));
     // lamp posts along the far pavement, and the cable slung between them
-    const C = [];
+    const postLines = [];
     const posts = [-11.2, -4.4, 2.6, 9.7, 16.2];
     for (const [i, x] of posts.entries()) {
-      C.push(x, 0, -12.35, x, 5, -12.35, x + 0.05, 0, -12.35, x + 0.05, 5, -12.35);
-      C.push(x, 4.75, -12.35, x + 0.1, 4.95, -11.6, x + 0.1, 4.95, -11.6, x + 0.1, 4.88, -11.2);
-      C.push(x - 0.3, 4.55, -12.35, x + 0.35, 4.55, -12.35);
+      postLines.push(x, 0, -12.35, x, 5, -12.35, x + 0.05, 0, -12.35, x + 0.05, 5, -12.35);
+      postLines.push(x, 4.75, -12.35, x + 0.1, 4.95, -11.6, x + 0.1, 4.95, -11.6, x + 0.1, 4.88, -11.2);
+      postLines.push(x - 0.3, 4.55, -12.35, x + 0.35, 4.55, -12.35);
       const to = posts[i + 1];
       if (to === undefined) continue;
       for (const [o, sag] of [
@@ -166,9 +166,10 @@ export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over
         [0.3, 0.62],
       ]) // prettier-ignore
         for (let n = 0; n < 12; n++)
-          for (const k of [n / 12, (n + 1) / 12]) C.push(x + o + (to - x) * k, 4.55 - sag * 4 * k * (1 - k), -12.35);
+          for (const k of [n / 12, (n + 1) / 12])
+            postLines.push(x + o + (to - x) * k, 4.55 - sag * 4 * k * (1 - k), -12.35);
     }
-    const wires = pen(C, blueDark, 0.9);
+    const wires = pen(postLines, blueDark, 0.9);
     outdoors.push([wires.material, 0.85]);
   }
   return { outdoors };

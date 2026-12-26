@@ -3,13 +3,13 @@
 import * as T from "three";
 export function contents(mat) {
   const out = new Map(),
-    M = new T.Matrix4(),
-    E = new T.Euler(),
-    Q = new T.Quaternion(),
+    matrix = new T.Matrix4(),
+    euler = new T.Euler(),
+    quaternion = new T.Quaternion(),
     ONE = new T.Vector3(1, 1, 1);
   const put = (m, g, x, y, z, ry = 0, rx = 0, rz = 0) => {
     const h = g.index ? g.toNonIndexed() : g.clone();
-    h.applyMatrix4(M.compose(new T.Vector3(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, "YXZ")), ONE));
+    h.applyMatrix4(matrix.compose(new T.Vector3(x, y, z), quaternion.setFromEuler(euler.set(rx, ry, rz, "YXZ")), ONE));
     out.set(m, [...(out.get(m) ?? []), h.attributes.position.array]);
   };
   // a box standing on y
@@ -212,62 +212,71 @@ export function contents(mat) {
   {
     // fourth: bedroom, study, the curved shelf and the skylight
     const y = 11.85,
-      bx = -0.35,
-      bz = -3.2;
-    box(mat.timber, bx, y + 0.1, bz, 1.95, 0.22, 1.65);
-    box(mat.white, bx - 0.05, y + 0.32, bz, 1.9, 0.2, 1.6);
-    box(mat.mauve, bx - 0.55, y + 0.5, bz, 0.9, 0.05, 1.66);
-    for (const s of [-0.4, 0.4]) box(mat.white, bx + 0.68, y + 0.52, bz + s, 0.38, 0.13, 0.62);
+      bedX = -0.35,
+      bedZ = -3.2;
+    box(mat.timber, bedX, y + 0.1, bedZ, 1.95, 0.22, 1.65);
+    box(mat.white, bedX - 0.05, y + 0.32, bedZ, 1.9, 0.2, 1.6);
+    box(mat.mauve, bedX - 0.55, y + 0.5, bedZ, 0.9, 0.05, 1.66);
+    for (const s of [-0.4, 0.4]) box(mat.white, bedX + 0.68, y + 0.52, bedZ + s, 0.38, 0.13, 0.62);
     put(
       mat.timber,
       new T.CylinderGeometry(0.85, 0.85, 0.06, 28, 1, false, 0, Math.PI).scale(1, 1, 0.75),
-      bx + 1.02,
+      bedX + 1.02,
       y + 0.6,
-      bz,
+      bedZ,
       0,
       0,
       Math.PI / 2,
     );
-    box(mat.timber, bx + 1.02, y + 0.1, bz, 0.06, 0.5, 1.7);
-    box(mat.timber, bx + 0.85, y, bz + 1.12, 0.4, 0.42, 0.36);
-    rod(mat.steel, bx + 0.85, y + 0.42, bz + 1.12, 0.03, 0.2);
-    put(mat.lamp, new T.CylinderGeometry(0.07, 0.13, 0.16, 16, 1, true), bx + 0.85, y + 0.7, bz + 1.12);
+    box(mat.timber, bedX + 1.02, y + 0.1, bedZ, 0.06, 0.5, 1.7);
+    box(mat.timber, bedX + 0.85, y, bedZ + 1.12, 0.4, 0.42, 0.36);
+    rod(mat.steel, bedX + 0.85, y + 0.42, bedZ + 1.12, 0.03, 0.2);
+    put(mat.lamp, new T.CylinderGeometry(0.07, 0.13, 0.16, 16, 1, true), bedX + 0.85, y + 0.7, bedZ + 1.12);
     // seven curved shelves on rods, around the study
-    const cx = 1.1,
-      cz = 0.95,
+    const curveX = 1.1,
+      curveZ = 0.95,
       arc = (r0, r1, a0, a1, h) => {
-        const s = new T.Shape();
-        s.absarc(0, 0, r1, a0, a1, false);
-        s.absarc(0, 0, r0, a1, a0, true);
-        return new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 22 }).rotateX(-Math.PI / 2);
+        const shape = new T.Shape();
+        shape.absarc(0, 0, r1, a0, a1, false);
+        shape.absarc(0, 0, r0, a1, a0, true);
+        return new T.ExtrudeGeometry(shape, { depth: h, bevelEnabled: false, curveSegments: 22 }).rotateX(-Math.PI / 2);
       };
-    for (let i = 0; i < 7; i++) put(mat.timber, arc(1.85, 2.12, 0.55, 1.85, 0.035), cx, y + 0.25 + i * 0.32, cz);
+    for (let i = 0; i < 7; i++)
+      put(mat.timber, arc(1.85, 2.12, 0.55, 1.85, 0.035), curveX, y + 0.25 + i * 0.32, curveZ);
     for (const a of [0.6, 1.0, 1.4, 1.8])
-      rod(mat.steel, cx + Math.cos(a) * 1.98, y, cz - Math.sin(a) * 1.98, 0.014, 2.5);
+      rod(mat.steel, curveX + Math.cos(a) * 1.98, y, curveZ - Math.sin(a) * 1.98, 0.014, 2.5);
     for (let i = 0; i < 30; i++) {
-      const a = 0.65 + ((i * 0.37) % 1.12),
-        r = 1.98,
+      const angle = 0.65 + ((i * 0.37) % 1.12),
+        radius = 1.98,
         h = 0.15 + (0.08 * ((i * 3) % 4)) / 3;
       if (i % 6 === 5)
-        rod(mat.white, cx + Math.cos(a) * r, y + 0.285 + (i % 6) * 0.32, cz - Math.sin(a) * r, 0.06, 0.12);
+        rod(
+          mat.white,
+          curveX + Math.cos(angle) * radius,
+          y + 0.285 + (i % 6) * 0.32,
+          curveZ - Math.sin(angle) * radius,
+          0.06,
+          0.12,
+        );
       else
         for (let k = 0; k < 4; k++)
           box(
             [mat.furn, mat.mauve, mat.blue, mat.pale][(i + k) % 4],
-            cx + Math.cos(a + k * 0.022) * r,
+            curveX + Math.cos(angle + k * 0.022) * radius,
             y + 0.285 + (i % 6) * 0.32,
-            cz - Math.sin(a + k * 0.022) * r,
+            curveZ - Math.sin(angle + k * 0.022) * radius,
             0.17,
             h,
             0.035,
-            a,
+            angle,
           );
     }
-    put(mat.timber, arc(0.45, 1.05, -Math.PI, 0, 0.045), cx, y + 0.74, cz);
-    for (const a of [0.15, 1.57, 3]) rod(mat.steel, cx + Math.cos(a) * 0.8, y, cz + Math.sin(a) * 0.8, 0.018, 0.74);
-    rod(mat.timber, cx, y + 0.45, cz + 0.05, 0.19, 0.04);
-    rod(mat.steel, cx, y, cz + 0.05, 0.03, 0.45);
-    laptop(cx + 0.1, y + 0.785, cz + 0.78, 0);
+    put(mat.timber, arc(0.45, 1.05, -Math.PI, 0, 0.045), curveX, y + 0.74, curveZ);
+    for (const a of [0.15, 1.57, 3])
+      rod(mat.steel, curveX + Math.cos(a) * 0.8, y, curveZ + Math.sin(a) * 0.8, 0.018, 0.74);
+    rod(mat.timber, curveX, y + 0.45, curveZ + 0.05, 0.19, 0.04);
+    rod(mat.steel, curveX, y, curveZ + 0.05, 0.03, 0.45);
+    laptop(curveX + 0.1, y + 0.785, curveZ + 0.78, 0);
     [
       [0.62, 14.5],
       [0.5, 14.36],
@@ -279,8 +288,8 @@ export function contents(mat) {
   }
   {
     // terrace: the barbecue bowl gets its legs, grill, coals and tools
-    const bx = -0.28,
-      bz = -0.05;
+    const tableX = -0.28,
+      tableZ = -0.05;
     for (let i = 0; i < 3; i++) {
       const a = 0.5 + i * 2.094,
         d = new T.Vector3(Math.cos(a) * 0.17, -1.05, Math.sin(a) * 0.17);
@@ -289,57 +298,57 @@ export function contents(mat) {
         new T.CylinderGeometry(0.018, 0.018, 1.07, 8).applyQuaternion(
           new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), d.clone().normalize()),
         ),
-        bx + Math.cos(a) * 0.38,
+        tableX + Math.cos(a) * 0.38,
         15.42,
-        bz + Math.sin(a) * 0.38,
+        tableZ + Math.sin(a) * 0.38,
       );
     }
-    rod(mat.dark, bx, 16.2, bz, 0.5, 0.02);
+    rod(mat.dark, tableX, 16.2, tableZ, 0.5, 0.02);
     for (let i = 0; i < 26; i++) {
       const a = i * 2.4,
         r = 0.44 * Math.sqrt(i / 26);
       put(
         i % 3 ? mat.ember : mat.dark,
         new T.IcosahedronGeometry(0.05, 0),
-        bx + Math.cos(a) * r,
+        tableX + Math.cos(a) * r,
         16.25,
-        bz + Math.sin(a) * r,
+        tableZ + Math.sin(a) * r,
         i,
       );
     }
     for (let i = -8; i <= 8; i++) {
       const h = Math.sqrt(0.55 ** 2 - (i * 0.064) ** 2);
-      box(mat.steel, bx + i * 0.064, 16.37, bz, 0.01, 0.01, h * 2);
+      box(mat.steel, tableX + i * 0.064, 16.37, tableZ, 0.01, 0.01, h * 2);
     }
-    for (const z of [-0.25, 0.25]) box(mat.steel, bx, 16.365, bz + z, 0.96, 0.012, 0.014);
+    for (const z of [-0.25, 0.25]) box(mat.steel, tableX, 16.365, tableZ + z, 0.96, 0.012, 0.014);
     for (const [x, z] of [
       [-0.2, 0.1],
       [0.05, -0.15],
       [0.18, 0.2],
       [-0.12, -0.28],
     ])
-      put(mat.mauve, new T.SphereGeometry(0.075, 10, 6).scale(1.3, 0.4, 0.8), bx + x, 16.41, bz + z, x * 9);
-    put(mat.steel, new T.TorusGeometry(0.565, 0.014, 6, 36).rotateX(Math.PI / 2), bx, 16.37, bz);
-    box(mat.timber, bx - 0.78, 16.3, bz, 0.34, 0.03, 0.5);
-    for (let i = 0; i < 3; i++) box(mat.steel, bx - 0.86 + i * 0.08, 15.95, bz + 0.27, 0.02, 0.36, 0.012);
+      put(mat.mauve, new T.SphereGeometry(0.075, 10, 6).scale(1.3, 0.4, 0.8), tableX + x, 16.41, tableZ + z, x * 9);
+    put(mat.steel, new T.TorusGeometry(0.565, 0.014, 6, 36).rotateX(Math.PI / 2), tableX, 16.37, tableZ);
+    box(mat.timber, tableX - 0.78, 16.3, tableZ, 0.34, 0.03, 0.5);
+    for (let i = 0; i < 3; i++) box(mat.steel, tableX - 0.86 + i * 0.08, 15.95, tableZ + 0.27, 0.02, 0.36, 0.012);
   }
   for (let i = 0; i < 1500; i++) {
-    const f = (n) => {
+    const chance = (n) => {
         const v = Math.sin(i * n + n) * 43758.5;
         return v - Math.floor(v);
       },
-      x = -2.1 + f(12.9) * 4.3,
-      z = -3.7 + f(78.2) * 3.2;
+      x = -2.1 + chance(12.9) * 4.3,
+      z = -3.7 + chance(78.2) * 3.2;
     if (Math.sin(x * 2.3) + Math.cos(z * 2.9 + x) < -0.35) continue;
-    const hang = f(5.1) > 0.9 ? f(9.7) * 0.5 : 0;
+    const hang = chance(5.1) > 0.9 ? chance(9.7) * 0.5 : 0;
     put(
       mat.leaf,
       new T.CircleGeometry(0.1, 5).scale(1, 0.6, 1),
       x,
-      17.52 + f(3.3) * 0.16 - hang,
+      17.52 + chance(3.3) * 0.16 - hang,
       z,
-      f(1.7) * 6,
-      f(2.3) * 3,
+      chance(1.7) * 6,
+      chance(2.3) * 3,
     );
   }
   for (const z of [-2.9, -1.5]) {

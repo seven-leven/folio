@@ -4,9 +4,9 @@ import { col, mat } from "../look/paint.js";
 import { FACE, FLAT } from "../shaders/paint.js";
 import { studioGrey, wallDeclare, wallFragment, floorFragment } from "../shaders/building.js";
 
-export function building(S, head, way, part) {
+export function building(scene, head, way, part) {
   // ---- the building, in the board's colours
-  const C = {
+  const COLOURS = {
     M01_concrete: "#e9dfcf",
     M02_render: "#efe8dc",
     M02_stone: "#e2d8c8",
@@ -55,24 +55,24 @@ export function building(S, head, way, part) {
     road: "#d9d4cb",
     green: "#a9bf78",
   };
-  const V = { uJoin: { value: 0 }, uCourt: { value: 0 }, uTint: { value: 0 } },
-    G = {};
-  for (const k of ["home", "low", "inn", "bridge", "court", "land", "site"]) S.add((G[k] = new T.Group()));
-  G.land.userData.layer = G.site.userData.layer = "context"; // they come in the building's pack
-  const n2 = head.axis.n,
-    p2 = head.axis.p;
+  const SHAPING = { uJoin: { value: 0 }, uCourt: { value: 0 }, uTint: { value: 0 } },
+    groups = {};
+  for (const k of ["home", "low", "inn", "bridge", "court", "land", "site"]) scene.add((groups[k] = new T.Group()));
+  groups.land.userData.layer = groups.site.userData.layer = "context"; // they come in the building's pack
+  const bridgeNormal = head.axis.n,
+    bridgePoint = head.axis.p;
   let id = 1;
   for (const name of Object.keys(head.parts)) {
-    const [where, m] = name.split("|"),
-      g = part(name);
-    const c = col(C[m] ?? "#ff00ff"),
-      pool = m === "POOL",
-      glass = m.startsWith("M07"),
+    const [where, kind] = name.split("|"),
+      geometry = part(name);
+    const colour = col(COLOURS[kind] ?? "#ff00ff"),
+      pool = kind === "POOL",
+      glass = kind.startsWith("M07"),
       far = where === "site" || where === "land",
-      solid = /M01|M02|RAFT|M03|M11|CTX_rock/.test(m);
+      solid = /M01|M02|RAFT|M03|M11|CTX_rock/.test(kind);
     const grey = studioGrey;
-    const mt = mat({
-      uniforms: { ...V, uC: { value: c }, uId: { value: ((id++ * 37) % 251) / 255 + 0.001 } },
+    const material = mat({
+      uniforms: { ...SHAPING, uC: { value: colour }, uId: { value: ((id++ * 37) % 251) / 255 + 0.001 } },
       side: T.DoubleSide,
       vert:
         where === "court"
@@ -82,27 +82,29 @@ export function building(S, head, way, part) {
             )
           : FLAT,
       decl: wallDeclare({ glass }),
-      frag: wallFragment({ where, p2, n2, way, far, pool, m, solid, glass, grey }),
+      frag: wallFragment({ where, bridgePoint, bridgeNormal, way, far, pool, kind, solid, glass, grey }),
     });
-    const mesh = new T.Mesh(g, mt);
+    const mesh = new T.Mesh(geometry, material);
     mesh.frustumCulled = false;
-    G[where].add(mesh);
+    groups[where].add(mesh);
   }
   // solar panels, tilted, from the saved places
-  const pv = [];
+  const points = [];
   for (const p of head.pv) {
-    const c = Math.cos(p[3]),
-      s = Math.sin(p[3]),
-      q = (u, v) => [p[0] + u * c + v * s, p[1] + v * 0.17 + 0.2, p[2] - u * s + v * c],
+    const cos = Math.cos(p[3]),
+      sin = Math.sin(p[3]),
+      q = (u, v) => [p[0] + u * cos + v * sin, p[1] + v * 0.17 + 0.2, p[2] - u * sin + v * cos],
       a = q(-0.5, -0.85),
       b = q(0.5, -0.85),
       d = q(0.5, 0.85),
       e = q(-0.5, 0.85);
-    pv.push(...a, ...b, ...d, ...a, ...d, ...e);
+    points.push(...a, ...b, ...d, ...a, ...d, ...e);
   }
-  const pg = new T.BufferGeometry();
-  pg.setAttribute("position", new T.BufferAttribute(new Float32Array(pv), 3));
-  G.home.add(new T.Mesh(pg, mat({ vert: FLAT, frag: FACE + "put(toon(vec3(.29,.435,.60),n,wp),n,.77,1.);" })));
+  const earthGeometry = new T.BufferGeometry();
+  earthGeometry.setAttribute("position", new T.BufferAttribute(new Float32Array(points), 3));
+  groups.home.add(
+    new T.Mesh(earthGeometry, mat({ vert: FLAT, frag: FACE + "put(toon(vec3(.29,.435,.60),n,wp),n,.77,1.);" })),
+  );
   // the floor: black studio cloth, then sand; the lagoon west and south of it
   const floor = new T.Mesh(
     new T.PlaneGeometry(1600, 1600).rotateX(-Math.PI / 2).translate(0, -0.35, 0),
@@ -113,6 +115,6 @@ export function building(S, head, way, part) {
   );
   floor.frustumCulled = false;
   floor.userData.layer = "context";
-  S.add(floor);
-  return { G, V, floor };
+  scene.add(floor);
+  return { G: groups, SHAPING, floor };
 }

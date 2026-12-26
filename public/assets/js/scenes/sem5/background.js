@@ -1,7 +1,7 @@
 /** Behind everything: sky, stars, sea and breeze. */
 import * as T from "three";
 import { stars } from "./background/stars.js";
-import { WL } from "./measures.js";
+import { WATERLINE } from "./measures.js";
 import {
   skyVertex,
   skyFragment,
@@ -13,37 +13,37 @@ import {
 
 /** The island far off */
 export function island({ scene, cut }) {
-  const isle = cut("bed", scene, { file: "v31_island", x: -30, y: WL + 3.1, z: -95, w: 34, h: 7.8, order: 1 });
+  const isle = cut("bed", scene, { file: "v31_island", x: -30, y: WATERLINE + 3.1, z: -95, w: 34, h: 7.8, order: 1 });
   return { isle };
 }
 
 /** The sky, the sea's surface, and the sheet of water the section cuts through */
-export function skyAndSea({ tex, scene, U, sea, WAVE, near }) {
+export function skyAndSea({ tex, scene, SHARED, sea, WAVE, near }) {
   scene.add(
     new T.Mesh(
       new T.SphereGeometry(300, 48, 32),
       new T.ShaderMaterial({
         side: T.BackSide,
         depthWrite: false,
-        uniforms: { ...U, sky: { value: tex("sky") } },
+        uniforms: { ...SHARED, sky: { value: tex("sky") } },
         vertexShader: skyVertex,
         fragmentShader: skyFragment,
       }),
     ),
   ).renderOrder = -5;
-  const charted = stars(scene, U);
-  const sg = new T.PlaneGeometry(260, 260, 220, 220);
-  sg.rotateX(-Math.PI / 2);
+  const charted = stars(scene, SHARED);
+  const seaGeometry = new T.PlaneGeometry(260, 260, 220, 220);
+  seaGeometry.rotateX(-Math.PI / 2);
   const surf = new T.Mesh(
-    sg,
+    seaGeometry,
     new T.ShaderMaterial({
       transparent: true,
       side: T.DoubleSide,
       uniforms: {
-        ...U,
+        ...SHARED,
         homes: { value: [new T.Vector2(), ...near.map((g) => new T.Vector2(g.position.x, g.position.z))] },
       },
-      vertexShader: seaVertex({ WAVE, WL }),
+      vertexShader: seaVertex({ WAVE, WATERLINE }),
       fragmentShader: seaFragment({ near }),
     }),
   );
@@ -56,9 +56,9 @@ export function skyAndSea({ tex, scene, U, sea, WAVE, near }) {
       transparent: true,
       depthWrite: false,
       side: T.DoubleSide,
-      uniforms: U,
-      vertexShader: waterSheetVertex({ WAVE, WL }),
-      fragmentShader: waterSheetFragment({ WL }),
+      uniforms: SHARED,
+      vertexShader: waterSheetVertex({ WAVE, WATERLINE }),
+      fragmentShader: waterSheetFragment({ WATERLINE }),
     }),
   );
   sheet.renderOrder = 4;

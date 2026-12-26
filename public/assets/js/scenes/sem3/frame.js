@@ -1,13 +1,13 @@
 /** What happens on every frame, and at each size: story, light, mirror. */
 import * as T from "three";
 import { ease } from "../kit/ease.js";
-import { PX } from "./background/sky.js";
+import { PIXEL } from "./background/sky.js";
 import { DONE, ROAD } from "./measures.js";
 
 /** Fits the picture to its figure */
 export function sizes({ renderer, camera, wet, size }) {
   const resize = (w, h, dots) => {
-    PX.value = dots;
+    PIXEL.value = dots;
     renderer.setPixelRatio(dots);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -46,7 +46,7 @@ export function frames({
   play,
   state,
 }) {
-  const frame = (ms, dt) => {
+  const frame = (millis, dt) => {
     const step = dt * 1000;
     if (state.playing && state.count > 4) {
       state.spot = Math.min(1, state.spot + step / 18000); // kept here, because the slider rounds to its own steps
@@ -60,7 +60,7 @@ export function frames({
     if (state.count < 2) state.view = state.count ? 0.71 : 0.34; // everything is drawn once, unseen, so nothing stutters when it first appears
     state.lampOn = act(state.view, state.day);
     dawn(state.day);
-    heaven(ease(0.6, 0.72, state.view), ms / 1000);
+    heaven(ease(0.6, 0.72, state.view), millis / 1000);
     state.out = Math.max(0, Math.min(1, state.out + ((state.whole ? 1 : -1) * step) / 2400));
     const at = state.view > DONE ? T.MathUtils.lerp(state.view, DONE, ease(0, 1, state.out)) : state.view;
     if (state.settle) {
@@ -75,10 +75,10 @@ export function frames({
       state.shown = can;
       wholeButton.hidden = !can;
     }
-    below(at, state.day, ms / 1000);
+    below(at, state.day, millis / 1000);
     place(at);
     caption(state.count < 2 ? now : at);
-    wet.uT.value = ms / 1000;
+    wet.uT.value = millis / 1000;
     eye.copy(camera);
     eye.position.y = 2 * ROAD - eye.position.y;
     eye.lookAt(target.x, 2 * ROAD - target.y, target.z);

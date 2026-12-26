@@ -17,16 +17,16 @@ function bar(pairs, deep, closed) {
   const at = [];
   const quad = (a, b, c, d) => at.push(a, b, c, a, c, d);
   const down = (p) => [p[0], p[1] - deep, p[2]];
-  const n = pairs.length;
-  for (let i = 0; i < (closed ? n : n - 1); i++) {
-    const [[a, b], [c, d]] = [pairs[i], pairs[(i + 1) % n]];
+  const count = pairs.length;
+  for (let i = 0; i < (closed ? count : count - 1); i++) {
+    const [[a, b], [c, d]] = [pairs[i], pairs[(i + 1) % count]];
     quad(a, b, d, c);
     quad(down(b), down(a), down(c), down(d));
     quad(b, down(b), down(d), d);
     quad(down(a), a, c, down(c));
   }
   if (!closed) {
-    const [[a, b], [c, d]] = [pairs[0], pairs[n - 1]];
+    const [[a, b], [c, d]] = [pairs[0], pairs[count - 1]];
     quad(a, down(a), down(b), b);
     quad(d, down(d), down(c), c);
   }
@@ -38,10 +38,10 @@ function bar(pairs, deep, closed) {
       a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
   }
   if (volume < 0) for (let i = 0; i < at.length; i += 3) [at[i], at[i + 1]] = [at[i + 1], at[i]];
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(at.flat(), 3));
-  g.computeVertexNormals();
-  return g;
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute("position", new T.Float32BufferAttribute(at.flat(), 3));
+  geometry.computeVertexNormals();
+  return geometry;
 }
 
 export function roofFrame({ house, solid, steel, dark, panel }) {

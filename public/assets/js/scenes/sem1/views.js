@@ -64,24 +64,24 @@ export function places({ fig, stage, camera, controls, request, box, size, centr
     camera.fov = fov;
     camera.updateProjectionMatrix();
   };
-  function goTo(name, v = views[name]) {
+  function goTo(name, view = views[name]) {
     controls.minDistance = 0.02;
-    controls.maxPolarAngle = v.head ? Math.PI * 0.97 : Math.PI * 0.495;
-    controls.enablePan = !v.head;
-    controls.rotateSpeed = v.head ? -0.35 : 1;
-    camera.userData.head = Boolean(v.head);
-    const to = { position: new T.Vector3(...v.position), target: new T.Vector3(...v.target) };
+    controls.maxPolarAngle = view.head ? Math.PI * 0.97 : Math.PI * 0.495;
+    controls.enablePan = !view.head;
+    controls.rotateSpeed = view.head ? -0.35 : 1;
+    camera.userData.head = Boolean(view.head);
+    const to = { position: new T.Vector3(...view.position), target: new T.Vector3(...view.target) };
     for (const b of fig.querySelectorAll("[data-mv-view]")) b.setAttribute("aria-pressed", b.dataset.mvView === name);
     if (reduceMotion || (!state.tween && !camera.userData.placed)) {
       camera.position.copy(to.position);
       controls.target.copy(to.target);
-      setFov(v.fov ?? FOV);
+      setFov(view.fov ?? FOV);
       camera.userData.placed = true;
       state.tween = null;
     } else {
       state.tween = {
         from: { position: camera.position.clone(), target: controls.target.clone(), fov: camera.fov },
-        to: { ...to, fov: v.fov ?? FOV },
+        to: { ...to, fov: view.fov ?? FOV },
         start: -1,
       };
     }
@@ -147,31 +147,31 @@ export function cutControls({ fig, request, box, size, span, fitView, goTo, plan
   const axisBtns = fig.querySelectorAll("[data-mv-axis]");
 
   function applyCut() {
-    const a = cut.axis;
-    const lo = box.min[a],
-      hi = box.max[a];
-    const pos = lo + cut.at[a] * (hi - lo);
+    const axis = cut.axis;
+    const lo = box.min[axis],
+      hi = box.max[axis];
+    const pos = lo + cut.at[axis] * (hi - lo);
     // Clipping keeps the side the normal points to: below the plan cut, or before the section
     const normal = new T.Vector3();
-    normal[a] = cut.flip ? 1 : -1;
+    normal[axis] = cut.flip ? 1 : -1;
     plane.set(normal, cut.flip ? -pos : pos);
     planes.length = 0;
     if (cut.on) planes.push(plane);
     // Outline: the model's box, sliced at the plane, a hair to the kept side
-    const [u, v] = ["x", "y", "z"].filter((k) => k !== a);
+    const [axisU, axisV] = ["x", "y", "z"].filter((k) => k !== axis);
     const pad = 0.03 * span;
     const corner = (cu, cv) => {
       const p = new T.Vector3();
-      p[a] = pos + normal[a] * 0.01;
-      p[u] = cu;
-      p[v] = cv;
+      p[axis] = pos + normal[axis] * 0.01;
+      p[axisU] = cu;
+      p[axisV] = cv;
       return p;
     };
     outline.geometry.setFromPoints([
-      corner(box.min[u] - pad, box.min[v] - pad),
-      corner(box.max[u] + pad, box.min[v] - pad),
-      corner(box.max[u] + pad, box.max[v] + pad),
-      corner(box.min[u] - pad, box.max[v] + pad),
+      corner(box.min[axisU] - pad, box.min[axisV] - pad),
+      corner(box.max[axisU] + pad, box.min[axisV] - pad),
+      corner(box.max[axisU] + pad, box.max[axisV] + pad),
+      corner(box.min[axisU] - pad, box.max[axisV] + pad),
     ]);
     outline.visible = cut.on;
     request();

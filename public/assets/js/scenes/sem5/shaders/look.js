@@ -9,20 +9,20 @@ float wave(vec2 p){
 export const skinUniforms = /* glsl */ `#include <common>
 varying vec3 vL,vW,vN;uniform vec3 un,cutc;uniform float ud,mist,gone,t,night;uniform sampler2D tx;`;
 
-export const skinTexture = ({ k, OPENING, s }) => /* glsl */ `
+export const skinTexture = ({ kind, OPENING, scale }) => /* glsl */ `
 float cd=ud-dot(vW,un);
 if(cd<0.)discard;
-${k === "paper" ? OPENING : ""}if(fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)<gone)discard;
+${kind === "paper" ? OPENING : ""}if(fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)<gone)discard;
 vec3 b=pow(abs(vN),vec3(4.));
 b/=b.x+b.y+b.z;
-float s=${s.toFixed(2)};
+float s=${scale.toFixed(2)};
 vec3 c=texture2D(tx,vL.zy*s).rgb*b.x+texture2D(tx,vL.xz*s).rgb*b.y+texture2D(tx,vL.xy*s).rgb*b.z;
-${k === "wood" || k === "walk" ? `if(vN.y>.9){float q=vL.${k === "wood" ? "x" : "z"}/.17,f=abs(fract(q)-.5),w=fwidth(q);c*=(.93+.12*fract(sin(floor(q)*12.99)*43758.5))*(1.-.55*smoothstep(.5-max(.035,w*.6),.5-w*.1,f)*(1.-smoothstep(.35,.8,w)));}` : k === "roof" ? "if(vN.y<0.)c=vec3(.76,.81,.80)*(.86+.5*texture2D(tx,vL.xz*.2).g);" : k === "bark" ? "c*=mix(vec3(.55,.60,.50),vec3(1.),smoothstep(-1.02,-.72,vL.y));" : k === "concrete" ? "if(ud<7.&&vL.y<-.1)c*=1.28;" : ""}
+${kind === "wood" || kind === "walk" ? `if(vN.y>.9){float q=vL.${kind === "wood" ? "x" : "z"}/.17,f=abs(fract(q)-.5),w=fwidth(q);c*=(.93+.12*fract(sin(floor(q)*12.99)*43758.5))*(1.-.55*smoothstep(.5-max(.035,w*.6),.5-w*.1,f)*(1.-smoothstep(.35,.8,w)));}` : kind === "roof" ? "if(vN.y<0.)c=vec3(.76,.81,.80)*(.86+.5*texture2D(tx,vL.xz*.2).g);" : kind === "bark" ? "c*=mix(vec3(.55,.60,.50),vec3(1.),smoothstep(-1.02,-.72,vL.y));" : kind === "concrete" ? "if(ud<7.&&vL.y<-.1)c*=1.28;" : ""}
 diffuseColor.rgb*=c;
 `;
 
-export const skinCut = ({ k }) => /* glsl */ `
-#include <opaque_fragment>\nif(ud<7.&&!gl_FrontFacing)gl_FragColor.rgb=cutc;${k === "solar" ? "{float R=length(vL.xz),p=fract(t*.24+R/5.2+.05*sin(floor(atan(vL.z,vL.x)*3.5)*2.));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.70,.28),.5*(1.-night)*smoothstep(0.,.12,p)*(1.-smoothstep(.14,.6,p)));}" : ""}gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.55,.66,.72),mist);
+export const skinCut = ({ kind }) => /* glsl */ `
+#include <opaque_fragment>\nif(ud<7.&&!gl_FrontFacing)gl_FragColor.rgb=cutc;${kind === "solar" ? "{float R=length(vL.xz),p=fract(t*.24+R/5.2+.05*sin(floor(atan(vL.z,vL.x)*3.5)*2.));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.70,.28),.5*(1.-night)*smoothstep(0.,.12,p)*(1.-smoothstep(.14,.6,p)));}" : ""}gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.55,.66,.72),mist);
 `;
 
 export const pictureLight = /* glsl */ `if(dot(vW,un)>ud||fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)<gone)discard;

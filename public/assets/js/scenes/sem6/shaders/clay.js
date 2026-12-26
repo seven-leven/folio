@@ -1,7 +1,7 @@
 /** The drawing code (GLSL) of ../design/clay.js. A shader that needs something from the scene is a function that asks for it. */
 import { NOISE } from "./paint.js";
 
-export const clayVertex = ({ HT }) => /* glsl */ `
+export const clayVertex = ({ HEIGHT }) => /* glsl */ `
 in vec2 a0,a1,a2,hh;
 in float w;
 in vec3 cc,rr,ff;
@@ -20,10 +20,10 @@ void main(){
   vw=w;
   vr=rr;
   vec2 f=mix(mix(a0,a1,uForm),a2,uOpen);
-  float H=mix(5.2,${HT.toFixed(1)},uForm);
+  float H=mix(5.2,${HEIGHT.toFixed(1)},uForm);
   vec3 p=vec3(f.x,hh.x*H,f.y);
   vn=position;
-  vec3 rest=vec3(a2.x,hh.x*${HT.toFixed(1)},a2.y);
+  vec3 rest=vec3(a2.x,hh.x*${HEIGHT.toFixed(1)},a2.y);
   inner=dot(a0,a0)<.01||(abs(position.y)<.5&&abs(dot(position.xz,normalize(a2)))<.8)?1.:0.;
   q=inner>.5?rest*.8+40.:vec3(a0.x,hh.x*16.,a0.y);
   vec3 ds=vec3(a1.x,hh.x*30.,a1.y)*.3;

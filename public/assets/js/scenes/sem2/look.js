@@ -5,7 +5,7 @@ import { reduceMotion } from "../kit/stage.js";
 import { DOOR, FLIGHTS, LOUVRE, WIN } from "./design/envelope.js";
 import { loadModel } from "./design/model.js";
 import { PATH } from "./design/rooms.js";
-import { U, mark } from "./look/pen.js";
+import { PEN, mark } from "./look/pen.js";
 
 /** The drawing's canvas, scene and camera; the model is read */
 export async function canvas({ say, label }) {
@@ -23,11 +23,11 @@ export async function canvas({ say, label }) {
 
 /** The tools every part draws with: groups, marks and joined meshes */
 export function tools({ scene }) {
-  U.uHole.value = FLIGHTS.map((f) => new T.Vector4(...f.c, f.r, f.from));
-  U.uWinA.value = new T.Vector4(WIN.s0, WIN.s1, WIN.y0, WIN.y1);
-  U.uDoor.value = new T.Vector4(...DOOR);
-  U.uWinB.value = new T.Vector4(LOUVRE.s0, LOUVRE.s1, LOUVRE.y0, LOUVRE.y1);
-  U.uPath.value = PATH.getSpacedPoints(24).map((p) => new T.Vector2(p.x, p.z));
+  PEN.uHole.value = FLIGHTS.map((f) => new T.Vector4(...f.c, f.r, f.from));
+  PEN.uWinA.value = new T.Vector4(WIN.s0, WIN.s1, WIN.y0, WIN.y1);
+  PEN.uDoor.value = new T.Vector4(...DOOR);
+  PEN.uWinB.value = new T.Vector4(LOUVRE.s0, LOUVRE.s1, LOUVRE.y0, LOUVRE.y1);
+  PEN.uPath.value = PATH.getSpacedPoints(24).map((p) => new T.Vector2(p.x, p.z));
   const groups = {},
     group = (k, o = scene) => {
       groups[k] = new T.Group();
@@ -36,15 +36,15 @@ export function tools({ scene }) {
       return groups[k];
     };
   const add = (g, mat, geos, o = {}) => {
-    const m = mark(mat, o);
-    groups[g].userData.m.push(m);
+    const paint = mark(mat, o);
+    groups[g].userData.m.push(paint);
     for (const x of [geos].flat()) {
-      const k = new T.Mesh(x, m);
-      k.frustumCulled = false;
-      k.userData.shade = o.shade !== false;
-      groups[g].add(k);
+      const mesh = new T.Mesh(x, paint);
+      mesh.frustumCulled = false;
+      mesh.userData.shade = o.shade !== false;
+      groups[g].add(mesh);
     }
-    return m;
+    return paint;
   };
   const show = (g, v) => {
     groups[g].visible = v > 0;
@@ -52,8 +52,8 @@ export function tools({ scene }) {
   };
   // one mesh out of many small ones
   const join = (list) => {
-    const g = new T.BufferGeometry();
-    for (const [k, n] of [
+    const geometry = new T.BufferGeometry();
+    for (const [name, itemSize] of [
       ["position", 3],
       ["normal", 3],
       ["q", 2],
@@ -62,23 +62,23 @@ export function tools({ scene }) {
       ["rng", 4],
       ["rnx", 2],
     ]) {
-      const a = new Float32Array(list.reduce((s, x) => s + x.attributes[k].array.length, 0));
+      const a = new Float32Array(list.reduce((s, x) => s + x.attributes[name].array.length, 0));
       let i = 0;
       for (const x of list) {
-        a.set(x.attributes[k].array, i);
-        i += x.attributes[k].array.length;
+        a.set(x.attributes[name].array, i);
+        i += x.attributes[name].array.length;
       }
-      g.setAttribute(k, new T.BufferAttribute(a, n));
+      geometry.setAttribute(name, new T.BufferAttribute(a, itemSize));
     }
-    return g;
+    return geometry;
   };
   const tex = (c) => {
-    const t = new T.CanvasTexture(c);
-    t.colorSpace = T.NoColorSpace;
-    t.anisotropy = 4;
-    t.generateMipmaps = true;
-    t.minFilter = T.LinearMipmapLinearFilter;
-    return t;
+    const texture = new T.CanvasTexture(c);
+    texture.colorSpace = T.NoColorSpace;
+    texture.anisotropy = 4;
+    texture.generateMipmaps = true;
+    texture.minFilter = T.LinearMipmapLinearFilter;
+    return texture;
   };
   return { groups, group, add, show, join, tex };
 }

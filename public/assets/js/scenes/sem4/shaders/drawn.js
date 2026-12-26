@@ -211,7 +211,7 @@ void main(){
 
 export const footingsVertex = /* glsl */ `varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 
-export const footingsFragment = ({ f, from, top, to, walls, low }) => /* glsl */ `
+export const footingsFragment = ({ decimal, from, top, to, walls, low }) => /* glsl */ `
 varying vec2 p;
 uniform float opacity;
 float px;
@@ -253,19 +253,19 @@ void main(){
   float n=v(p*3.);
   vec3 sand=mix(vec3(.925,.80,.70),vec3(.89,.75,.65),n);
   sand=mix(sand,vec3(.42,.36,.34),.75*dots(p,34.,.55));
-  lay(box(q,vec4(${f(from)},${f(top - 0.205)},${f(to)},${f(top - 0.105)})),sand,.004);
+  lay(box(q,vec4(${decimal(from)},${decimal(top - 0.205)},${decimal(to)},${decimal(top - 0.105)})),sand,.004);
   vec3 screed=mix(vec3(.86,.865,.87),vec3(.80,.81,.815),n);
   screed=mix(screed,vec3(.50,.54,.54),.55*dots(p+3.,19.,.28));
-  lay(box(q,vec4(${f(from)},${f(top - 0.105)},${f(to)},${f(top - 0.005)})),screed,.004);
+  lay(box(q,vec4(${decimal(from)},${decimal(top - 0.105)},${decimal(to)},${decimal(top - 0.005)})),screed,.004);
   ${walls
     .map(([a, b, mid = (a + b) / 2]) => {
-      return `{float s=fract((p.x+p.y)*9.);vec3 w=mix(vec3(.31,.404,.396),vec3(.93),smoothstep(.36,.42,s)*(1.-smoothstep(.58,.64,s))*.75);lay(box(q,vec4(${f(a)},${f(low + 0.2)},${f(b)},${f(top)})),w,.005);
-vec3 c=mix(vec3(.72,.715,.725),vec3(.66,.66,.67),n);c=mix(c,vec3(.42,.44,.45),.7*dots(p+7.,15.,.42));lay(box(q,vec4(${f(mid - 0.1)},${f(low)},${f(mid + 0.1)},${f(low + 0.2)})),c,.009);
-vec2 r=abs(p-vec2(${f(mid)},${f(low + 0.1)}));float bar=min(length(r-.058)-.011,abs(max(r.x,r.y)-.072)-.0025);k=mix(k,vec4(.22,.31,.30,1.),1.-smoothstep(0.,px,bar));}`;
+      return `{float s=fract((p.x+p.y)*9.);vec3 w=mix(vec3(.31,.404,.396),vec3(.93),smoothstep(.36,.42,s)*(1.-smoothstep(.58,.64,s))*.75);lay(box(q,vec4(${decimal(a)},${decimal(low + 0.2)},${decimal(b)},${decimal(top)})),w,.005);
+vec3 c=mix(vec3(.72,.715,.725),vec3(.66,.66,.67),n);c=mix(c,vec3(.42,.44,.45),.7*dots(p+7.,15.,.42));lay(box(q,vec4(${decimal(mid - 0.1)},${decimal(low)},${decimal(mid + 0.1)},${decimal(low + 0.2)})),c,.009);
+vec2 r=abs(p-vec2(${decimal(mid)},${decimal(low + 0.1)}));float bar=min(length(r-.058)-.011,abs(max(r.x,r.y)-.072)-.0025);k=mix(k,vec4(.22,.31,.30,1.),1.-smoothstep(0.,px,bar));}`;
     })
     .join("\n")}
-  float fin=max(0.,${f(top)}-p.y);
-  if(p.x>${f(from)}&&p.x<${f(to)}&&p.y<${f(top)}&&fin<max(.005,px*1.6))k=vec4(.80,.47,.40,1.);
+  float fin=max(0.,${decimal(top)}-p.y);
+  if(p.x>${decimal(from)}&&p.x<${decimal(to)}&&p.y<${decimal(top)}&&fin<max(.005,px*1.6))k=vec4(.80,.47,.40,1.);
   gl_FragColor=vec4(k.rgb,k.a*opacity);
 }
 `;

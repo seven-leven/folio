@@ -4,7 +4,7 @@ import { buggy } from "./life/buggy.js";
 import { bicycle, butterfly, scooter, washing } from "./look/drawn.js";
 import { CUT, SHEET } from "./measures.js";
 import { figureBreeze, figureVertex, figureFragment } from "./shaders/life.js";
-import { ON, PAIR } from "./measures.js";
+import { SHEET_UNIT, PAIR } from "./measures.js";
 
 const FLOOR = 4.52; // the guests' floor
 const DECK = 0.47;
@@ -73,12 +73,12 @@ export function figures({ tex, time, over, put, drawn }) {
     [[1036, 664, 1236, 868], 0.02, 0], // hedge
     [[1236, 652, 1356, 868], 0.03, 0], // watering
   ].map(([[x0, y0, x1, y1], z, over_]) => {
-    const g = new T.PlaneGeometry((x1 - x0) * ON, (y1 - y0) * ON);
+    const geometry = new T.PlaneGeometry((x1 - x0) * SHEET_UNIT, (y1 - y0) * SHEET_UNIT);
     const tall = (1400 * SHEET.h) / SHEET.w;
-    const uv = g.attributes.uv;
+    const uv = geometry.attributes.uv;
     for (let i = 0; i < 4; i++)
       uv.setXY(i, (x0 + (x1 - x0) * uv.getX(i)) / 1400, 1 - (y0 + (y1 - y0) * (1 - uv.getY(i))) / tall);
-    const m = new T.ShaderMaterial({
+    const material = new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       side: T.DoubleSide,
@@ -92,10 +92,10 @@ export function figures({ tex, time, over, put, drawn }) {
       vertexShader: figureVertex,
       fragmentShader: figureFragment({ BREEZE, SHEET }),
     });
-    const mesh = put(new T.Mesh(g, m), z, z < 0 ? 3.5 : 8, 1);
+    const mesh = put(new T.Mesh(geometry, material), z, z < 0 ? 3.5 : 8, 1);
     mesh.userData.flat = y0 > 700; // asleep on its boxes
-    mesh.position.x = SHEET.x + ((x0 + x1) / 2) * ON + over_;
-    mesh.position.y = SHEET.y - ((y0 + y1) / 2) * ON;
+    mesh.position.x = SHEET.x + ((x0 + x1) / 2) * SHEET_UNIT + over_;
+    mesh.position.y = SHEET.y - ((y0 + y1) / 2) * SHEET_UNIT;
     return mesh;
   });
   // and its z's, drifting off

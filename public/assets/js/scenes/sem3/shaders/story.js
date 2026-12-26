@@ -7,11 +7,11 @@ export const townPlace = /* glsl */ `#include <project_vertex>
 #endif
  vT=(modelMatrix*tw).xyz;`;
 
-export const townWindows = ({ s }) => /* glsl */ `
+export const townWindows = ({ shader }) => /* glsl */ `
 #include <common>
 varying vec3 vT;
 uniform float uRel, uHit;
-${s.fragmentShader.includes("uniform float uDay") ? "" : "uniform float uDay;"}
+${shader.fragmentShader.includes("uniform float uDay") ? "" : "uniform float uDay;"}
 float tH(vec3 p){
   return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5);
 }

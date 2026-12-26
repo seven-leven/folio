@@ -46,41 +46,41 @@ function truss() {
     [0, low(0)],
     [-0.065, low(0.065)],
   ]); // prettier-ignore
-  for (const s of [-1, 1]) {
+  for (const sign of [-1, 1]) {
     out.push([
       [0, top(0)],
       [0, low(0)],
-      [s * seat, TIE],
-      [s * heel, TIE],
+      [sign * seat, TIE],
+      [sign * heel, TIE],
     ]); // prettier-ignore
-    const [a, b] = [POST - 0.05, POST + 0.05];
+    const [left, right] = [POST - 0.05, POST + 0.05];
     out.push([
-      [s * a, TIE],
-      [s * b, TIE],
-      [s * b, low(b)],
-      [s * a, low(a)],
+      [sign * left, TIE],
+      [sign * right, TIE],
+      [sign * right, low(right)],
+      [sign * left, low(left)],
     ]); // prettier-ignore
     // the strut, from the foot of the king post up to the head of the side post
-    const [rise, run] = [low(a) - TIE - 0.1, a - 0.065];
-    const l = Math.hypot(rise, run);
-    const [nx, ny] = [-rise / l, run / l];
-    const mid = nx * 0.065 + ny * (TIE + 0.05);
+    const [rise, run] = [low(left) - TIE - 0.1, left - 0.065];
+    const long = Math.hypot(rise, run);
+    const [normalX, normalY] = [-rise / long, run / long];
+    const mid = normalX * 0.065 + normalY * (TIE + 0.05);
     let strut = [
       [0.065, TIE],
-      [a, TIE],
-      [a, low(a)],
+      [left, TIE],
+      [left, low(left)],
       [0.065, low(0.065)],
     ]; // prettier-ignore
-    strut = trim(trim(strut, nx, ny, mid + 0.05), -nx, -ny, 0.05 - mid);
-    out.push(strut.map(([x, y]) => [s * x, y]));
+    strut = trim(trim(strut, normalX, normalY, mid + 0.05), -normalX, -normalY, 0.05 - mid);
+    out.push(strut.map(([x, y]) => [sign * x, y]));
   }
   // over the toilet's outer wall, a stub up to the rafter
-  const [a, b] = [3.23, 3.32];
+  const [left, right] = [3.23, 3.32];
   out.push([
-    [a, TIE],
-    [b, TIE],
-    [b, low(b)],
-    [a, low(a)],
+    [left, TIE],
+    [right, TIE],
+    [right, low(right)],
+    [left, low(left)],
   ]); // prettier-ignore
   return out;
 }
@@ -125,23 +125,23 @@ export function houseRoof() {
 
   // purlins on the rafters, along each slope
   const lean = [Math.cos(Math.atan(FALL)), Math.sin(Math.atan(FALL))];
-  for (let d = 0.1; d < 4.5; d += 0.6) {
+  for (let along = 0.1; along < 4.5; along += 0.6) {
     const box = (place, by) =>
       add(
         frame,
         [
-          [d, 0],
-          [d + 0.05 * lean[0], -0.05 * lean[1]],
-          [d + 0.05 * lean[0] + 0.05 * lean[1], -0.05 * lean[1] + 0.05 * lean[0]],
-          [d + 0.05 * lean[1], 0.05 * lean[0]],
-        ].map(([o, y]) => place(o, top(d) + y)),
+          [along, 0],
+          [along + 0.05 * lean[0], -0.05 * lean[1]],
+          [along + 0.05 * lean[0] + 0.05 * lean[1], -0.05 * lean[1] + 0.05 * lean[0]],
+          [along + 0.05 * lean[1], 0.05 * lean[0]],
+        ].map(([o, y]) => place(o, top(along) + y)),
         by,
       ); // prettier-ignore
-    const z = HIP - d;
+    const z = HIP - along;
     box((o, y) => [RIDGE - o, y, z], [0, 0, 7.7 - z]);
     const right = Math.max(z, -4.53);
     box((o, y) => [RIDGE + o, y, right], [0, 0, 7.7 - right]);
-    box((o, y) => [RIDGE - d, y, HIP - o], [d + Math.min(d, 2.56), 0, 0]);
+    box((o, y) => [RIDGE - along, y, HIP - o], [along + Math.min(along, 2.56), 0, 0]);
   }
 
   // the toilet's ceiling: boards on battens, under joists carried by a ledger on each wall and by hangers

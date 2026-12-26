@@ -23,10 +23,10 @@ const shape = { close: true, fill: true };
 
 /** Someone at the grill, tongs in hand. */
 const cook = () =>
-  sheet(420, 700, (g) => {
-    g.lineWidth = 7;
+  sheet(420, 700, (pen) => {
+    pen.lineWidth = 7;
     soft(
-      g,
+      pen,
       [
         [128, 420],
         [120, 540],
@@ -38,7 +38,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [176, 420],
         [184, 540],
@@ -50,7 +50,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [118, 664],
         [118, 692],
@@ -60,7 +60,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [188, 668],
         [188, 694],
@@ -70,7 +70,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [130, 190],
         [108, 260],
@@ -84,7 +84,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [206, 214],
         [200, 330],
@@ -95,13 +95,13 @@ const cook = () =>
       ],
       shape,
     ); // the apron
-    soft(g, [
+    soft(pen, [
       [116, 350],
       [160, 356],
       [204, 346],
     ]); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [150, 200],
         [136, 270],
@@ -114,7 +114,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [296, 288],
         [326, 284],
@@ -123,20 +123,20 @@ const cook = () =>
       ],
       shape,
     ); // prettier-ignore
-    g.lineWidth = 6;
-    soft(g, [
+    pen.lineWidth = 6;
+    soft(pen, [
       [322, 296],
       [360, 316],
       [402, 352],
     ]); // prettier-ignore
-    soft(g, [
+    soft(pen, [
       [322, 304],
       [356, 332],
       [392, 362],
     ]); // prettier-ignore
-    g.lineWidth = 7;
+    pen.lineWidth = 7;
     soft(
-      g,
+      pen,
       [
         [160, 160],
         [158, 196],
@@ -146,7 +146,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [140, 88],
         [142, 160],
@@ -158,7 +158,7 @@ const cook = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [134, 84],
         [150, 40],
@@ -173,15 +173,15 @@ const cook = () =>
 
 /** Someone on a low stool with a plate. */
 const guest = () =>
-  sheet(460, 560, (g) => {
-    g.lineWidth = 7;
+  sheet(460, 560, (pen) => {
+    pen.lineWidth = 7;
     for (const x of [96, 216])
-      soft(g, [
+      soft(pen, [
         [x, 384],
         [x + (x < 150 ? -14 : 14), 546],
       ]); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [76, 366],
         [76, 392],
@@ -191,7 +191,7 @@ const guest = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [116, 186],
         [86, 260],
@@ -203,7 +203,7 @@ const guest = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [130, 330],
         [130, 384],
@@ -216,7 +216,7 @@ const guest = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [280, 524],
         [282, 550],
@@ -226,7 +226,7 @@ const guest = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [136, 206],
         [122, 270],
@@ -238,11 +238,11 @@ const guest = () =>
       ],
       shape,
     ); // prettier-ignore
-    g.beginPath();
-    g.ellipse(322, 278, 58, 14, 0, 0, 7);
-    g.fill();
-    g.stroke();
-    soft(g, [
+    pen.beginPath();
+    pen.ellipse(322, 278, 58, 14, 0, 0, 7);
+    pen.fill();
+    pen.stroke();
+    soft(pen, [
       [292, 270],
       [320, 250],
       [354, 268],
@@ -250,7 +250,7 @@ const guest = () =>
       [368, 280],
     ]); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [118, 92],
         [118, 164],
@@ -262,7 +262,7 @@ const guest = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [112, 100],
         [90, 170],
@@ -280,10 +280,10 @@ const guest = () =>
 
 /** A child after a ball. */
 const child = () =>
-  sheet(520, 520, (g) => {
-    g.lineWidth = 7;
+  sheet(520, 520, (pen) => {
+    pen.lineWidth = 7;
     soft(
-      g,
+      pen,
       [
         [196, 320],
         [150, 390],
@@ -295,7 +295,7 @@ const child = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [228, 320],
         [262, 400],
@@ -307,7 +307,7 @@ const child = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [204, 172],
         [172, 250],
@@ -319,7 +319,7 @@ const child = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [212, 190],
         [160, 230],
@@ -331,7 +331,7 @@ const child = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [262, 188],
         [310, 236],
@@ -343,7 +343,7 @@ const child = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [190, 84],
         [194, 158],
@@ -355,7 +355,7 @@ const child = () =>
       shape,
     ); // prettier-ignore
     soft(
-      g,
+      pen,
       [
         [184, 104],
         [180, 48],
@@ -366,17 +366,17 @@ const child = () =>
       ],
       shape,
     ); // prettier-ignore
-    g.beginPath();
-    g.arc(444, 456, 42, 0, 7);
-    g.fill();
-    g.stroke();
-    g.lineWidth = 4;
-    soft(g, [
+    pen.beginPath();
+    pen.arc(444, 456, 42, 0, 7);
+    pen.fill();
+    pen.stroke();
+    pen.lineWidth = 4;
+    soft(pen, [
       [410, 432],
       [444, 456],
       [474, 428],
     ]); // prettier-ignore
-    soft(g, [
+    soft(pen, [
       [444, 456],
       [440, 496],
     ]); // prettier-ignore
@@ -384,14 +384,14 @@ const child = () =>
 
 /** A hen, head up or pecking. */
 const hen = (down) =>
-  sheet(300, 280, (g) => {
-    g.lineWidth = 8;
-    soft(g, [
+  sheet(300, 280, (pen) => {
+    pen.lineWidth = 8;
+    soft(pen, [
       [140, 200],
       [140, 268],
       [164, 270],
     ]); // prettier-ignore
-    soft(g, [
+    soft(pen, [
       [172, 200],
       [174, 268],
       [198, 270],
@@ -412,18 +412,18 @@ const hen = (down) =>
           [240, 130],
         ]; // prettier-ignore
     soft(
-      g,
+      pen,
       [[34, 60], [30, 120], [84, 206], [180, 222], [232, 170], ...head.slice(1), [170, 116], [100, 116], [66, 60]],
       shape,
     ); // prettier-ignore
-    soft(g, [
+    soft(pen, [
       [96, 146],
       [140, 188],
       [188, 158],
     ]); // prettier-ignore
     const [x, y] = down ? [244, 242] : [254, 58];
     soft(
-      g,
+      pen,
       down
         ? [
             [x, y],
@@ -438,7 +438,7 @@ const hen = (down) =>
       shape,
     ); // prettier-ignore
     if (!down)
-      soft(g, [
+      soft(pen, [
         [212, 42],
         [214, 16],
         [228, 30],
@@ -456,19 +456,19 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
   const cloth = skin("cloth", false);
   const lines = { red: [], thin: [], blue: [], green: [] };
   const add = (g, material, to = lines.red, parent = scene) => {
-    const m = new T.Mesh(g, material);
-    m.castShadow = m.receiveShadow = true;
-    parent.add(m);
+    const mesh = new T.Mesh(g, material);
+    mesh.castShadow = mesh.receiveShadow = true;
+    parent.add(mesh);
     if (to) to.push(...new T.EdgesGeometry(g, 24).attributes.position.array);
-    return m;
+    return mesh;
   };
   const box = (w, h, d, x, y, z, material = timber, to = lines.red) =>
     add(new T.BoxGeometry(w, h, d).translate(x, y + h / 2, z), material, to);
   /** A drawn thing that moves by itself: always turned to the reader, like the people. */
   const moving = (w, h, at, fragment) => {
-    const g = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0);
-    const m = new T.Mesh(
-      g,
+    const geometry = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+    const mesh = new T.Mesh(
+      geometry,
       new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -479,23 +479,36 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
         fragmentShader: movingFragment({ fragment }),
       }),
     );
-    m.position.set(...at);
-    m.renderOrder = 5;
-    m.userData = { h, flip: 1, op: 1, keep: 0.1, map: { image: { width: w, height: h } } };
-    scene.add(m);
-    life.push(m);
+    mesh.position.set(...at);
+    mesh.renderOrder = 5;
+    mesh.userData = { h, flip: 1, op: 1, keep: 0.1, map: { image: { width: w, height: h } } };
+    scene.add(mesh);
+    life.push(mesh);
   };
 
   // ---- the outdoor shower: slats, a tray with a drain, pipe and rose, a towel over the side
   {
     const [x0, x1, z0, z1, top] = [12.09, 13.29, 4.57, 5.77, 2.12];
-    const L = lines.green;
+    const greenLines = lines.green;
     for (let k = 0.1; k < 1.15; k += 0.1) {
-      L.push(x0 + k, 0.06, z1 + 0.005, x0 + k, top, z1 + 0.005, x1 + 0.005, 0.06, z0 + k, x1 + 0.005, top, z0 + k);
-      L.push(x0 - 0.005, 0.06, z0 + k, x0 - 0.005, top, z0 + k);
+      greenLines.push(
+        x0 + k,
+        0.06,
+        z1 + 0.005,
+        x0 + k,
+        top,
+        z1 + 0.005,
+        x1 + 0.005,
+        0.06,
+        z0 + k,
+        x1 + 0.005,
+        top,
+        z0 + k,
+      );
+      greenLines.push(x0 - 0.005, 0.06, z0 + k, x0 - 0.005, top, z0 + k);
     }
     for (const y of [0.3, 1.86]) {
-      L.push(x0, y, z1 + 0.01, x1, y, z1 + 0.01, x1 + 0.01, y, z0, x1 + 0.01, y, z1);
+      greenLines.push(x0, y, z1 + 0.01, x1, y, z1 + 0.01, x1 + 0.01, y, z0, x1 + 0.01, y, z1);
     }
     box(1.02, 0.06, 1.02, 12.69, 0, 5.17, stone);
     for (const r of [0.07, 0.04])
@@ -568,25 +581,25 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
     moving(1.5, 2.6, [x, 0.9, z], swingMoves); // prettier-ignore
     stand(cook(), x - 0.75, z + 0.25, 1.72, { lo: 0.45, hi: 0.9 });
     // the table: a top on trestles, with plates, a bottle and a halved coconut; benches either side
-    const [u, v] = [x + 1.95, z + 1.55];
-    for (let i = 0; i < 5; i++) box(1.7, 0.035, 0.14, u, 0.72, v - 0.31 + i * 0.155, timber, lines.thin);
+    const [tableX, tableZ] = [x + 1.95, z + 1.55];
+    for (let i = 0; i < 5; i++) box(1.7, 0.035, 0.14, tableX, 0.72, tableZ - 0.31 + i * 0.155, timber, lines.thin);
     for (const a of [-0.65, 0.65]) {
-      box(0.06, 0.72, 0.5, u + a, 0, v, timber);
-      for (const b of [-0.72, 0.72]) box(0.05, 0.42, 0.24, u + a, 0, v + b, timber);
+      box(0.06, 0.72, 0.5, tableX + a, 0, tableZ, timber);
+      for (const b of [-0.72, 0.72]) box(0.05, 0.42, 0.24, tableX + a, 0, tableZ + b, timber);
     }
-    for (const b of [-0.72, 0.72]) box(1.6, 0.035, 0.28, u, 0.42, v + b, timber);
+    for (const b of [-0.72, 0.72]) box(1.6, 0.035, 0.28, tableX, 0.42, tableZ + b, timber);
     for (const [a, b, r] of [
       [-0.5, 0.12, 0.12],
       [0.1, -0.14, 0.12],
       [0.55, 0.14, 0.12],
     ])
-      add(new T.CylinderGeometry(r, r * 0.7, 0.02, 18).translate(u + a, 0.767, v + b), stone, lines.blue); // prettier-ignore
+      add(new T.CylinderGeometry(r, r * 0.7, 0.02, 18).translate(tableX + a, 0.767, tableZ + b), stone, lines.blue); // prettier-ignore
     for (const [a, b] of [
       [-0.2, 0.1],
       [0.32, -0.05],
       [-0.62, -0.16],
     ])
-      add(new T.CylinderGeometry(0.035, 0.03, 0.13, 10).translate(u + a, 0.82, v + b), metal, lines.blue); // prettier-ignore
+      add(new T.CylinderGeometry(0.035, 0.03, 0.13, 10).translate(tableX + a, 0.82, tableZ + b), metal, lines.blue); // prettier-ignore
     stand(guest(), x + 1.1, z + 0.75, 1.25, { lo: 0.45, hi: 0.9 });
     // a stack of firewood and a few coconuts
     for (const [i, j] of [
@@ -609,35 +622,39 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
   // ---- a hammock slung from the column to the nearest tree
   const hammock = new T.Group();
   {
-    const [a, b, y, z] = [0.1, 2.8, 1.45, 3.2];
+    const [left, right, y, z] = [0.1, 2.8, 1.45, 3.2];
     hammock.position.set(1.72, y, z);
     hammock.rotation.set(0, 0.41, 0, "YXZ");
     scene.add(hammock);
-    const [n, m] = [16, 6];
+    const [columns, rows] = [16, 6];
     const at = (i, j) => {
-      const k = i / n;
+      const k = i / columns;
       const wide = 0.52 * Math.sin(Math.PI * Math.min(1, Math.max(0, k * 1.24 - 0.12))) ** 0.45;
-      const v = (j / m) * 2 - 1;
-      return [a + (b - a) * (0.12 + 0.76 * k), -0.72 * (1 - (2 * k - 1) ** 2) - 0.12 + 0.16 * v * v, v * wide];
+      const v = (j / rows) * 2 - 1;
+      return [
+        left + (right - left) * (0.12 + 0.76 * k),
+        -0.72 * (1 - (2 * k - 1) ** 2) - 0.12 + 0.16 * v * v,
+        v * wide,
+      ];
     };
-    const P = [];
-    const L = [];
-    for (let i = 0; i < n; i++)
-      for (let j = 0; j < m; j++) {
+    const points = [];
+    const lines = [];
+    for (let i = 0; i < columns; i++)
+      for (let j = 0; j < rows; j++) {
         const [p, q, r, s] = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
-        P.push(...p, ...q, ...r, ...p, ...r, ...s);
-        if (j % 2 === 0) L.push(...p, ...q);
-        if (j === m - 1) L.push(...s, ...r);
-        if (i === 0) L.push(...p, ...s);
-        if (i === n - 1) L.push(...q, ...r);
+        points.push(...p, ...q, ...r, ...p, ...r, ...s);
+        if (j % 2 === 0) lines.push(...p, ...q);
+        if (j === rows - 1) lines.push(...s, ...r);
+        if (i === 0) lines.push(...p, ...s);
+        if (i === columns - 1) lines.push(...q, ...r);
       }
-    for (let j = 0; j <= m; j++) L.push(a, 0, 0, ...at(0, j), b, 0, 0, ...at(n, j));
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
-    g.computeVertexNormals();
+    for (let j = 0; j <= rows; j++) lines.push(left, 0, 0, ...at(0, j), right, 0, 0, ...at(columns, j));
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+    geometry.computeVertexNormals();
     cloth.side = T.DoubleSide;
-    add(g, cloth, null, hammock);
-    pen(L, blue, 1, { parent: hammock });
+    add(geometry, cloth, null, hammock);
+    pen(lines, blue, 1, { parent: hammock });
   }
 
   // ---- stepping stones from the gate to the deck, and raised beds along the side wall

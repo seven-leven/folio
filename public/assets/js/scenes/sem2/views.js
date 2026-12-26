@@ -22,11 +22,11 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
     b.addEventListener("click", () => pick(k));
     return b;
   };
-  const pick = (k) => {
-    state.view = k;
+  const pick = (pick) => {
+    state.view = pick;
     state.yaw = state.pitch = 0;
     state.zoom = 1;
-    const top = VIEWS[k].in ?? k;
+    const top = VIEWS[pick].in ?? pick;
     for (const b of viewRow.children) b.setAttribute("aria-pressed", String(b.dataset.k === top));
     const subs = VIEWS[top].sub ? Object.entries(VIEWS).filter(([q, v]) => q === top || v.in === top) : [];
     if (subRow.dataset.of !== top) {
@@ -34,8 +34,8 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
       subRow.replaceChildren(...subs.map(([q, v]) => button(v.sub, q)));
     }
     subRow.hidden = !subs.length;
-    for (const b of subRow.children) b.setAttribute("aria-pressed", String(b.dataset.k === k));
-    if (k !== "whole" && +slider.value < 0.98) {
+    for (const b of subRow.children) b.setAttribute("aria-pressed", String(b.dataset.k === pick));
+    if (pick !== "whole" && +slider.value < 0.98) {
       play(false);
       slider.value = 1;
     }
@@ -50,24 +50,24 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
         : (VIEWS[state.view].tags ?? []).map(([n, p]) => ({ n, p: new T.Vector3(...p) }));
     over.replaceChildren();
     legend.replaceChildren();
-    state.tags = list.map((g, at) => {
-      const b = document.createElement("b"),
+    state.tags = list.map((tag, at) => {
+      const label = document.createElement("b"),
         i = document.createElement("i"),
         num = document.createElement("span"),
         words = document.createElement("em"),
-        li = document.createElement("li");
+        item = document.createElement("li");
       num.textContent = at + 1;
-      words.textContent = g.n;
-      b.append(num, words);
-      if (g.sub) {
+      words.textContent = tag.n;
+      label.append(num, words);
+      if (tag.sub) {
         const s = document.createElement("small");
-        s.textContent = g.sub;
+        s.textContent = tag.sub;
         words.append(s);
       }
-      li.textContent = g.sub ? `${g.n}: ${g.sub}` : g.n;
-      over.append(i, b);
-      legend.append(li);
-      return { ...g, b, i };
+      item.textContent = tag.sub ? `${tag.n}: ${tag.sub}` : tag.n;
+      over.append(i, label);
+      legend.append(item);
+      return { ...tag, b: label, i };
     });
   };
   const STEPS = [
@@ -128,25 +128,25 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
     state.drag = [e.clientX, e.clientY];
     canvas.setPointerCapture(e.pointerId);
   };
-  canvas.onpointermove = (e) => {
-    if (!state.drag || !fingers.has(e.pointerId)) return;
+  canvas.onpointermove = (event) => {
+    if (!state.drag || !fingers.has(event.pointerId)) return;
     if (fingers.size === 2) {
-      const o = [...fingers].find(([k]) => k !== e.pointerId)[1],
-        p = fingers.get(e.pointerId);
+      const o = [...fingers].find(([k]) => k !== event.pointerId)[1],
+        p = fingers.get(event.pointerId);
       state.zoom = Math.min(
         1.6,
         Math.max(
           0.35,
           (state.zoom * Math.hypot(p.clientX - o.clientX, p.clientY - o.clientY)) /
-            Math.hypot(e.clientX - o.clientX, e.clientY - o.clientY),
+            Math.hypot(event.clientX - o.clientX, event.clientY - o.clientY),
         ),
       );
     } else {
-      state.yaw -= (e.clientX - state.drag[0]) * 0.005;
-      state.pitch = Math.max(-0.6, Math.min(1.1, state.pitch + (e.clientY - state.drag[1]) * 0.004));
+      state.yaw -= (event.clientX - state.drag[0]) * 0.005;
+      state.pitch = Math.max(-0.6, Math.min(1.1, state.pitch + (event.clientY - state.drag[1]) * 0.004));
     }
-    fingers.set(e.pointerId, e);
-    state.drag = [e.clientX, e.clientY];
+    fingers.set(event.pointerId, event);
+    state.drag = [event.clientX, event.clientY];
   };
   canvas.onpointerup = canvas.onpointercancel = (e) => {
     fingers.delete(e.pointerId);
@@ -154,15 +154,15 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
   };
   canvas.addEventListener(
     "wheel",
-    (e) => {
+    (event) => {
       if (!close) return;
-      e.preventDefault();
-      state.zoom = Math.min(1.6, Math.max(0.3, state.zoom * Math.exp(e.deltaY * 0.001)));
+      event.preventDefault();
+      state.zoom = Math.min(1.6, Math.max(0.3, state.zoom * Math.exp(event.deltaY * 0.001)));
     },
     { passive: false },
   );
-  canvas.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") close = false;
+  canvas.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") close = false;
   });
   return { over, legend, pick, STEPS, play };
 }

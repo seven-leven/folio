@@ -2,7 +2,7 @@
 import * as T from "three";
 import { dress as dressCanvas } from "../kit/controls.js";
 import { loadHouse } from "./design/model.js";
-import { U } from "./look/paint.js";
+import { SHARED } from "./look/paint.js";
 
 /** The canvas, scene and camera; the model is read */
 export async function canvas({ stage, say, label }) {
@@ -30,7 +30,7 @@ export function lowSun() {
   const toSun = (a, h) => {
     a *= Math.PI / 180;
     h *= Math.PI / 180;
-    U.uSun.value.set(Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h));
+    SHARED.uSun.value.set(Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h));
   };
   toSun(238, 30); // the board's low west sun
   return { toSun };

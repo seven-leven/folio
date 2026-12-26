@@ -8,12 +8,12 @@ export function middle({ model, scenery }) {
   // A sample of real vertices, not the box's corners: a site drawn at an angle has a much bigger
   // box than silhouette
   const corners = [];
-  model.traverse((o) => {
-    if (!o.isMesh || scenery.has(o)) return;
-    const pos = o.geometry.attributes.position;
+  model.traverse((child) => {
+    if (!child.isMesh || scenery.has(child)) return;
+    const pos = child.geometry.attributes.position;
     const step = Math.max(1, Math.floor(pos.count / 1500));
     for (let i = 0; i < pos.count; i += step) {
-      corners.push(new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+      corners.push(new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(child.matrixWorld));
     }
   });
   // The building itself, not its site: where most of the detail (vertices) is. Its middle is the
@@ -58,7 +58,7 @@ export function styles({ fig, scene, request, model, pages, state }) {
     side: T.DoubleSide,
   });
   const originals = new Map();
-  model.traverse((o) => o.isMesh && originals.set(o, o.material));
+  model.traverse((child) => child.isMesh && originals.set(child, child.material));
   const toClay = (m) => (m.transparent ? clayGlass : clay);
   // Ink lines on the creases, as on a drawing; made the first time clay is turned on
   let edges = null;

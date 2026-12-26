@@ -1,7 +1,7 @@
 /** What happens on every frame, and at each size: story, tours, shadows, draw. */
 import { ease } from "../kit/ease.js";
 import { reduceMotion as calm } from "../kit/stage.js";
-import { U } from "./look/paint.js";
+import { SHARED } from "./look/paint.js";
 import { VIEWS } from "./measures.js";
 
 /** Moves people, camera and light, and draws */
@@ -18,10 +18,10 @@ export function draws({
   sunT,
   blank,
   sun,
-  RT,
+  renderTarget,
   post,
-  QS,
-  QC,
+  screenScene,
+  screenCamera,
   tour,
   pose,
   where,
@@ -33,7 +33,7 @@ export function draws({
       state.night += Math.sign(state.nightTo - state.night) * Math.min(Math.abs(state.nightTo - state.night), dt / 1.6);
       state.dirty = true;
     }
-    U.uNight.value = ease(0, 1, state.night) * U.uDay.value;
+    SHARED.uNight.value = ease(0, 1, state.night) * SHARED.uDay.value;
     if (state.playing) {
       if (state.view in tour)
         tour[state.view] = Math.min(
@@ -48,19 +48,19 @@ export function draws({
       }
       set();
     }
-    const c = state.view === "court" ? 1 : 0,
+    const inCourt = state.view === "court" ? 1 : 0,
       walking = state.view === "walk",
-      time = U.uTime.value;
-    state.court += Math.sign(c - state.court) * Math.min(Math.abs(c - state.court), calm ? 1 : dt / 1.8);
-    if (walking) U.uHere.value = climber.pose(tour.walk, time);
+      time = SHARED.uTime.value;
+    state.court += Math.sign(inCourt - state.court) * Math.min(Math.abs(inCourt - state.court), calm ? 1 : dt / 1.8);
+    if (walking) SHARED.uHere.value = climber.pose(tour.walk, time);
     if (folk.mesh.visible) folk.step(time, walking, walking ? climber.share(tour.walk) : undefined);
     if (town.mesh.visible) town.step(time, walking);
-    U.uIn.value = { section: 0.5, shops: 0.7, walk: 0.62 }[state.view] ?? ease(0.2, 1, state.court);
+    SHARED.uIn.value = { section: 0.5, shops: 0.7, walk: 0.62 }[state.view] ?? ease(0.2, 1, state.court);
     pose(camera.aspect || 1.6);
     street.tags(state.view === "shops" ? tour.shops : -1, camera);
     sec.tags(state.view === "section" ? tour.section : -1, camera);
     if (state.dirty ? state.held++ % 2 === 0 || !state.playing : state.held++ % 30 === 0) {
-      U.uShadow.value = blank;
+      SHARED.uShadow.value = blank;
       renderer.setRenderTarget(sunT);
       renderer.clear();
       floor.visible = false;
@@ -68,13 +68,13 @@ export function draws({
       floor.visible = true;
       state.dirty = false;
     }
-    U.uShadow.value = sunT.depthTexture;
-    renderer.setRenderTarget(RT);
+    SHARED.uShadow.value = sunT.depthTexture;
+    renderer.setRenderTarget(renderTarget);
     renderer.clear();
     renderer.render(scene, camera);
     post.uniforms.inv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
     renderer.setRenderTarget(null);
-    renderer.render(QS, QC);
+    renderer.render(screenScene, screenCamera);
   }
   return { draw };
 }
@@ -88,7 +88,7 @@ export async function ready({
   scene,
   camera,
   sec,
-  RT,
+  renderTarget,
   asked,
   tour,
   set,
@@ -97,11 +97,11 @@ export async function ready({
   draw,
   state,
 }) {
-  renderer.setRenderTarget(RT);
+  renderer.setRenderTarget(renderTarget);
   await renderer.compileAsync(scene, camera);
-  U.uTime.value = 3;
+  SHARED.uTime.value = 3;
   {
-    const s0 = state.told;
+    const toldBefore = state.told;
     for (const [k, v] of [
       ["whole", 0.5],
       ["whole", 0.66],
@@ -117,7 +117,7 @@ export async function ready({
       state.held = 0;
       draw(0);
     }
-    state.told = s0;
+    state.told = toldBefore;
     state.view = "whole";
     state.held = 0;
   }
@@ -133,7 +133,7 @@ export async function ready({
 }
 
 /** Fits the picture to its figure */
-export function sizes({ renderer, camera, sunT, RT, post, draw, state }) {
+export function sizes({ renderer, camera, sunT, renderTarget, post, draw, state }) {
   let small = 1,
     width = 1,
     height = 1,
@@ -145,13 +145,13 @@ export function sizes({ renderer, camera, sunT, RT, post, draw, state }) {
       y = Math.round(h * k);
     renderer.setPixelRatio(k);
     renderer.setSize(w, h, false);
-    RT.setSize(x, y);
+    renderTarget.setSize(x, y);
     post.uniforms.px.value.set(1 / x, 1 / y);
     post.uniforms.dot_.value = Math.max(1, k * 0.8);
     camera.aspect = w / h;
   };
   const frame = (ms, dt) => {
-    if (!calm) U.uTime.value = ms / 1000;
+    if (!calm) SHARED.uTime.value = ms / 1000;
     draw(dt);
   };
   const lighter = (step) => {

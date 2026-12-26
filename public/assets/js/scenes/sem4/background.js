@@ -81,24 +81,24 @@ export function wind({ time, night, over, put, hub }) {
   ].map((pts, row) => {
     const curve = new T.CatmullRomCurve3(pts.map(([x, y]) => new T.Vector3(...at19(x, y), 0)));
     const len = curve.getLength();
-    const n = Math.ceil(len * 14);
-    const P = [];
-    const V = [];
-    const I = [];
-    for (let i = 0; i <= n; i++) {
-      const p = curve.getPointAt(i / n);
-      const d = curve.getTangentAt(i / n);
+    const steps = Math.ceil(len * 14);
+    const points = [];
+    const uvs = [];
+    const faces = [];
+    for (let i = 0; i <= steps; i++) {
+      const point = curve.getPointAt(i / steps);
+      const along = curve.getTangentAt(i / steps);
       for (const s of [-1, 1]) {
-        P.push(p.x - d.y * s * 0.2, p.y + d.x * s * 0.2, 0);
-        V.push((i / n) * len, s);
+        points.push(point.x - along.y * s * 0.2, point.y + along.x * s * 0.2, 0);
+        uvs.push((i / steps) * len, s);
       }
-      if (i < n) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+      if (i < steps) faces.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     }
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(P, 3));
-    g.setAttribute("uv", new T.Float32BufferAttribute(V, 2));
-    g.setIndex(I);
-    const m = new T.ShaderMaterial({
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.Float32BufferAttribute(points, 3));
+    geometry.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(faces);
+    const material = new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       ...over,
@@ -108,7 +108,7 @@ export function wind({ time, night, over, put, hub }) {
       // dashes that travel, with an arrowhead every few metres
       fragmentShader: windFragment({ row }),
     });
-    return put(new T.Mesh(g, m), 0.03, 9, row === 2 ? 0.7 : 1);
+    return put(new T.Mesh(geometry, material), 0.03, 9, row === 2 ? 0.7 : 1);
   });
   return { TURN, winds };
 }

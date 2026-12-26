@@ -6,7 +6,7 @@ import { reduceMotion as calm } from "../kit/stage.js";
 import { VIEWS } from "./measures.js";
 import { section } from "./views/section.js";
 import { shops } from "./views/shops.js";
-import { U } from "./look/paint.js";
+import { SHARED } from "./look/paint.js";
 
 const mixn = (a, b, t) => a + (b - a) * t;
 const NOTE = [
@@ -18,16 +18,16 @@ const NOTE = [
   [0.68, "Breaks free: the colour was there all along"],
   [0.95, "Known Again"],
 ];
-const f3 = (...a) => new T.Vector3(...a),
+const vec = (...a) => new T.Vector3(...a),
   CAM = [
-    [0, 214, 44, 100, f3(0, -3, 0), 34],
-    [0.12, 220, 52, 104, f3(0, -3, 0), 34],
-    [0.28, 226, 34, 132, f3(0, 13, 0), 34],
-    [0.42, 226, 47, 134, f3(0, 13, 0), 34],
-    [0.54, 226, 44, 128, f3(0, 15, 0), 34],
-    [0.68, 224, 32, 126, f3(0, 15, 0), 34],
-    [0.86, 214, 30, 130, f3(0, 14, 0), 34],
-    [1, 156, 21, 138, f3(0, 15, 0), 34],
+    [0, 214, 44, 100, vec(0, -3, 0), 34],
+    [0.12, 220, 52, 104, vec(0, -3, 0), 34],
+    [0.28, 226, 34, 132, vec(0, 13, 0), 34],
+    [0.42, 226, 47, 134, vec(0, 13, 0), 34],
+    [0.54, 226, 44, 128, vec(0, 15, 0), 34],
+    [0.68, 224, 32, 126, vec(0, 15, 0), 34],
+    [0.86, 214, 30, 130, vec(0, 14, 0), 34],
+    [1, 156, 21, 138, vec(0, 15, 0), 34],
   ]; // [when, compass, up, far, at, lens]
 
 /** The tour along the shops */
@@ -64,33 +64,33 @@ export function camera({ camera, climber, street, sec, state }) {
   function pose(asp) {
     let i = 0;
     while (i < CAM.length - 2 && state.told > CAM[i + 1][0]) i++;
-    const a = CAM[i],
-      b = CAM[i + 1],
-      t = ease(a[0], b[0], state.told),
-      m = (k) => mixn(a[k], b[k], t),
+    const before = CAM[i],
+      after = CAM[i + 1],
+      along = ease(before[0], after[0], state.told),
+      between = (k) => mixn(before[k], after[k], along),
       wide = asp < 1 ? mixn(Math.min(2.5, 1.26 / asp), Math.min(1.75, 0.9 / asp), ease(0.86, 1, state.told)) : 1;
-    const ang = ((m(1) + state.turn) * Math.PI) / 180,
-      up = (Math.min(86, Math.max(4, m(2) + state.tip)) * Math.PI) / 180,
-      d = m(3) * state.zoom * wide,
-      at = a[4].clone().lerp(b[4], t);
-    const p = f3(Math.sin(ang) * Math.cos(up), Math.sin(up), -Math.cos(ang) * Math.cos(up))
-      .multiplyScalar(d)
+    const ang = ((between(1) + state.turn) * Math.PI) / 180,
+      up = (Math.min(86, Math.max(4, between(2) + state.tip)) * Math.PI) / 180,
+      distance = between(3) * state.zoom * wide,
+      at = before[4].clone().lerp(after[4], along);
+    const place = vec(Math.sin(ang) * Math.cos(up), Math.sin(up), -Math.cos(ang) * Math.cos(up))
+      .multiplyScalar(distance)
       .add(at);
-    let fov = m(5);
+    let fov = between(5);
     if (state.court > 0) {
       const k = ease(0, 1, state.court),
         g = ((state.turn - 8) * Math.PI) / 180,
-        eye = f3(-9.4, 2.2, 10.6);
-      p.lerp(eye, k);
-      at.lerp(f3(eye.x + Math.sin(g + 0.78) * 20, 7.2 + state.tip * -0.4, eye.z - Math.cos(g + 0.78) * 20), k);
+        eye = vec(-9.4, 2.2, 10.6);
+      place.lerp(eye, k);
+      at.lerp(vec(eye.x + Math.sin(g + 0.78) * 20, 7.2 + state.tip * -0.4, eye.z - Math.cos(g + 0.78) * 20), k);
       fov = mixn(fov, asp < 1 ? 78 : 62, k);
     }
-    if (state.view === "walk") fov = climber.view(tour.walk, state.turn, state.tip, state.zoom, asp < 1, p, at);
-    if (state.view === "shops") fov = street.view(tour.shops, state.turn, state.tip, state.zoom, asp < 1, p, at);
-    if (state.view === "section") fov = sec.view(state.turn, state.tip, state.zoom, asp, p, at);
+    if (state.view === "walk") fov = climber.view(tour.walk, state.turn, state.tip, state.zoom, asp < 1, place, at);
+    if (state.view === "shops") fov = street.view(tour.shops, state.turn, state.tip, state.zoom, asp < 1, place, at);
+    if (state.view === "section") fov = sec.view(state.turn, state.tip, state.zoom, asp, place, at);
     camera.fov = fov;
     camera.aspect = asp;
-    camera.position.copy(p);
+    camera.position.copy(place);
     camera.lookAt(at);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
@@ -117,33 +117,33 @@ export function words({ climber, street, sec, tour, state }) {
 /** The views' buttons, Play, the slider and Night */
 export function controls({ slider, nightButton, playButton, buttons, over, sec, tour, where, set, state }) {
   const row = buttonRow("Views", buttons);
-  const pick = (k, on) => {
-    state.view = k;
+  const pick = (name, on) => {
+    state.view = name;
     state.turn = state.tip = 0;
     state.zoom = 1;
     state.stopAt = 2;
-    if (k !== "whole") state.told = 1;
-    if (k in tour) tour[k] = k === "section" ? 0.16 : 0;
-    if (k === "section") {
+    if (name !== "whole") state.told = 1;
+    if (name in tour) tour[name] = name === "section" ? 0.16 : 0;
+    if (name === "section") {
       state.stopAt = sec.hero;
       if (!on) tour.section = sec.hero;
     }
-    state.playing = on && k !== "court";
-    for (const b of row.children) b.setAttribute("aria-pressed", String(b.dataset.k === k));
-    slider.previousElementSibling.textContent = VIEWS[k][1];
-    slider.nextElementSibling.textContent = VIEWS[k][2];
+    state.playing = on && name !== "court";
+    for (const b of row.children) b.setAttribute("aria-pressed", String(b.dataset.k === name));
+    slider.previousElementSibling.textContent = VIEWS[name][1];
+    slider.nextElementSibling.textContent = VIEWS[name][2];
     set();
   };
   for (const [k, [name]] of Object.entries(VIEWS)) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = name;
-    b.dataset.k = k;
-    b.addEventListener("click", () => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name;
+    button.dataset.k = k;
+    button.addEventListener("click", () => {
       if (k === "whole") state.told = 0;
       pick(k, !calm);
     });
-    row.append(b);
+    row.append(button);
   }
   playButton.hidden = nightButton.hidden = false;
   playButton.addEventListener("click", () => {
@@ -188,40 +188,40 @@ export function turning({ canvas, state }) {
   let close = false,
     pinch = 0; // the wheel scrolls the page until the drawing is pressed
   const down = new Map();
-  canvas.addEventListener("pointerdown", (e) => {
+  canvas.addEventListener("pointerdown", (event) => {
     close = true;
-    down.set(e.pointerId, [e.clientX, e.clientY]);
-    canvas.setPointerCapture(e.pointerId);
+    down.set(event.pointerId, [event.clientX, event.clientY]);
+    canvas.setPointerCapture(event.pointerId);
   });
   for (const k of ["pointerup", "pointercancel"])
-    canvas.addEventListener(k, (e) => {
-      down.delete(e.pointerId);
+    canvas.addEventListener(k, (event) => {
+      down.delete(event.pointerId);
       pinch = 0;
     });
-  canvas.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") close = false;
+  canvas.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") close = false;
   });
-  canvas.addEventListener("pointermove", (e) => {
-    const p = down.get(e.pointerId);
+  canvas.addEventListener("pointermove", (event) => {
+    const p = down.get(event.pointerId);
     if (!p) return;
     if (down.size === 1) {
-      state.turn += (e.clientX - p[0]) * (state.view === "court" ? -0.16 : 0.3);
-      state.tip = Math.max(-42, Math.min(50, state.tip + (e.clientY - p[1]) * 0.2));
+      state.turn += (event.clientX - p[0]) * (state.view === "court" ? -0.16 : 0.3);
+      state.tip = Math.max(-42, Math.min(50, state.tip + (event.clientY - p[1]) * 0.2));
     }
-    down.set(e.pointerId, [e.clientX, e.clientY]);
+    down.set(event.pointerId, [event.clientX, event.clientY]);
     if (down.size === 2) {
       const [a, b] = [...down.values()],
-        d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch) state.zoom = Math.max(0.35, Math.min(1.6, (state.zoom * pinch) / d));
-      pinch = d;
+        long = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) state.zoom = Math.max(0.35, Math.min(1.6, (state.zoom * pinch) / long));
+      pinch = long;
     }
   });
   canvas.addEventListener(
     "wheel",
-    (e) => {
+    (event) => {
       if (!close) return;
-      e.preventDefault();
-      state.zoom = Math.max(0.35, Math.min(1.6, state.zoom * Math.exp(e.deltaY * 0.001)));
+      event.preventDefault();
+      state.zoom = Math.max(0.35, Math.min(1.6, state.zoom * Math.exp(event.deltaY * 0.001)));
     },
     { passive: false },
   );
@@ -234,7 +234,7 @@ export function stages({
   playButton,
   toSun,
   groups,
-  V,
+  SHAPING,
   stone,
   green,
   line,
@@ -250,20 +250,20 @@ export function stages({
   state,
 }) {
   function set() {
-    const u = stone.u,
-      br = ease(0.68, 0.95, state.told) * 0.0 + Math.min(1, Math.max(0, (state.told - 0.68) / 0.26));
-    u.uForm.value = ease(0.12, 0.28, state.told);
-    u.uGap.value = 0.1 + 0.1 * ease(0.26, 0.42, state.told);
-    u.uOpen.value = 0.17 * ease(0.29, 0.4, state.told) + 0.83 * ease(0.41, 0.54, state.told);
-    u.uLift.value = ease(0.54, 0.62, state.told);
-    u.uBreak.value = br * 1.02;
-    V.uCourt.value = ease(0.46, 0.54, state.told);
-    V.uJoin.value = ease(0.58, 0.68, state.told);
+    const uniforms = stone.u,
+      broken = ease(0.68, 0.95, state.told) * 0.0 + Math.min(1, Math.max(0, (state.told - 0.68) / 0.26));
+    uniforms.uForm.value = ease(0.12, 0.28, state.told);
+    uniforms.uGap.value = 0.1 + 0.1 * ease(0.26, 0.42, state.told);
+    uniforms.uOpen.value = 0.17 * ease(0.29, 0.4, state.told) + 0.83 * ease(0.41, 0.54, state.told);
+    uniforms.uLift.value = ease(0.54, 0.62, state.told);
+    uniforms.uBreak.value = broken * 1.02;
+    SHAPING.uCourt.value = ease(0.46, 0.54, state.told);
+    SHAPING.uJoin.value = ease(0.58, 0.68, state.told);
     line.u.uDraw.value = ease(0.57, 0.69, state.told);
     line.u.uGone.value = ease(0.7, 0.84, state.told);
-    V.uTint.value = ease(0.7, 0.88, state.told) * 1.6;
-    U.uDay.value = ease(0.69, 0.79, state.told);
-    U.uFront.value = state.told < 0.7 ? 0 : 30 + 900 * ease(0.7, 0.83, state.told) ** 2;
+    SHAPING.uTint.value = ease(0.7, 0.88, state.told) * 1.6;
+    SHARED.uDay.value = ease(0.69, 0.79, state.told);
+    SHARED.uFront.value = state.told < 0.7 ? 0 : 30 + 900 * ease(0.7, 0.83, state.told) ** 2;
     green.grow.value = ease(0.78, 0.97, state.told);
     folk.u.uGrow.value = town.u.uGrow.value = ease(0.84, 0.99, state.told);
     groups.home.visible = groups.low.visible = state.told > 0.67;
@@ -271,7 +271,7 @@ export function stages({
     groups.site.visible = groups.land.visible = state.told > 0.7;
     groups.court.visible = state.told > 0.46;
     groups.bridge.visible = state.told > 0.58;
-    stone.mesh.visible = br < 1;
+    stone.mesh.visible = broken < 1;
     line.mesh.visible = state.told > 0.56 && state.told < 0.85;
     green.group.visible = state.told > 0.78;
     folk.mesh.visible = state.told > 0.84;
@@ -281,10 +281,10 @@ export function stages({
       toSun(...(state.cutOn ? [338, 40] : [238, 30]));
       aim();
     }
-    U.uCut.value.set(...(state.cutOn ? sec.plane(tour.section) : [0, 0, 0, 99]));
+    SHARED.uCut.value.set(...(state.cutOn ? sec.plane(tour.section) : [0, 0, 0, 99]));
     groups.inn.visible = earth.visible = state.cutOn;
     if (state.cutOn) line.mesh.visible = false;
-    U.uHere.value = 99;
+    SHARED.uHere.value = 99;
     slider.value = where();
     const text = words();
     if (note.textContent !== text) note.textContent = text;

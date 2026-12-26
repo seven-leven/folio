@@ -2,7 +2,7 @@
 import * as T from "three";
 import { reduceMotion } from "../kit/stage.js";
 import { CUT, SHEET, WHOLE } from "./measures.js";
-import { ON } from "./measures.js";
+import { SHEET_UNIT } from "./measures.js";
 
 /** Fits the picture to its figure */
 export function sizes({ slider, renderer, camera, pens, screen, post, place, state }) {
@@ -15,19 +15,19 @@ export function sizes({ slider, renderer, camera, pens, screen, post, place, sta
     camera.updateProjectionMatrix();
     state.high = [Math.max(27.5, (camera.aspect < 1 ? 31 : 34) / camera.aspect), Math.max(12.5, 12 / camera.aspect)];
     place(ease(state.cutAt), 1);
-    const a = renderer.getDrawingBufferSize(new T.Vector2());
+    const drawnSize = renderer.getDrawingBufferSize(new T.Vector2());
     state.rt?.dispose();
     state.mask?.dispose();
-    state.rt = new T.WebGLRenderTarget(a.x, a.y, {
+    state.rt = new T.WebGLRenderTarget(drawnSize.x, drawnSize.y, {
       samples: 4,
-      depthTexture: new T.DepthTexture(a.x, a.y, T.UnsignedIntType),
+      depthTexture: new T.DepthTexture(drawnSize.x, drawnSize.y, T.UnsignedIntType),
     });
-    state.mask = new T.WebGLRenderTarget(a.x, a.y, { samples: 4 });
+    state.mask = new T.WebGLRenderTarget(drawnSize.x, drawnSize.y, { samples: 4 });
     post.uniforms.c.value = state.rt.texture;
     post.uniforms.z.value = state.rt.depthTexture;
     post.uniforms.mk.value = state.mask.texture;
-    post.uniforms.px.value.set(1 / a.x, 1 / a.y);
-    screen.value.copy(a);
+    post.uniforms.px.value.set(1 / drawnSize.x, 1 / drawnSize.y);
+    screen.value.copy(drawnSize);
     post.uniforms.lw.value = dots * Math.max(1.5, Math.min(2.4, w / 480));
     const fat = Math.max(0.8, Math.min(1.25, w / 1000));
     for (const p of pens) p.m.uniforms.wide.value = p.width * fat * dots;
@@ -99,8 +99,8 @@ export function frames({
   supply,
   TURN,
   post,
-  ps,
-  pc,
+  postScene,
+  postCamera,
   HOME,
   FRONT,
   lean,
@@ -112,7 +112,7 @@ export function frames({
 }) {
   let count = 0;
   let cast = -1;
-  function frame(_, dt) {
+  function frame(_now, dt) {
     if (!reduceMotion) time.value += dt;
     const dark = nightButton?.getAttribute("aria-pressed") === "true" ? 1 : 0;
     night.value += (dark - night.value) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 2.2));
@@ -120,26 +120,26 @@ export function frames({
     const before = state.cutAt;
     state.cutAt += (slider.value - state.cutAt) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 4));
     if (Math.abs(slider.value - state.cutAt) < 0.0005) state.cutAt = Number(slider.value);
-    const e = ease(state.cutAt);
+    const eased = ease(state.cutAt);
     if (state.steer) {
-      place(e, reduceMotion ? 1 : 1 - Math.exp(-dt * 7));
+      place(eased, reduceMotion ? 1 : 1 - Math.exp(-dt * 7));
       if (
         before === state.cutAt &&
         Math.abs(sph.radius / state.radius - 1) < 0.001 &&
-        Math.abs(sph.theta - HOME.th * (1 - e)) < 0.002
+        Math.abs(sph.theta - HOME.th * (1 - eased)) < 0.002
       )
         state.steer = false;
     }
     controls.update();
 
-    sliced.value = T.MathUtils.smoothstep(e, 0.25, 0.9);
-    const cut = WHOLE + (CUT - WHOLE) * e;
-    plane.constant = cutZ.value = e < 0.002 ? 400 : cut;
+    sliced.value = T.MathUtils.smoothstep(eased, 0.25, 0.9);
+    const cut = WHOLE + (CUT - WHOLE) * eased;
+    plane.constant = cutZ.value = eased < 0.002 ? 400 : cut;
     for (const [c, a, b] of inks) c.lerpColors(a, b, sliced.value);
     renderer.setClearColor(paper, 1);
     earth.position.set(0, -15.01, cut);
     const ends = across(cut);
-    earth.visible = e >= 0.002 && Boolean(ends);
+    earth.visible = eased >= 0.002 && Boolean(ends);
     if (ends) range.value.set(...ends);
     const aside = Math.abs(sph.theta) + Math.abs(sph.phi - FRONT.ph);
     grow.value = T.MathUtils.smoothstep(sliced.value, 0.55, 1) * (1 - T.MathUtils.smoothstep(aside, 0.12, 0.6));
@@ -157,12 +157,12 @@ export function frames({
     deckPen.material.uniforms.opacity.value = 0.1 + 0.7 * sliced.value;
     innerPen.material.uniforms.opacity.value = 0.1 * (1 - sliced.value);
     truss.material.uniforms.opacity.value = 0.25 + 0.75 * sliced.value;
-    const far = 0.7 * (1 - Math.min(1, e * 4));
+    const far = 0.7 * (1 - Math.min(1, eased * 4));
     next.material.uniforms.opacity.value = far;
     next.visible = far > 0.01;
     for (const m of oldParts) m.material.depthWrite = sliced.value > 0.5;
 
-    const show = T.MathUtils.smoothstep(e, 0.93, 1);
+    const show = T.MathUtils.smoothstep(eased, 0.93, 1);
     sheet.visible = show > 0;
     sheet.position.z = cut;
     parting.slide(parted(time.value));
@@ -173,8 +173,8 @@ export function frames({
     state.drops.visible = aside < 0.2; // the can turns away with whoever holds it
     // seen from the side; it kicks as it knocks the breeze down, and runs down until the next
     const beat = (time.value * TURN) / 6.2832;
-    const p = beat % 1;
-    fan.scale.x = Math.cos(6.2832 * 3 * (0.12 * p + 0.88 * (1 - (1 - p) ** 2.6)));
+    const turned = beat % 1;
+    fan.scale.x = Math.cos(6.2832 * 3 * (0.12 * turned + 0.88 * (1 - (1 - turned) ** 2.6)));
     tankSides.rotation.y = Math.atan2(camera.position.x - TANK_AT[0], camera.position.z - TANK_AT[2]);
     tankSides.visible = cut > TANK_AT[2];
     tankSkin.color.set(0xf1ebbd).lerp(tankWet, sliced.value);
@@ -182,28 +182,29 @@ export function frames({
       for (const m of figures)
         if (!m.userData.flat)
           m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z - cut);
-      const t = time.value;
+      const clock = time.value;
       const now = new Date();
-      exhaust.rotation.z = -t * 3.4;
+      exhaust.rotation.z = -clock * 3.4;
       dozing.forEach((z, i) => {
-        const k = (t * 0.2 + i / 3) % 1;
-        z.position.x = SHEET.x + 541 * ON + 0.3 * k + 0.045 * Math.sin(k * 9 + i);
-        z.position.y = SHEET.y - 728 * ON + 0.72 * k;
+        const k = (clock * 0.2 + i / 3) % 1;
+        z.position.x = SHEET.x + 541 * SHEET_UNIT + 0.3 * k + 0.045 * Math.sin(k * 9 + i);
+        z.position.y = SHEET.y - 728 * SHEET_UNIT + 0.72 * k;
         z.scale.setScalar(
           (0.06 + 0.1 * k) * T.MathUtils.smoothstep(k, 0, 0.12) * (1 - T.MathUtils.smoothstep(k, 0.82, 1)),
         );
-        z.rotation.z = 0.16 * Math.sin(t * 1.3 + i * 2);
+        z.rotation.z = 0.16 * Math.sin(clock * 1.3 + i * 2);
       });
       hands[0].rotation.z = -((now.getHours() % 12) + now.getMinutes() / 60) * 0.5236;
       hands[1].rotation.z = -(now.getMinutes() + now.getSeconds() / 60) * 0.10472;
       planters.forEach((p, i) => {
         p.rotation.y = Math.atan2(camera.position.x - p.position.x, camera.position.z - p.position.z - cut);
-        p.rotation.z = -0.025 - 0.045 * (0.7 + 0.3 * Math.sin(t * 0.43 + i)) * Math.sin(t * (1.75 - i * 0.2) + i * 1.7);
+        p.rotation.z =
+          -0.025 - 0.045 * (0.7 + 0.3 * Math.sin(clock * 0.43 + i)) * Math.sin(clock * (1.75 - i * 0.2) + i * 1.7);
       });
       const threads = cord.geometry.attributes.from.data;
-      string.cord(t, threads.array);
+      string.cord(clock, threads.array);
       threads.needsUpdate = true;
-      string.bulbs(t, bulbs.attributes.position.array);
+      string.bulbs(clock, bulbs.attributes.position.array);
       bulbs.attributes.position.needsUpdate = true;
     }
     for (const [m, op] of shown) {
@@ -250,7 +251,7 @@ export function frames({
     air.dot_.value = (tall * 2) / screen.value.y;
     renderer.setRenderTarget(state.rt);
     renderer.render(scene, camera);
-    if (e < 0.98) {
+    if (eased < 0.98) {
       camera.layers.set(1);
       shape.value = 1;
       renderer.setRenderTarget(state.mask);
@@ -261,9 +262,9 @@ export function frames({
       shape.value = 0;
     }
     if (!reduceMotion || night.value === dark) supply(reduceMotion ? 0 : dt);
-    dusk.set(night.value, camera, sliced.value > 0.6 ? cut : 0, e < 0.002 ? 0 : cut, cart, time.value);
+    dusk.set(night.value, camera, sliced.value > 0.6 ? cut : 0, eased < 0.002 ? 0 : cut, cart, time.value);
     renderer.setRenderTarget(null);
-    renderer.render(ps, pc);
+    renderer.render(postScene, postCamera);
     camera.position.copy(from);
     camera.lookAt(controls.target);
   }

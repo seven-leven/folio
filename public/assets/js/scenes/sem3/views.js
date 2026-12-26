@@ -31,52 +31,52 @@ export function parti({ scene, DAY, steel, skeleton, storeys, needles, wet, slab
 }
 
 /** Where the camera stands along the story, and how far it is cut */
-export function camera({ scene, camera, cut, CUT, cable, needles, L, folk, fill, state }) {
+export function camera({ scene, camera, cut, CUT, cable, needles, siteLeft, folk, fill, state }) {
   const eye = camera.clone(),
     target = new T.Vector3(),
     size = new T.Vector2();
   const place = (all) => {
     const dig = ease(0.86, 0.94, all),
-      s = Math.max(0, (all - 0.71) / 0.15),
-      t = ease(0, 1, s),
+      sliced = Math.max(0, (all - 0.71) / 0.15),
+      turned = ease(0, 1, sliced),
       w = ease(0, 0.17, all),
       tall = camera.aspect < 1,
-      a = -0.12 - w * 0.2 - t * 0.96 + state.yaw,
-      up = 0.07 + w * 0.05 - t * 0.04 + state.pitch,
-      d =
-        (31 + 15 * w + 4 * ease(0.4, 0.55, all) * (tall ? 0 : 1) - t) *
+      yaw = -0.12 - w * 0.2 - turned * 0.96 + state.yaw,
+      up = 0.07 + w * 0.05 - turned * 0.04 + state.pitch,
+      distance =
+        (31 + 15 * w + 4 * ease(0.4, 0.55, all) * (tall ? 0 : 1) - turned) *
         (tall ? 1.36 : 1) *
         (1 - (tall ? 0.33 : 0.54) * dig);
-    scene.fog.near = d + 8;
-    scene.fog.far = d + 95;
+    scene.fog.near = distance + 8;
+    scene.fog.far = distance + 95;
     target.set(
-      t * 0.2,
-      3.4 + w * (tall ? 2.6 : 2.7) + ease(0.4, 0.55, all) * (tall ? 0 : 1.7) + t * (tall ? 0 : 0.4),
-      1 - t,
+      turned * 0.2,
+      3.4 + w * (tall ? 2.6 : 2.7) + ease(0.4, 0.55, all) * (tall ? 0 : 1.7) + turned * (tall ? 0 : 0.4),
+      1 - turned,
     );
     target.y += ((tall ? -0.3 : 0.3) - target.y) * dig;
     target.z += 3.3 * dig;
     camera.position.set(
-      target.x + Math.sin(a) * Math.cos(up) * d,
-      Math.max(0.6, target.y + Math.sin(up) * d),
-      target.z + Math.cos(a) * Math.cos(up) * d,
+      target.x + Math.sin(yaw) * Math.cos(up) * distance,
+      Math.max(0.6, target.y + Math.sin(up) * distance),
+      target.z + Math.cos(yaw) * Math.cos(up) * distance,
     );
     camera.lookAt(target);
     cut.constant =
-      s < 0.004
+      sliced < 0.004
         ? 90
-        : s < 0.45
-          ? T.MathUtils.lerp(27, 0.05 - L, ease(0, 0.45, s))
-          : T.MathUtils.lerp(0.05 - L, 1.62, ease(0.45, 0.9, s));
+        : sliced < 0.45
+          ? T.MathUtils.lerp(27, 0.05 - siteLeft, ease(0, 0.45, sliced))
+          : T.MathUtils.lerp(0.05 - siteLeft, 1.62, ease(0.45, 0.9, sliced));
     CUT.value = cut.constant;
     cable.color
       .set(0x59607a)
       .lerp(
         new T.Color(MAUVE).multiplyScalar(1.12),
-        Math.max(ease(0.6, 0.95, s), ease(0.42, 0.47, all) * (1 - ease(0.6, 0.7, all))),
+        Math.max(ease(0.6, 0.95, sliced), ease(0.42, 0.47, all) * (1 - ease(0.6, 0.7, all))),
       );
-    fill.intensity = (1.5 - 0.7 * state.day) * ease(0.45, 0.9, s);
-    const thick = 0.012 + 0.018 * Math.max(ease(0.6, 0.95, s), ease(0.42, 0.47, all) * (1 - ease(0.6, 0.7, all)));
+    fill.intensity = (1.5 - 0.7 * state.day) * ease(0.45, 0.9, sliced);
+    const thick = 0.012 + 0.018 * Math.max(ease(0.6, 0.95, sliced), ease(0.42, 0.47, all) * (1 - ease(0.6, 0.7, all)));
     for (const n of needles) n.scale.x = n.scale.z = thick;
     for (const f of folk) f.rotation.y = Math.atan2(camera.position.x - f.position.x, camera.position.z - f.position.z);
   };

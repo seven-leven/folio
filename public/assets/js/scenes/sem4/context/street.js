@@ -60,7 +60,7 @@ export function neighbours(fine) {
 }
 
 /** Loose pen work: every line goes over twice and never quite meets its corner. */
-function hand(p, rnd) {
+function hand(board, rnd) {
   const j = (k = 0.03) => (rnd() - 0.5) * k;
   const sketch = (pts, w = 0.014) => {
     for (const k of [0, 1])
@@ -69,11 +69,11 @@ function hand(p, rnd) {
         const l = Math.hypot(c - a, d - b) || 1;
         const [u, v] = [((c - a) / l) * 0.035, ((d - b) / l) * 0.035];
         const mid = [(a + c) / 2 + j(0.04), (b + d) / 2 + j(0.04)];
-        p.curve([[a - u + j(), b - v + j()], mid, [c + u + j(), d + v + j()]], k ? w * 0.5 : w);
+        board.curve([[a - u + j(), b - v + j()], mid, [c + u + j(), d + v + j()]], k ? w * 0.5 : w);
       }
   };
   const shape = (pts, fill, w = 0.013) => {
-    p.line(pts, 0, fill);
+    board.line(pts, 0, fill);
     if (w) sketch([...pts, pts[0]], w);
   };
   const block = (x, y, w, h, fill, pen) =>
@@ -106,12 +106,12 @@ function stones(p, rnd, x0, x1, y0, y1, few) {
 }
 
 /** Pierced blocks, the ones over every door and along every garden wall. */
-function pierced(p, x, y, across, up, size, fill) {
+function pierced(board, x, y, across, up, size, fill) {
   for (let i = 0; i < across; i++)
     for (let k = 0; k < up; k++) {
       const [u, v, s] = [x + i * size, y + k * size, size];
-      p.box(u, v, s, s, fill, 0, 0.006);
-      p.curve(
+      board.box(u, v, s, s, fill, 0, 0.006);
+      board.curve(
         [
           [u + s / 2, v + s * 0.12],
           [u + s * 0.88, v + s / 2],
@@ -125,19 +125,19 @@ function pierced(p, x, y, across, up, size, fill) {
     }
 }
 
-function front(p, plot, rnd) {
+function front(board, plot, rnd) {
   const { x, w, h, kind, wall, trim } = plot;
-  const { j, block, shape, stroke } = hand(p, rnd);
+  const { j, block, shape, stroke } = hand(board, rnd);
   if (kind === "yard") {
     block(x, 0, w, h, wall, 0.014);
-    if (wall === CORAL) stones(p, rnd, x, x + w, 0.05, h - 0.1, 0.15);
+    if (wall === CORAL) stones(board, rnd, x, x + w, 0.05, h - 0.1, 0.15);
     else {
       // plain blockwork with a pierced band
       for (let y = 0.2; y < h - 0.5; y += 0.2) {
         stroke(x, y, x + w, y, 0.005);
         for (let u = x + (Math.round(y / 0.2) % 2 ? 0.2 : 0.4); u < x + w; u += 0.4) stroke(u, y, u, y + 0.2, 0.005);
       }
-      pierced(p, x + 0.15, h - 0.44, Math.floor((w - 0.3) / 0.3), 1, 0.3, WHITE);
+      pierced(board, x + 0.15, h - 0.44, Math.floor((w - 0.3) / 0.3), 1, 0.3, WHITE);
     }
     block(x - 0.03, h - 0.07, w + 0.06, 0.13, trim, 0.012);
     for (const [what, c] of bays(plot)) {
@@ -160,7 +160,7 @@ function front(p, plot, rnd) {
       wall,
       0.015,
     );
-    pierced(p, x + w / 2 - 0.36, h + 0.2, 3, 2, 0.24, WHITE);
+    pierced(board, x + w / 2 - 0.36, h + 0.2, 3, 2, 0.24, WHITE);
   }
   block(x, 0, w, 0.42, trim, 0.01); // the painted skirting
   // render worn off in places, down to the coral
@@ -168,30 +168,30 @@ function front(p, plot, rnd) {
     [0.02, 0.6],
     [w - 0.75, h - 0.6],
   ])
-    stones(p, rnd, x + u, x + u + 0.7, v, v + 0.5, 0.35);
-  for (const [what, c] of bays(plot)) {
+    stones(board, rnd, x + u, x + u + 0.7, v, v + 0.5, 0.35);
+  for (const [what, bayX] of bays(plot)) {
     if (what === "d") {
-      block(c - 0.45, 0, 0.9, 2.05, WHITE, 0.012);
-      block(c - 0.38, 0, 0.76, 1.98, WOOD, 0.012);
-      stroke(c, 0.08, c, 1.92);
+      block(bayX - 0.45, 0, 0.9, 2.05, WHITE, 0.012);
+      block(bayX - 0.38, 0, 0.76, 1.98, WOOD, 0.012);
+      stroke(bayX, 0.08, bayX, 1.92);
       for (const [a, b] of [
         [0.2, 0.7],
         [0.95, 0.8],
       ])
-        for (const s of [-0.31, 0.07]) p.box(c + s, a, 0.24, b, null, 0, 0.006);
-      p.oval(c + 0.06, 0.95, 0.02, 0.02, WHITE, 0.006);
-      block(c - 0.62, 0, 1.24, 0.1, GREY, 0.01);
+        for (const s of [-0.31, 0.07]) board.box(bayX + s, a, 0.24, b, null, 0, 0.006);
+      board.oval(bayX + 0.06, 0.95, 0.02, 0.02, WHITE, 0.006);
+      block(bayX - 0.62, 0, 1.24, 0.1, GREY, 0.01);
     } else {
       // timber shutters, folded back
-      block(c - 0.44, 1, 0.88, 0.94, WHITE, 0.012);
-      stroke(c, 1, c, 1.94, 0.01);
+      block(bayX - 0.44, 1, 0.88, 0.94, WHITE, 0.012);
+      stroke(bayX, 1, bayX, 1.94, 0.01);
       for (const s of [-0.66, 0.44]) {
-        block(c + s, 0.98, 0.22, 0.98, trim === ZINC ? TEAL : trim, 0.011);
-        for (let y = 1.08; y < 1.9; y += 0.09) stroke(c + s + 0.03, y, c + s + 0.19, y, 0.004);
+        block(bayX + s, 0.98, 0.22, 0.98, trim === ZINC ? TEAL : trim, 0.011);
+        for (let y = 1.08; y < 1.9; y += 0.09) stroke(bayX + s + 0.03, y, bayX + s + 0.19, y, 0.004);
       }
-      block(c - 0.5, 0.92, 1, 0.07, WHITE, 0.01);
+      block(bayX - 0.5, 0.92, 1, 0.07, WHITE, 0.01);
     }
-    pierced(p, c - 0.36, 2.12, 3, 1, 0.24, WHITE);
+    pierced(board, bayX - 0.36, 2.12, 3, 1, 0.24, WHITE);
   }
   // rain pipe to the ground, as in the sketch
   block(x + w - 0.13, 0.12, 0.08, h - 0.1, WHITE, 0.008);
@@ -200,8 +200,8 @@ function front(p, plot, rnd) {
     if (Math.sin(u * 2.3 + x) > -0.1) stroke(x + u, h - 0.05, x + u - 0.08 + j(), h - 0.16 - 0.08 * rnd(), 0.005);
 }
 
-function roof(p, { x, w, h, kind, trim }, rnd) {
-  const { shape, stroke, sketch } = hand(p, rnd);
+function roof(board, { x, w, h, kind, trim }, rnd) {
+  const { shape, stroke, sketch } = hand(board, rnd);
   if (kind === "yard") {
     // what grows over the wall
     for (let i = 0; i < 9; i++) {
@@ -212,8 +212,8 @@ function roof(p, { x, w, h, kind, trim }, rnd) {
         const r = s * (0.86 + 0.14 * Math.cos(k * 2.6 + i));
         lump.push([u + r * Math.cos(a), v + r * 0.82 * Math.sin(a)]);
       }
-      p.curve(lump, 0.011, i % 3 ? LEAF : "#bfd6bf");
-      for (let k = 0; k < 5; k++) p.oval(u + s * (rnd() - 0.5), v + s * (rnd() - 0.5), 0.05, 0.028, null, 0.006);
+      board.curve(lump, 0.011, i % 3 ? LEAF : "#bfd6bf");
+      for (let k = 0; k < 5; k++) board.oval(u + s * (rnd() - 0.5), v + s * (rnd() - 0.5), 0.05, 0.028, null, 0.006);
     }
     return;
   }
@@ -225,31 +225,31 @@ function roof(p, { x, w, h, kind, trim }, rnd) {
     }
     return;
   }
-  const [a, b, y] = [x - OVER, x + w + OVER, h - 0.12];
+  const [left, right, y] = [x - OVER, x + w + OVER, h - 0.12];
   shape(
     [
-      [a, y],
-      [b, y],
-      [b, h + RISE],
-      [a, h + RISE],
+      [left, y],
+      [right, y],
+      [right, h + RISE],
+      [left, h + RISE],
     ],
     trim,
     0.014,
   );
-  for (let u = a + 0.12; u < b; u += 0.13) stroke(u, y, u, h + RISE, 0.005);
+  for (let u = left + 0.12; u < right; u += 0.13) stroke(u, y, u, h + RISE, 0.005);
   sketch(
     [
-      [a, y + 0.68],
-      [b, y + 0.68],
+      [left, y + 0.68],
+      [right, y + 0.68],
     ],
     0.007,
   );
   shape(
     [
-      [a, y - 0.09],
-      [b, y - 0.09],
-      [b, y],
-      [a, y],
+      [left, y - 0.09],
+      [right, y - 0.09],
+      [right, y],
+      [left, y],
     ],
     WHITE,
     0.009,
@@ -260,19 +260,19 @@ function roof(p, { x, w, h, kind, trim }, rnd) {
 export function street({ scene, flat, pen, green, blue }) {
   const parts = [];
   const mesh = (corners, faces, colour) => {
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(corners.flat(), 3));
-    g.setIndex(faces.flat());
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.Float32BufferAttribute(corners.flat(), 3));
+    geometry.setIndex(faces.flat());
     const solid = { depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 };
-    const m = new T.Mesh(g, flat(new T.Color(colour).lerp(new T.Color(0xfdfaf2), 0.35), 1, solid));
+    const m = new T.Mesh(geometry, flat(new T.Color(colour).lerp(new T.Color(0xfdfaf2), 0.35), 1, solid));
     m.renderOrder = 0.5;
     scene.add(m);
     parts.push([m.material, 1]);
   };
-  const L = [];
+  const edgeLines = [];
   const fine = [];
   const box = (x0, x1, y1, z0, z1, colour, caps) => {
-    const c = [0, y1].flatMap((y) => [
+    const corners = [0, y1].flatMap((y) => [
       [x0, y, z0],
       [x1, y, z0],
       [x1, y, z1],
@@ -284,8 +284,9 @@ export function street({ scene, flat, pen, green, blue }) {
       [3, 0, 4, 3, 4, 7],
     ]; // prettier-ignore
     if (caps) sides.push([4, 5, 6, 4, 6, 7], [2, 3, 7, 2, 7, 6]);
-    mesh(c, sides, colour);
-    for (let i = 0; i < 4; i++) L.push(...c[i + 4], ...c[((i + 1) % 4) + 4], ...c[i], ...c[i + 4]);
+    mesh(corners, sides, colour);
+    for (let i = 0; i < 4; i++)
+      edgeLines.push(...corners[i + 4], ...corners[((i + 1) % 4) + 4], ...corners[i], ...corners[i + 4]);
   };
   for (const { x, w, h, kind, wall, trim } of PLOTS) {
     if (x < -14 || x > 20) continue;
@@ -297,14 +298,23 @@ export function street({ scene, flat, pen, green, blue }) {
     box(x, x + w, h, BACK, FRONT, wall);
     // two slopes and the ribs down them; `at` places a point by (along the ridge, out from it, height)
     const long = kind === "eaves";
-    const [half, a, b] = long ? [(FRONT - BACK) / 2, x - OVER, x + w + OVER] : [w / 2, BACK - OVER, FRONT + OVER * 0.7];
+    const [half, start, end] = long
+      ? [(FRONT - BACK) / 2, x - OVER, x + w + OVER]
+      : [w / 2, BACK - OVER, FRONT + OVER * 0.7];
     const mid = long ? (FRONT + BACK) / 2 : x + w / 2;
     const at = (t, out, y) => (long ? [t, y, mid + out] : [mid + out, y, t]);
     const top = h + RISE + 0.04;
     const low = h - (RISE * OVER) / half + 0.04;
     const reach = half + OVER;
     mesh(
-      [at(a, 0, top), at(b, 0, top), at(b, reach, low), at(a, reach, low), at(b, -reach, low), at(a, -reach, low)],
+      [
+        at(start, 0, top),
+        at(end, 0, top),
+        at(end, reach, low),
+        at(start, reach, low),
+        at(end, -reach, low),
+        at(start, -reach, low),
+      ],
       [
         [0, 1, 2, 0, 2, 3],
         [0, 1, 4, 0, 4, 5],
@@ -322,15 +332,15 @@ export function street({ scene, flat, pen, green, blue }) {
           [[0, 1, 2]],
           wall,
         ); // prettier-ignore
-    L.push(...at(a, 0, top), ...at(b, 0, top));
+    edgeLines.push(...at(start, 0, top), ...at(end, 0, top));
     for (const s of [-1, 1]) {
-      L.push(...at(a, s * reach, low), ...at(b, s * reach, low));
-      for (const t of [a, b]) L.push(...at(t, 0, top), ...at(t, s * reach, low));
-      for (let t = a + 0.22; t < b - 0.1; t += 0.22) fine.push(...at(t, 0, top), ...at(t, s * reach, low));
+      edgeLines.push(...at(start, s * reach, low), ...at(end, s * reach, low));
+      for (const t of [start, end]) edgeLines.push(...at(t, 0, top), ...at(t, s * reach, low));
+      for (let t = start + 0.22; t < end - 0.1; t += 0.22) fine.push(...at(t, 0, top), ...at(t, s * reach, low));
     }
   }
   // net seats against the walls: a steel frame, a sloping back and the net tied across it
-  const J = [];
+  const railLines = [];
   for (const [x, seats] of [
     [-6.9, 3],
     [1.2, 2],
@@ -339,35 +349,35 @@ export function street({ scene, flat, pen, green, blue }) {
     const [z0, z1] = [-12.8, -12.2];
     const wide = seats * 0.6;
     for (let i = 0; i <= seats; i++) {
-      const u = x - wide / 2 + i * 0.6;
-      J.push(
-        u,
+      const barX = x - wide / 2 + i * 0.6;
+      railLines.push(
+        barX,
         0,
         z1,
-        u,
+        barX,
         0.42,
         z1,
-        u,
+        barX,
         0.42,
         z1,
-        u,
+        barX,
         0.36,
         z0 + 0.12,
-        u,
+        barX,
         0.36,
         z0 + 0.12,
-        u,
+        barX,
         0.95,
         z0,
-        u,
+        barX,
         0,
         z0,
-        u,
+        barX,
         0.95,
         z0,
       ); // prettier-ignore
     }
-    const [a, b] = [x - wide / 2, x + wide / 2];
+    const [left, right] = [x - wide / 2, x + wide / 2];
     for (const [y, z] of [
       [0.42, z1],
       [0.36, z0 + 0.12],
@@ -375,14 +385,14 @@ export function street({ scene, flat, pen, green, blue }) {
       [0.08, z1],
       [0.08, z0],
     ])
-      J.push(a, y, z, b, y, z); // prettier-ignore
-    for (let u = a; u < b - 0.05; u += 0.12)
+      railLines.push(left, y, z, right, y, z); // prettier-ignore
+    for (let u = left; u < right - 0.05; u += 0.12)
       for (const k of [0, 0.12]) {
-        J.push(u + k, 0.42, z1, u + 0.12 - k, 0.36, z0 + 0.12);
-        J.push(u + k, 0.36, z0 + 0.12, u + 0.12 - k, 0.95, z0);
+        railLines.push(u + k, 0.42, z1, u + 0.12 - k, 0.36, z0 + 0.12);
+        railLines.push(u + k, 0.36, z0 + 0.12, u + 0.12 - k, 0.95, z0);
       }
   }
-  const lines = [pen(L, green, 1.1), pen(fine, green, 0.5), pen(J, blue, 0.7)];
+  const lines = [pen(edgeLines, green, 1.1), pen(fine, green, 0.5), pen(railLines, blue, 0.7)];
   parts.push([lines[0].material, 1], [lines[1].material, 0.5], [lines[2].material, 0.9]);
   return parts;
 }

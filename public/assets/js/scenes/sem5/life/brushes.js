@@ -30,7 +30,7 @@ const REEF = [0x8a6f85, 0x6b5274, 0x86506f, 0x5c4250, 0x5f6a62, 0x7d9670, 0x6e72
 /** The top of the sand across the picture. */
 const bed = (x) => -5.72 + 0.34 * Math.sin(x * 0.21 + 0.6) + 0.15 * Math.sin(x * 0.53 + 2) + 0.05 * Math.sin(x * 1.7);
 
-export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR, walks, wake }) {
+export function brushes({ far, sea, card, plan, scene, SHARED, tex, night, rnd, hullR, walks, wake }) {
   const tip = tex("brush", false);
 
   /** Many copies of one tip in one draw. `marks`: at, size, tile, turn, colour, opacity, own number. */
@@ -39,31 +39,31 @@ export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR
     group,
     { vertex, fragment = "", head = "", above = "", order, cut = false, depth = true, heading = false, uniforms = {} },
   ) {
-    const g = new T.InstancedBufferGeometry();
+    const geometry = new T.InstancedBufferGeometry();
     const flat = new T.PlaneGeometry(1, 1, 5, 5);
-    g.setIndex(flat.index);
-    g.setAttribute("position", flat.attributes.position);
-    g.setAttribute("uv", flat.attributes.uv);
+    geometry.setIndex(flat.index);
+    geometry.setAttribute("position", flat.attributes.position);
+    geometry.setAttribute("uv", flat.attributes.uv);
     const fill = (n, f) => new T.InstancedBufferAttribute(new Float32Array(marks.flatMap(f)), n);
     const at = fill(4, (m) => [...m.at, m.turn ?? 0]);
     at.setUsage(T.DynamicDrawUsage);
-    g.setAttribute("at", at);
-    g.setAttribute(
+    geometry.setAttribute("at", at);
+    geometry.setAttribute(
       "size",
       fill(4, (m) => [...m.size, m.tile, m.own ?? 0]),
     );
-    g.setAttribute(
+    geometry.setAttribute(
       "paint",
       fill(4, (m) => [m.colour.r, m.colour.g, m.colour.b, m.op ?? 1]),
     );
     const way = new T.InstancedBufferAttribute(new Float32Array(marks.length * 3).fill(1), 3);
     if (heading) {
       way.setUsage(T.DynamicDrawUsage);
-      g.setAttribute("way", way);
+      geometry.setAttribute("way", way);
     }
-    g.instanceCount = marks.length;
+    geometry.instanceCount = marks.length;
     const mesh = new T.Mesh(
-      g,
+      geometry,
       new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -72,7 +72,7 @@ export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR
         polygonOffset: cut,
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -4,
-        uniforms: { t: U.t, un: U.n, ud: U.d, night, tip: { value: tip }, wake, ...uniforms },
+        uniforms: { t: SHARED.t, un: SHARED.n, ud: SHARED.d, night, tip: { value: tip }, wake, ...uniforms },
         vertexShader: strokeVertex({ heading, above, vertex }),
         fragmentShader: strokeFragment({ head, cut, fragment }),
       }),
@@ -86,19 +86,19 @@ export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR
   // ---- the sea bed: a pale bank behind, and in front the ground cut in section: loose sand, coral
   // rubble, shelly sand, then coral stone, with a pen line between
   const sand = (z, order, far) => {
-    const m = new T.Mesh(
+    const mesh = new T.Mesh(
       new T.PlaneGeometry(150, 14).translate(0, -10.6, 0),
       new T.ShaderMaterial({
         transparent: true,
         depthWrite: !far, // hides what is buried in it
-        uniforms: { t: U.t, water: { value: tex("water") } },
+        uniforms: { t: SHARED.t, water: { value: tex("water") } },
         vertexShader: sandVertex,
         fragmentShader: sandFragment({ far }),
       }),
     );
-    m.position.z = z;
-    m.renderOrder = order;
-    return m;
+    mesh.position.z = z;
+    mesh.renderOrder = order;
+    return mesh;
   };
   const floor = new T.Group();
   sea.add(floor);
@@ -107,12 +107,12 @@ export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR
   // ---- corals along it, in clumps with sand between, swaying, and leaning away as the shark goes by
   const sway = coralSway;
   const reef = [];
-  for (const [n, low, high, sink, pale] of [
+  for (const [count, low, high, sink, pale] of [
     [58, 1.3, 2.5, 0.05, 0.42],
     [86, 0.6, 1.5, 0.45, 0],
   ])
-    for (let i = 0; i < n; i++) {
-      const x = ((i + 0.8 * rnd()) / n - 0.5) * 74;
+    for (let i = 0; i < count; i++) {
+      const x = ((i + 0.8 * rnd()) / count - 0.5) * 74;
       const thick = 0.5 + 0.5 * Math.sin(x * 0.55 + 1.2) * Math.sin(x * 0.23 + (pale ? 2 : 0.4));
       const roll = [rnd(), rnd(), rnd(), rnd()];
       if (roll[0] > 0.25 + thick) continue;
@@ -232,19 +232,19 @@ export function brushes({ far, sea, card, plan, scene, U, tex, night, rnd, hullR
   const lengths = [];
   function walker(curve, into, y, { pace = 0.6, wide = 0.1, colour = 0xf6efdf } = {}) {
     const long = curve.getLength();
-    const n = Math.floor(long / pace);
+    const count = Math.floor(long / pace);
     const who = lengths.push(long) - 1;
-    for (let i = 0; i < n; i++) {
-      const p = curve.getPointAt(i / n);
-      const d = curve.getTangentAt(i / n);
+    for (let i = 0; i < count; i++) {
+      const point = curve.getPointAt(i / count);
+      const along = curve.getTangentAt(i / count);
       const s = i % 2 ? 1 : -1;
       into.push({
-        at: [p.x - d.z * wide * s, y ?? p.y, p.z + d.x * wide * s],
-        turn: Math.atan2(-d.x, -d.z),
+        at: [point.x - along.z * wide * s, y ?? point.y, point.z + along.x * wide * s],
+        turn: Math.atan2(-along.x, -along.z),
         size: [0.31, 0.31],
         tile: FOOT + (i % 2),
         colour: lin(colour),
-        own: who + i / n,
+        own: who + i / count,
       });
     }
   }

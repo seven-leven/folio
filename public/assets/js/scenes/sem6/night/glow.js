@@ -1,27 +1,27 @@
 // Night: every lamp in the building added up once into a block of light (0.5 m cells). A lamp lights its own storey only.
 import * as T from "three";
-export function glow(head, way, B) {
-  const nx = 128,
-    ny = 90,
-    nz = 128,
-    a = new Float32Array(nx * ny * nz),
-    cx = B.x / nx,
-    cy = B.y / ny,
-    cz = B.z / nz;
-  const lamp = (x, floor, z, power, r = 4.6, h = 2.75) => {
+export function glow(head, way, bounds) {
+  const countX = 128,
+    countY = 90,
+    countZ = 128,
+    light = new Float32Array(countX * countY * countZ),
+    cellX = bounds.x / countX,
+    cellY = bounds.y / countY,
+    cellZ = bounds.z / countZ;
+  const lamp = (x, floor, z, power, reach = 4.6, h = 2.75) => {
     if (power <= 0) return;
-    const i0 = Math.max(0, Math.floor((x - r + 32) / cx)),
-      i1 = Math.min(nx - 1, Math.ceil((x + r + 32) / cx)),
-      k0 = Math.max(0, Math.floor((z - r + 32) / cz)),
-      k1 = Math.min(nz - 1, Math.ceil((z + r + 32) / cz)),
-      j0 = Math.max(0, Math.floor((floor - B.y0) / cy)),
-      j1 = Math.min(ny - 1, Math.floor((floor + h - B.y0) / cy));
-    for (let k = k0; k <= k1; k++)
-      for (let i = i0; i <= i1; i++) {
-        const dx = (i + 0.5) * cx - 32 - x,
-          dz = (k + 0.5) * cz - 32 - z,
-          q = 1 - (dx * dx + dz * dz) / (r * r);
-        if (q > 0) for (let j = j0; j <= j1; j++) a[(k * ny + j) * nx + i] += power * q * q;
+    const firstX = Math.max(0, Math.floor((x - reach + 32) / cellX)),
+      lastX = Math.min(countX - 1, Math.ceil((x + reach + 32) / cellX)),
+      firstZ = Math.max(0, Math.floor((z - reach + 32) / cellZ)),
+      lastZ = Math.min(countZ - 1, Math.ceil((z + reach + 32) / cellZ)),
+      firstY = Math.max(0, Math.floor((floor - bounds.y0) / cellY)),
+      lastY = Math.min(countY - 1, Math.floor((floor + h - bounds.y0) / cellY));
+    for (let k = firstZ; k <= lastZ; k++)
+      for (let i = firstX; i <= lastX; i++) {
+        const dx = (i + 0.5) * cellX - 32 - x,
+          dz = (k + 0.5) * cellZ - 32 - z,
+          q = 1 - (dx * dx + dz * dz) / (reach * reach);
+        if (q > 0) for (let j = firstY; j <= lastY; j++) light[(k * countY + j) * countX + i] += power * q * q;
       }
   };
   for (const [x, y, z, p] of head.lamps) lamp(x, y, z, p * 0.8, 3.7);
@@ -29,11 +29,11 @@ export function glow(head, way, B) {
     for (const v of [1.9, 5.9]) {
       const dx = p.at[0] - p.p[0],
         dz = p.at[2] - p.p[2],
-        l = Math.hypot(dx, dz);
+        long = Math.hypot(dx, dz);
       lamp(
-        p.p[0] + (dx / l) * v,
+        p.p[0] + (dx / long) * v,
         p.lv ? p.p[1] - 2.28 : 0,
-        p.p[2] + (dz / l) * v,
+        p.p[2] + (dz / long) * v,
         p.kind === "service" ? 0.4 : 0.95,
         4.6,
         p.lv ? 2.75 : "SE".includes(p.k) ? 4.3 : 2.75,
@@ -74,18 +74,19 @@ export function glow(head, way, B) {
       for (const k of [0.15, 0.5, 0.85])
         lamp(a_[0] + (b_[0] - a_[0]) * k, 0, a_[2] + (b_[2] - a_[2]) * k, 0.07, 4, 2.4);
   lamp(head.funa[0], 0, head.funa[2], 0.55, 7, 5.5);
-  for (let k = 0; k < nz; k++)
-    for (let j = 0; j < ny; j++)
-      for (let i = 0; i < nx; i++)
-        if (!i || !k || i === nx - 1 || k === nz - 1 || j === ny - 1) a[(k * ny + j) * nx + i] = 0; // nothing leaks past the block
-  const o = new Uint8Array(a.length);
-  for (let i = 0; i < a.length; i++) o[i] = Math.min(255, 255 * (1 - Math.exp(-a[i] * 1.15)));
-  const t = new T.Data3DTexture(o, nx, ny, nz);
-  t.format = T.RedFormat;
-  t.type = T.UnsignedByteType;
-  t.minFilter = t.magFilter = T.LinearFilter;
-  t.wrapS = t.wrapT = t.wrapR = T.ClampToEdgeWrapping;
-  t.unpackAlignment = 1;
-  t.needsUpdate = true;
-  return t;
+  for (let k = 0; k < countZ; k++)
+    for (let j = 0; j < countY; j++)
+      for (let i = 0; i < countX; i++)
+        if (!i || !k || i === countX - 1 || k === countZ - 1 || j === countY - 1)
+          light[(k * countY + j) * countX + i] = 0; // nothing leaks past the block
+  const bytes = new Uint8Array(light.length);
+  for (let i = 0; i < light.length; i++) bytes[i] = Math.min(255, 255 * (1 - Math.exp(-light[i] * 1.15)));
+  const texture = new T.Data3DTexture(bytes, countX, countY, countZ);
+  texture.format = T.RedFormat;
+  texture.type = T.UnsignedByteType;
+  texture.minFilter = texture.magFilter = T.LinearFilter;
+  texture.wrapS = texture.wrapT = texture.wrapR = T.ClampToEdgeWrapping;
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  return texture;
 }

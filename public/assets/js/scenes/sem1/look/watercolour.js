@@ -33,7 +33,7 @@ const PALETTE = [
 
 export function createLook({ renderer, scene, camera, model, ground, planes, box, span, core }) {
   const meshes = [];
-  model.traverse((o) => o.isMesh && meshes.push(o));
+  model.traverse((child) => child.isMesh && meshes.push(child));
   const paintOf = (m) => PALETTE.find(([match]) => match.test(m.name));
 
   // --- The geometry pass: direction, material number and 1 / distance -------------------

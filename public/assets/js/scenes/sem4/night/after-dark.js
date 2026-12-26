@@ -39,7 +39,7 @@ const EMBER = LAMPS.findIndex((l) => l[3].warm);
 
 /** Uniforms and shader text for the print: paint(k) is its last step. */
 export function afterDark() {
-  const v = (i) => LAMPS.map((l) => new T.Vector3(...l[i]));
+  const lampEnds = (i) => LAMPS.map((l) => new T.Vector3(...l[i]));
   const uniforms = {
     night: { value: 0 },
     back: { value: new T.Matrix4() }, // from the screen to metres
@@ -47,10 +47,10 @@ export function afterDark() {
     slice: { value: 0 },
     face: { value: 0 }, // where the ground is cut
     beam: { value: new T.Vector4(0, 0, 1, 0) }, // the buggy: where its lamps are, which way they point
-    place: { value: v(0) },
+    place: { value: lampEnds(0) },
     home: { value: LIT.map((l) => new T.Vector4(...l)) }, // windows across the road
-    low: { value: v(1) },
-    high: { value: v(2) },
+    low: { value: lampEnds(1) },
+    high: { value: lampEnds(2) },
     kind: { value: LAMPS.map(([, , , o]) => new T.Vector4(o.reach, o.strength, o.turned ?? 0, o.sheet ?? 0)) },
   };
   const glsl = afterDarkLight({ LAMPS, LIT, TURNED, EMBER });
@@ -59,7 +59,7 @@ export function afterDark() {
     uniforms,
     glsl,
     /** Once a frame, before the print: how dark, the camera, the cut for the section's lamps and for the ground (0 for none), the buggy, the seconds. */
-    set(dark, cam, slice, face, cart, t) {
+    set(dark, cam, slice, face, cart, time) {
       uniforms.night.value = dark;
       if (dark < 0.001) return;
       cam.updateMatrixWorld();
@@ -67,14 +67,14 @@ export function afterDark() {
       uniforms.eye.value.copy(cam.position);
       uniforms.slice.value = slice;
       uniforms.face.value = face;
-      const a = cart.rotation.y;
+      const yaw = cart.rotation.y;
       uniforms.beam.value.set(
-        cart.position.x + 1.1 * Math.cos(a),
-        cart.position.z - 1.1 * Math.sin(a),
-        Math.cos(a),
-        -Math.sin(a),
+        cart.position.x + 1.1 * Math.cos(yaw),
+        cart.position.z - 1.1 * Math.sin(yaw),
+        Math.cos(yaw),
+        -Math.sin(yaw),
       ); // prettier-ignore
-      uniforms.kind.value[EMBER].y = 0.9 + 0.12 * Math.sin(t * 7.3) * Math.sin(t * 4.1 + 1);
+      uniforms.kind.value[EMBER].y = 0.9 + 0.12 * Math.sin(time * 7.3) * Math.sin(time * 4.1 + 1);
     },
   };
 }

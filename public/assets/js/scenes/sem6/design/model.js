@@ -17,20 +17,21 @@ export async function loadHouse(name, say) {
         v = ((v + (low[k] | (low[k + verts * 3] << 8))) << 16) >> 16;
         pos[i * 3 + c] = v / scale;
       }
-    const n = tris * 3;
-    const b = new Uint8Array(pack, start + at + verts * 6, n * 4);
-    const word = (k) => b[k] | (b[k + n] << 8) | (b[k + n * 2] << 16) | (b[k + n * 3] << 24);
-    const tri = new Uint32Array(n);
+    const count = tris * 3;
+    const bytes = new Uint8Array(pack, start + at + verts * 6, count * 4);
+    const word = (k) =>
+      bytes[k] | (bytes[k + count] << 8) | (bytes[k + count * 2] << 16) | (bytes[k + count * 3] << 24);
+    const tri = new Uint32Array(count);
     for (let i = 0, first = 0; i < tris; i++) {
       first += word(i);
       tri[i * 3] = first;
       tri[i * 3 + 1] = first + word(tris + i);
       tri[i * 3 + 2] = first + word(tris * 2 + i);
     }
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.BufferAttribute(pos, 3));
-    g.setIndex(new T.BufferAttribute(tri, 1));
-    return g;
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute("position", new T.BufferAttribute(pos, 3));
+    geometry.setIndex(new T.BufferAttribute(tri, 1));
+    return geometry;
   };
   return { head, walk, part };
 }

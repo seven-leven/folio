@@ -4,8 +4,8 @@ import { clay } from "./design/clay.js";
 
 /** The building, storey by storey */
 export function house({ head, way, part, scene }) {
-  const { G: groups, V, floor } = building(scene, head, way, part);
-  return { groups, V, floor };
+  const { G: groups, SHAPING, floor } = building(scene, head, way, part);
+  return { groups, SHAPING, floor };
 }
 
 /** The artwork the building breaks out of */

@@ -10,10 +10,10 @@ const bend = (m, uniforms, code) => {
   m.geometry = new T.PlaneGeometry(m.geometry.parameters.width, m.geometry.parameters.height, 32, 24);
   const { width, height } = m.geometry.parameters;
   const { onBeforeCompile, customProgramCacheKey } = m.material;
-  m.material.onBeforeCompile = (o) => {
-    onBeforeCompile.call(m.material, o);
-    Object.assign(o.uniforms, uniforms, { full: { value: new T.Vector2(width, height) } });
-    o.vertexShader = `uniform float beat,late,power;uniform vec2 full;\n${o.vertexShader}`.replace(
+  m.material.onBeforeCompile = (shader) => {
+    onBeforeCompile.call(m.material, shader);
+    Object.assign(shader.uniforms, uniforms, { full: { value: new T.Vector2(width, height) } });
+    shader.vertexShader = `uniform float beat,late,power;uniform vec2 full;\n${shader.vertexShader}`.replace(
       "#include <begin_vertex>",
       `#include <begin_vertex>\n{${code}}`,
     );
@@ -22,31 +22,31 @@ const bend = (m, uniforms, code) => {
 };
 
 export function cranes(flying, standing) {
-  const u = { beat: { value: 1 }, late: { value: 1 }, power: { value: 0 } };
+  const uniforms = { beat: { value: 1 }, late: { value: 1 }, power: { value: 0 } };
   // in the drawing the beak is on the left, the legs trail right, and both wings rise from the back
-  bend(flying, u, wingBeat);
+  bend(flying, uniforms, wingBeat);
   const w = { beat: { value: 0 }, late: { value: 0 }, power: { value: 0 } };
   const lean = craneLean;
   for (const m of standing) bend(m, w, lean);
   // down faster than up, like a real stroke
   const stroke = (a) => Math.cos(a + 0.35 * Math.sin(a));
 
-  return (t) => {
+  return (time) => {
     // a run of beats, then a glide on wings held just above level
-    const glide = T.MathUtils.smoothstep(Math.sin(t * 0.42 + 3.4), 0.55, 0.9);
-    const a = t * 5.6;
-    const pose = (v) => T.MathUtils.lerp(0.18 + 0.8 * v, 0.5 + 0.03 * Math.sin(t * 2.1), glide);
-    u.beat.value = pose(stroke(a));
-    u.late.value = pose(stroke(a - 0.75));
-    const push = Math.sin(a) * (1 - glide);
-    u.power.value = push;
-    const run = t * 1.15 + 14;
+    const glide = T.MathUtils.smoothstep(Math.sin(time * 0.42 + 3.4), 0.55, 0.9);
+    const beatAngle = time * 5.6;
+    const pose = (v) => T.MathUtils.lerp(0.18 + 0.8 * v, 0.5 + 0.03 * Math.sin(time * 2.1), glide);
+    uniforms.beat.value = pose(stroke(beatAngle));
+    uniforms.late.value = pose(stroke(beatAngle - 0.75));
+    const push = Math.sin(beatAngle) * (1 - glide);
+    uniforms.power.value = push;
+    const run = time * 1.15 + 14;
     flying.position.x = (run % 60) - 30;
-    flying.position.y = 9.5 + 0.7 * Math.sin(t * 0.23) + 0.13 * push - 0.35 * glide;
-    flying.rotation.z = 0.1 * Math.cos(t * 0.23) - 0.05 * glide + 0.02 * push;
+    flying.position.y = 9.5 + 0.7 * Math.sin(time * 0.23) + 0.13 * push - 0.35 * glide;
+    flying.rotation.z = 0.1 * Math.cos(time * 0.23) - 0.05 * glide + 0.02 * push;
 
-    const dip = T.MathUtils.smoothstep(Math.sin(t * 0.33), 0.86, 0.97);
-    w.beat.value = 0.035 * Math.sin(t * 0.7) + 0.02 * Math.sin(t * 1.9) - 0.1 * dip;
-    w.late.value = 0.012 * Math.sin(t * 1.4) + 0.1 * dip;
+    const dip = T.MathUtils.smoothstep(Math.sin(time * 0.33), 0.86, 0.97);
+    w.beat.value = 0.035 * Math.sin(time * 0.7) + 0.02 * Math.sin(time * 1.9) - 0.1 * dip;
+    w.late.value = 0.012 * Math.sin(time * 1.4) + 0.1 * dip;
   };
 }

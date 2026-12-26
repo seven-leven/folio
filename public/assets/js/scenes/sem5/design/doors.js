@@ -8,7 +8,7 @@ import * as T from "three";
 import { doorOpening, glassVertex, glassFragment, curtainVertex, curtainFragment } from "../shaders/doors.js";
 
 // the opening, measured from the model: the middle of its wall is an arc of radius R, centred OUT from the axis
-const R = 1.015;
+const RADIUS = 1.015;
 const OUT = 4.955;
 const HALF = 0.755; // half the opening, in radians round the arc
 const [SILL, HEAD] = [6.02, 7.9];
@@ -20,22 +20,22 @@ export const OPENING = doorOpening({ HEAD, TOP, OUT, HALF });
 
 // a curved bar or pane between two angles
 function curve(r0, r1, a0, a1, y0, y1) {
-  const s = new T.Shape();
+  const shape = new T.Shape();
   // the shape is laid flat afterwards, which turns its y into -z
-  s.absarc(0, 0, r1, a0 - Math.PI / 2, a1 - Math.PI / 2, false);
-  s.absarc(0, 0, r0, a1 - Math.PI / 2, a0 - Math.PI / 2, true);
-  const g = new T.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false, curveSegments: 14 });
-  g.rotateX(-Math.PI / 2);
-  g.translate(0, y0, 0);
-  return g;
+  shape.absarc(0, 0, r1, a0 - Math.PI / 2, a1 - Math.PI / 2, false);
+  shape.absarc(0, 0, r0, a1 - Math.PI / 2, a0 - Math.PI / 2, true);
+  const geometry = new T.ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false, curveSegments: 14 });
+  geometry.rotateX(-Math.PI / 2);
+  geometry.translate(0, y0, 0);
+  return geometry;
 }
 
-export function doors({ house, solid, timber, slats, steel, U }) {
+export function doors({ house, solid, timber, slats, steel, SHARED }) {
   const glass = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
-    uniforms: { un: U.n, ud: U.d, night: U.night },
+    uniforms: { un: SHARED.n, ud: SHARED.d, night: SHARED.night },
     vertexShader: glassVertex,
     // a cool wash, with the two slanting strokes a hand puts on glass
     fragmentShader: glassFragment,
@@ -45,7 +45,7 @@ export function doors({ house, solid, timber, slats, steel, U }) {
     new T.ShaderMaterial({
       transparent: true,
       side: T.DoubleSide,
-      uniforms: { un: U.n, ud: U.d, t: U.t, open, seed: { value: seed } },
+      uniforms: { un: SHARED.n, ud: SHARED.d, t: SHARED.t, open, seed: { value: seed } },
       vertexShader: curtainVertex,
       fragmentShader: curtainFragment,
     });
@@ -54,23 +54,32 @@ export function doors({ house, solid, timber, slats, steel, U }) {
     room.rotation.y = (i * 2 * Math.PI) / 3;
     if (i === 0) room.scale.x = -1; // so its curtain is on the half the section keeps
     house.add(room);
-    const leaf = (r, a0, a1) => {
-      const g = new T.Group();
-      g.position.z = OUT;
-      room.add(g);
-      const bar = (...at) => solid(curve(r - 0.02, r + 0.02, ...at), timber, g);
-      const w = 0.05 / R;
-      bar(a0, a0 + w, SILL, HEAD);
-      bar(a1 - w, a1, SILL, HEAD);
-      bar(a0 + w, a1 - w, SILL, SILL + 0.08);
-      bar(a0 + w, a1 - w, HEAD - 0.06, HEAD);
-      const pane = new T.CylinderGeometry(r, r, HEAD - SILL - 0.14, 14, 1, true, a0 + w, a1 - a0 - 2 * w);
-      const m = new T.Mesh(pane.translate(0, (SILL + HEAD + 0.02) / 2, 0), glass);
-      m.renderOrder = 4;
-      g.add(m);
-      return g;
+    const leaf = (radius, from, until) => {
+      const leafGroup = new T.Group();
+      leafGroup.position.z = OUT;
+      room.add(leafGroup);
+      const bar = (...at) => solid(curve(radius - 0.02, radius + 0.02, ...at), timber, leafGroup);
+      const w = 0.05 / RADIUS;
+      bar(from, from + w, SILL, HEAD);
+      bar(until - w, until, SILL, HEAD);
+      bar(from + w, until - w, SILL, SILL + 0.08);
+      bar(from + w, until - w, HEAD - 0.06, HEAD);
+      const pane = new T.CylinderGeometry(
+        radius,
+        radius,
+        HEAD - SILL - 0.14,
+        14,
+        1,
+        true,
+        from + w,
+        until - from - 2 * w,
+      );
+      const glassPane = new T.Mesh(pane.translate(0, (SILL + HEAD + 0.02) / 2, 0), glass);
+      glassPane.renderOrder = 4;
+      leafGroup.add(glassPane);
+      return leafGroup;
     };
-    leaf(R + 0.024, -HALF, LAP);
+    leaf(RADIUS + 0.024, -HALF, LAP);
     // over the door, as in detail 3: flat timber louvres standing out past both faces of the wall, between the
     // steel over the door's head and the ring beam under the roof, on slim rods
     const over = new T.Group();
@@ -86,17 +95,26 @@ export function doors({ house, solid, timber, slats, steel, U }) {
       solid(curve(0.9, 1.165, 0.045 - HALF, HALF - 0.045, y, y + 0.02), slats, over);
     for (const a of [-0.38, 0, 0.38]) {
       const rod = new T.CylinderGeometry(0.011, 0.011, TOP - HEAD - 0.17, 8);
-      solid(rod.translate(Math.sin(a) * R, (TOP + HEAD - 0.05) / 2, Math.cos(a) * R), steel, over);
+      solid(rod.translate(Math.sin(a) * RADIUS, (TOP + HEAD - 0.05) / 2, Math.cos(a) * RADIUS), steel, over);
     }
     for (const m of over.children) m.layers.enable(1); // in the white outline, like the wall it replaces
     const open = { value: 0 };
-    const drape = new T.CylinderGeometry(R - 0.13, R - 0.13, HEAD - SILL - 0.08, 72, 28, true, 0.02, HALF - 0.02);
+    const drape = new T.CylinderGeometry(
+      RADIUS - 0.13,
+      RADIUS - 0.13,
+      HEAD - SILL - 0.08,
+      72,
+      28,
+      true,
+      0.02,
+      HALF - 0.02,
+    );
     const cloth = new T.Mesh(drape.translate(0, (SILL + HEAD) / 2 + 0.02, 0), linen(open, i * 2.4));
     cloth.position.z = OUT; // the shader bends it round its own origin, the centre of the arc
     cloth.renderOrder = 3;
     cloth.frustumCulled = false;
     room.add(cloth);
-    return { g: leaf(R - 0.024, -LAP, HALF), wind: open, at: [5, 16.5, 10][i] };
+    return { g: leaf(RADIUS - 0.024, -LAP, HALF), wind: open, at: [5, 16.5, 10][i] };
   });
   return (t) => {
     for (const { g, wind, at } of leaves) {

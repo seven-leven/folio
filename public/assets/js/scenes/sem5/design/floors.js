@@ -15,24 +15,24 @@ const UNDER = [2.7715, 5.8465, 5.8715];
 const OVER = [2.8715, 5.9465, 5.9715];
 
 /** Clears the model's floors: a stray face on the deck, joists that ran along the boards, and the filler upstairs. */
-export function clearDeck(g) {
-  const p = g.attributes.position;
-  const old = g.index.array;
+export function clearDeck(geometry) {
+  const positions = geometry.attributes.position;
+  const old = geometry.index.array;
   // the ground deck's slab, its joists and the landing stage: deck.js lays them again
   const slab = new Set();
-  for (const m of members(g)) {
+  for (const m of members(geometry)) {
     let [low, high, wide] = [99, -99, 0];
     for (const i of m) {
-      low = Math.min(low, p.getY(i));
-      high = Math.max(high, p.getY(i));
-      wide = Math.max(wide, Math.hypot(p.getX(i), p.getZ(i)));
+      low = Math.min(low, positions.getY(i));
+      high = Math.max(high, positions.getY(i));
+      wide = Math.max(wide, Math.hypot(positions.getX(i), positions.getZ(i)));
     }
     if (low > -0.305 && high < 0.002 && wide > 6.3) for (const i of m) slab.add(i);
   }
   const keep = [];
   for (let i = 0; i < old.length; i += 3) {
     if (slab.has(old[i])) continue;
-    const v = [0, 1, 2].map((k) => new T.Vector3().fromBufferAttribute(p, old[i + k]));
+    const v = [0, 1, 2].map((k) => new T.Vector3().fromBufferAttribute(positions, old[i + k]));
     const y = v.map((q) => q.y);
     const x = v.map((q) => q.x);
     const [low, high] = [Math.min(...y), Math.max(...y)];
@@ -44,7 +44,7 @@ export function clearDeck(g) {
     const filler = down ? flat(UNDER) : flat(OVER);
     if (!stray && !joist && !filler) keep.push(old[i], old[i + 1], old[i + 2]);
   }
-  g.setIndex(keep);
+  geometry.setIndex(keep);
 }
 
 // the stretches of a line at z that lie on a floor made of discs, less the holes in it
@@ -72,9 +72,9 @@ export function floors({ house, solid, timber }) {
   const joist = (x0, x1, z, y0, y1, w = 0.045) =>
     put(new T.BoxGeometry(x1 - x0, y1 - y0, w).translate((x0 + x1) / 2, (y0 + y1) / 2, z));
   const ring = (r, y0, y1, w = 0.07) => {
-    const s = new T.Shape().absarc(0, 0, r + w / 2, 0, Math.PI * 2, false);
-    s.holes.push(new T.Path().absarc(0, 0, r - w / 2, 0, Math.PI * 2, true));
-    const g = new T.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false, curveSegments: 40 });
+    const shape = new T.Shape().absarc(0, 0, r + w / 2, 0, Math.PI * 2, false);
+    shape.holes.push(new T.Path().absarc(0, 0, r - w / 2, 0, Math.PI * 2, true));
+    const g = new T.ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false, curveSegments: 40 });
     put(g.rotateX(-Math.PI / 2).translate(0, y0, 0));
   };
   // a joist round the edge of each disc, where that edge is open
@@ -125,17 +125,17 @@ export function floors({ house, solid, timber }) {
     put(new T.BoxGeometry(4.25, 0.082, 0.1).translate(2.6, 5.779, 0).rotateY(a));
   }
 
-  const g = new T.BufferGeometry();
+  const geometry = new T.BufferGeometry();
   for (const [name, size] of [
     ["position", 3],
     ["normal", 3],
   ])
-    g.setAttribute(
+    geometry.setAttribute(
       name,
       new T.Float32BufferAttribute(
         parts.flatMap((q) => [...q.attributes[name].array]),
         size,
       ),
     );
-  return solid(g, timber, house);
+  return solid(geometry, timber, house);
 }

@@ -22,7 +22,7 @@ export async function loadModel(name, say) {
       const three = [tri[i], tri[i + 1], tri[i + 2]];
       if (!keep || keep(three.reduce((s, v) => s + col[1][v], 0) / 3 / head.scale)) used.push(...three);
     }
-    const g = new T.BufferGeometry();
+    const geometry = new T.BufferGeometry();
     const put = (key, columns, by) => {
       const a = new Float32Array(used.length * columns.length);
       used.forEach((v, i) => {
@@ -30,17 +30,17 @@ export async function loadModel(name, say) {
           a[i * columns.length + k] = c === null ? 0 : col[c][v] * by[k];
         });
       });
-      g.setAttribute(key, new T.BufferAttribute(a, columns.length));
+      geometry.setAttribute(key, new T.BufferAttribute(a, columns.length));
     };
-    const m = 1 / head.scale;
-    const n = 1 / 127;
-    put("position", [0, 1, 2], [-m, m, -m]);
-    put("normal", [3, 4, 5], [-n, n, -n]);
-    put("q", [6, 7], [m, m]);
+    const metres = 1 / head.scale;
+    const unit = 1 / 127;
+    put("position", [0, 1, 2], [-metres, metres, -metres]);
+    put("normal", [3, 4, 5], [-unit, unit, -unit]);
+    put("q", [6, 7], [metres, metres]);
     put("id", [8], [1]);
     put("uv", [null, null], []);
     put("rng", [null, null, null, null], []);
     put("rnx", [null, null], []);
-    return g;
+    return geometry;
   };
 }

@@ -1,6 +1,6 @@
 // People, children's art, trees and clouds, all drawn here in code. Twelve frames each, so everyone loops.
 import { steady } from "../../kit/chance.js";
-export const FR = 12,
+export const FRAMES = 12,
   CELL = 176;
 const canvas = (w, h) => {
   const c = document.createElement("canvas");
@@ -253,25 +253,25 @@ export const ROW = Object.fromEntries(Object.keys(POSES).map((k, i) => [k, i])),
   KIDS = Object.keys(POSES).length;
 export function people() {
   rnd = steady(1716758050);
-  const [c, x] = canvas(FR * CELL, KIDS * 2 * CELL);
+  const [page, x] = canvas(FRAMES * CELL, KIDS * 2 * CELL);
   Object.values(POSES).forEach((pose, i) => {
     for (const kid of [0, 1])
-      for (let f = 0; f < FR; f++) {
+      for (let frameNo = 0; frameNo < FRAMES; frameNo++) {
         x.save();
         x.beginPath();
-        x.rect(f * CELL, (i + kid * KIDS) * CELL, CELL, CELL);
+        x.rect(frameNo * CELL, (i + kid * KIDS) * CELL, CELL, CELL);
         x.clip();
-        x.translate((f + 0.5) * CELL, (i + kid * KIDS + 0.965) * CELL);
-        const S = CELL / 1.22;
-        x.scale(S, -S);
+        x.translate((frameNo + 0.5) * CELL, (i + kid * KIDS + 0.965) * CELL);
+        const METRE = CELL / 1.22;
+        x.scale(METRE, -METRE);
         x.lineCap = x.lineJoin = "round";
-        const p = pose(f / FR),
-          W = kid ? 0.062 : 0.05,
-          O = 0.02,
+        const joints = pose(frameNo / FRAMES),
+          limbWide = kid ? 0.062 : 0.05,
+          OUTLINE = 0.02,
           j = () => (rnd() - 0.5) * 0.007,
           limb = (pts, w) => {
             for (const [col, ww] of [
-              [INK, w + O * 1.7],
+              [INK, w + OUTLINE * 1.7],
               [PAPER, w],
             ]) {
               x.strokeStyle = col;
@@ -281,11 +281,11 @@ export function people() {
               x.stroke();
             }
           };
-        const L = kid ? [0.23, 0.23, 0.15, 0.15] : [0.25, 0.25, 0.17, 0.17],
-          hip = p.hip,
-          neck = kid ? [p.neck[0], p.neck[1] - 0.03] : p.neck,
-          sh = [neck[0] + (hip[0] - neck[0]) * 0.1, neck[1] + (hip[1] - neck[1]) * 0.1],
-          side = p.flip ? -1 : 1;
+        const bones = kid ? [0.23, 0.23, 0.15, 0.15] : [0.25, 0.25, 0.17, 0.17],
+          hip = joints.hip,
+          neck = kid ? [joints.neck[0], joints.neck[1] - 0.03] : joints.neck,
+          shoulder = [neck[0] + (hip[0] - neck[0]) * 0.1, neck[1] + (hip[1] - neck[1]) * 0.1],
+          side = joints.flip ? -1 : 1;
         x.strokeStyle = INK;
         x.lineWidth = 0.011;
         for (let k = 0; k < 5; k++) {
@@ -295,8 +295,8 @@ export function people() {
           x.stroke();
         }
         const leg = (q) => {
-            const l = knee(hip, q, L[0], L[1], side);
-            limb(l, W);
+            const l = knee(hip, q, bones[0], bones[1], side);
+            limb(l, limbWide);
             x.strokeStyle = INK;
             x.lineWidth = 0.034;
             x.beginPath();
@@ -304,56 +304,59 @@ export function people() {
             x.lineTo(l[2][0] + 0.045, l[2][1] + 0.01);
             x.stroke();
           },
-          arm = (q) => limb(knee(sh, q, L[2], L[3], -1), W * 0.72);
-        arm(p.hands[0]);
-        leg(p.feet[0]);
-        leg(p.feet[1]);
+          arm = (q) => limb(knee(shoulder, q, bones[2], bones[3], -1), limbWide * 0.72);
+        arm(joints.hands[0]);
+        leg(joints.feet[0]);
+        leg(joints.feet[1]);
         const dx = neck[0] - hip[0],
           dy = neck[1] - hip[1],
-          l = Math.hypot(dx, dy),
-          nx = -dy / l,
-          ny = dx / l,
-          a = kid ? 0.07 : 0.065,
-          b = kid ? 0.1 : 0.068;
+          long = Math.hypot(dx, dy),
+          normalX = -dy / long,
+          normalY = dx / long,
+          chestHalf = kid ? 0.07 : 0.065,
+          hipHalf = kid ? 0.1 : 0.068;
         x.beginPath();
-        x.moveTo(neck[0] + nx * a * 0.75, neck[1] + ny * a * 0.75);
+        x.moveTo(neck[0] + normalX * chestHalf * 0.75, neck[1] + normalY * chestHalf * 0.75);
         x.quadraticCurveTo(
-          neck[0] + nx * a * 1.3 - dx * 0.4,
-          neck[1] + ny * a * 1.3 - dy * 0.4,
-          hip[0] + nx * b - dx * 0.1,
-          hip[1] + ny * b - dy * 0.1,
+          neck[0] + normalX * chestHalf * 1.3 - dx * 0.4,
+          neck[1] + normalY * chestHalf * 1.3 - dy * 0.4,
+          hip[0] + normalX * hipHalf - dx * 0.1,
+          hip[1] + normalY * hipHalf - dy * 0.1,
         );
-        x.lineTo(hip[0] - nx * b - dx * 0.1, hip[1] - ny * b - dy * 0.1);
+        x.lineTo(hip[0] - normalX * hipHalf - dx * 0.1, hip[1] - normalY * hipHalf - dy * 0.1);
         x.quadraticCurveTo(
-          neck[0] - nx * a * 1.3 - dx * 0.4,
-          neck[1] - ny * a * 1.3 - dy * 0.4,
-          neck[0] - nx * a * 0.75,
-          neck[1] - ny * a * 0.75,
+          neck[0] - normalX * chestHalf * 1.3 - dx * 0.4,
+          neck[1] - normalY * chestHalf * 1.3 - dy * 0.4,
+          neck[0] - normalX * chestHalf * 0.75,
+          neck[1] - normalY * chestHalf * 0.75,
         );
         x.closePath();
         x.fillStyle = PAPER;
         x.fill();
         x.strokeStyle = INK;
-        x.lineWidth = O;
+        x.lineWidth = OUTLINE;
         x.stroke();
         x.lineWidth = 0.008;
         for (let k = 1; k < 6; k++) {
           const t = k / 6;
           x.beginPath();
-          x.moveTo(hip[0] + dx * t - nx * b * 0.75, hip[1] + dy * t - ny * b * 0.75);
-          x.lineTo(hip[0] + dx * (t + 0.09) - nx * b * 0.05, hip[1] + dy * (t + 0.09) - ny * b * 0.05);
+          x.moveTo(hip[0] + dx * t - normalX * hipHalf * 0.75, hip[1] + dy * t - normalY * hipHalf * 0.75);
+          x.lineTo(
+            hip[0] + dx * (t + 0.09) - normalX * hipHalf * 0.05,
+            hip[1] + dy * (t + 0.09) - normalY * hipHalf * 0.05,
+          );
           x.stroke();
         }
-        arm(p.hands[1]);
-        if (p.brush) {
-          const h = p.hands[1];
+        arm(joints.hands[1]);
+        if (joints.brush) {
+          const h = joints.hands[1];
           x.lineWidth = 0.016;
           x.beginPath();
-          x.moveTo(h[0] - 0.03, h[1] - 0.03 * p.brush);
-          x.lineTo(h[0] + 0.075, h[1] + 0.06 * p.brush);
+          x.moveTo(h[0] - 0.03, h[1] - 0.03 * joints.brush);
+          x.lineTo(h[0] + 0.075, h[1] + 0.06 * joints.brush);
           x.stroke();
         }
-        if (p.card) {
+        if (joints.card) {
           x.fillStyle = PAPER;
           x.lineWidth = 0.014;
           x.beginPath();
@@ -361,30 +364,30 @@ export function people() {
           x.fill();
           x.stroke();
         }
-        const r = kid ? 0.1 : 0.07,
-          n = p.nod || 0,
-          ux = dx / l,
-          uy = dy / l,
-          hx = neck[0] + ux * (r + 0.025) + n * 0.09,
-          hy = neck[1] + uy * (r + 0.025) - Math.abs(n) * 0.03;
+        const headRadius = kid ? 0.1 : 0.07,
+          nod = joints.nod || 0,
+          alongX = dx / long,
+          alongY = dy / long,
+          headX = neck[0] + alongX * (headRadius + 0.025) + nod * 0.09,
+          headY = neck[1] + alongY * (headRadius + 0.025) - Math.abs(nod) * 0.03;
         x.fillStyle = INK;
         x.beginPath();
-        x.ellipse(hx, hy, r * 0.93, r, 0, 0, TAU);
+        x.ellipse(headX, headY, headRadius * 0.93, headRadius, 0, 0, TAU);
         x.fill();
         if (kid) {
           x.strokeStyle = INK;
           x.lineWidth = 0.016;
           for (let k = -2; k <= 2; k++) {
             x.beginPath();
-            x.moveTo(hx + k * 0.03, hy + r * 0.8);
-            x.lineTo(hx + k * 0.05 + j() * 2, hy + r * 1.28 + j() * 2);
+            x.moveTo(headX + k * 0.03, headY + headRadius * 0.8);
+            x.lineTo(headX + k * 0.05 + j() * 2, headY + headRadius * 1.28 + j() * 2);
             x.stroke();
           }
         }
         x.restore();
       }
   });
-  return c;
+  return page;
 }
 // what the children make: the only colour in the drawing, and never blue
 export const CRAYON = ["#e5483a", "#f6b524", "#f07f2b", "#55a94f", "#e8679d", "#8a4fa3"];
@@ -624,26 +627,26 @@ export const ART = [
     [YEL, 0.1, loop(0.85, 0.85, 0.06, 8)],
   ],
 ];
-const scribble = (x, list, done, W, H) => {
+const scribble = (x, list, done, wide, high) => {
   const total = list.reduce((a, s) => a + s[2].length, 0);
   let left = done * total;
   x.lineCap = x.lineJoin = "round";
   for (const [col, w, pts] of list) {
     if (left <= 0) break;
-    const n = Math.min(pts.length, Math.ceil(left));
+    const drawn = Math.min(pts.length, Math.ceil(left));
     left -= pts.length;
     for (let pass = 0; pass < 2; pass++) {
       x.strokeStyle = col;
       x.globalAlpha = pass ? 0.55 : 0.92;
-      x.lineWidth = w * H * (pass ? 1.25 : 0.85);
+      x.lineWidth = w * high * (pass ? 1.25 : 0.85);
       x.beginPath();
-      pts.slice(0, n).forEach((p, i) => {
-        const X = (p[0] + (rnd() - 0.5) * 0.018) * W,
-          Y = (1 - p[1] + (rnd() - 0.5) * 0.018) * H;
+      pts.slice(0, drawn).forEach((p, i) => {
+        const X = (p[0] + (rnd() - 0.5) * 0.018) * wide,
+          Y = (1 - p[1] + (rnd() - 0.5) * 0.018) * high;
         if (i) x.lineTo(X, Y);
         else x.moveTo(X, Y);
       });
-      if (n === 1) x.lineTo(pts[0][0] * W + 1, (1 - pts[0][1]) * H);
+      if (drawn === 1) x.lineTo(pts[0][0] * wide + 1, (1 - pts[0][1]) * high);
       x.stroke();
     }
     x.globalAlpha = 1;
@@ -651,31 +654,31 @@ const scribble = (x, list, done, W, H) => {
 };
 export function art() {
   rnd = steady(7);
-  const S = 128,
-    [c, x] = canvas(FR * S, ART.length * S);
+  const CELL_SIZE = 128,
+    [page, x] = canvas(FRAMES * CELL_SIZE, ART.length * CELL_SIZE);
   x.fillStyle = "#fffefb";
-  x.fillRect(0, 0, c.width, c.height);
+  x.fillRect(0, 0, page.width, page.height);
   ART.forEach((a, i) => {
-    for (let f = 0; f < FR; f++) {
+    for (let f = 0; f < FRAMES; f++) {
       x.save();
       x.beginPath();
-      x.rect(f * S, i * S, S, S);
+      x.rect(f * CELL_SIZE, i * CELL_SIZE, CELL_SIZE, CELL_SIZE);
       x.clip();
-      x.translate(f * S, i * S);
-      scribble(x, a, Math.min(1, f / 9), S, S);
+      x.translate(f * CELL_SIZE, i * CELL_SIZE);
+      scribble(x, a, Math.min(1, f / 9), CELL_SIZE, CELL_SIZE);
       x.restore();
     }
   });
-  return c;
+  return page;
 }
 /** The long scroll on the studio floor, filled in by the children lying round it */
 export function scroll() {
   rnd = steady(4549740);
-  const W = 768,
-    H = 168,
-    [c, x] = canvas(W, H * FR);
+  const WIDE = 768,
+    HIGH = 168,
+    [page, x] = canvas(WIDE, HIGH * FRAMES);
   x.fillStyle = "#fffefb";
-  x.fillRect(0, 0, W, c.height);
+  x.fillRect(0, 0, WIDE, page.height);
   const parts = [2, 0, 5, 3, 4, 7].flatMap((k, i) =>
     ART[k].map(([col, w, p]) => [col, w, p.map(([a, b]) => [(i + 0.08 + a * 0.84) / 6, 0.05 + b * 0.9])]),
   );
@@ -683,27 +686,27 @@ export function scroll() {
     .map((p, i) => [p, (i * 0.37) % 1])
     .sort((a, b) => a[1] - b[1])
     .map((p) => p[0]);
-  for (let f = 0; f < FR; f++) {
+  for (let f = 0; f < FRAMES; f++) {
     x.save();
     x.beginPath();
-    x.rect(0, f * H, W, H);
+    x.rect(0, f * HIGH, WIDE, HIGH);
     x.clip();
-    x.translate(0, f * H);
-    scribble(x, mixd, Math.min(1, f / 10), W, H);
+    x.translate(0, f * HIGH);
+    scribble(x, mixd, Math.min(1, f / 10), WIDE, HIGH);
     x.restore();
   }
-  return c;
+  return page;
 }
 /** Six pen trees and three clouds, one row */
 export function park() {
   rnd = steady(825066084);
-  const S = 512,
-    [c, x] = canvas(S * 6, S);
+  const CELL_SIZE = 512,
+    [page, x] = canvas(CELL_SIZE * 6, CELL_SIZE);
   x.lineCap = x.lineJoin = "round";
   for (let i = 0; i < 6; i++) {
     x.save();
-    x.translate(i * S + S / 2, S);
-    x.scale(S, -S);
+    x.translate(i * CELL_SIZE + CELL_SIZE / 2, CELL_SIZE);
+    x.scale(CELL_SIZE, -CELL_SIZE);
     x.strokeStyle = INK;
     x.fillStyle = PAPER;
     if (i < 3) {
@@ -736,10 +739,10 @@ export function park() {
       x.strokeStyle = INK;
       x.lineWidth = 0.0065;
       for (const [a, b, r] of blobs) {
-        const o = Math.atan2(b - 0.66, a);
+        const angle = Math.atan2(b - 0.66, a);
         x.beginPath();
         for (let k = 0; k <= 60; k++) {
-          const t = o - 1.4 + (k / 60) * 2.8,
+          const t = angle - 1.4 + (k / 60) * 2.8,
             q = r * (0.94 + 0.15 * Math.abs(Math.sin(k * 0.262 + a * 9)));
           x.lineTo(a + Math.cos(t) * q, b + Math.sin(t) * q);
         }
@@ -784,20 +787,21 @@ export function park() {
         x.lineTo(X + 0.013, Y + 0.006);
         x.stroke();
       }
-      for (let k = 0; k < 10; k++) {
-        const a = -0.45 + (k / 9) * (Math.PI + 0.9),
-          dx = Math.cos(a),
-          dy = Math.sin(a),
-          e = [0.02 + dx * 0.33, 0.74 + dy * 0.2 - 0.1],
-          m = [0.02 + dx * 0.17, 0.79 + dy * 0.17],
-          B = (t) => [0, 1].map((q) => (1 - t) ** 2 * [0.02, 0.74][q] + 2 * (1 - t) * t * m[q] + t * t * e[q]);
+      for (let branch = 0; branch < 10; branch++) {
+        const angle = -0.45 + (branch / 9) * (Math.PI + 0.9),
+          dx = Math.cos(angle),
+          dy = Math.sin(angle),
+          tip = [0.02 + dx * 0.33, 0.74 + dy * 0.2 - 0.1],
+          bend = [0.02 + dx * 0.17, 0.79 + dy * 0.17],
+          onBranch = (t) =>
+            [0, 1].map((q) => (1 - t) ** 2 * [0.02, 0.74][q] + 2 * (1 - t) * t * bend[q] + t * t * tip[q]);
         x.lineWidth = 0.008;
         x.beginPath();
-        for (let t = 0; t <= 1.001; t += 0.1) x.lineTo(...B(t));
+        for (let t = 0; t <= 1.001; t += 0.1) x.lineTo(...onBranch(t));
         x.stroke();
         x.lineWidth = 0.004;
         for (let t = 0.12; t < 1; t += 0.085) {
-          const p = B(t),
+          const p = onBranch(t),
             g = 0.075 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.12));
           for (const s of [-1, 1]) {
             x.beginPath();
@@ -809,13 +813,13 @@ export function park() {
       }
     } else {
       x.lineWidth = 0.011;
-      const n = 5 + (i % 2),
+      const puffs = 5 + (i % 2),
         pts = [];
-      for (let k = 0; k < n; k++)
+      for (let k = 0; k < puffs; k++)
         pts.push([
-          -0.32 + (k / (n - 1)) * 0.64,
-          0.42 + Math.sin((k / (n - 1)) * Math.PI) * 0.12,
-          0.09 + Math.sin((k / (n - 1)) * Math.PI) * 0.06,
+          -0.32 + (k / (puffs - 1)) * 0.64,
+          0.42 + Math.sin((k / (puffs - 1)) * Math.PI) * 0.12,
+          0.09 + Math.sin((k / (puffs - 1)) * Math.PI) * 0.06,
         ]);
       x.beginPath();
       for (const [a, b, r] of pts) {
@@ -831,7 +835,7 @@ export function park() {
           b,
           r * 0.98,
           k === 0 ? Math.PI * 1.45 : Math.PI * 0.88,
-          k === n - 1 ? -Math.PI * 0.45 : Math.PI * 0.14,
+          k === puffs - 1 ? -Math.PI * 0.45 : Math.PI * 0.14,
           true,
         );
         x.stroke();
@@ -843,5 +847,5 @@ export function park() {
     }
     x.restore();
   }
-  return c;
+  return page;
 }

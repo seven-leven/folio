@@ -43,8 +43,8 @@ export function orbit({ renderer }) {
   // The page scrolls over the model until the visitor presses on it; zoom only after that
   controls.enableZoom = false;
   renderer.domElement.addEventListener("pointerdown", () => (controls.enableZoom = true));
-  renderer.domElement.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") controls.enableZoom = false;
+  renderer.domElement.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") controls.enableZoom = false;
   });
   return { camera, controls };
 }

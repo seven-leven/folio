@@ -8,41 +8,41 @@ const LINE = "#3f7359";
 const LEAVES = ["#dcebd6", "#cfe3cb", "#c0d9c0"];
 
 /** One leaf, from its stalk outwards. */
-function leaf(g, x, y, angle, long, wide, fill) {
-  g.save();
-  g.translate(x, y);
-  g.rotate(angle);
-  g.beginPath();
-  g.moveTo(0, 0);
-  g.quadraticCurveTo(long * 0.45, -wide, long, 0);
-  g.quadraticCurveTo(long * 0.45, wide, 0, 0);
-  g.fillStyle = fill;
-  g.fill();
-  g.stroke();
-  g.beginPath();
-  g.moveTo(long * 0.1, 0);
-  g.lineTo(long * 0.75, 0);
-  g.stroke();
-  g.restore();
+function leaf(pen, x, y, angle, long, wide, fill) {
+  pen.save();
+  pen.translate(x, y);
+  pen.rotate(angle);
+  pen.beginPath();
+  pen.moveTo(0, 0);
+  pen.quadraticCurveTo(long * 0.45, -wide, long, 0);
+  pen.quadraticCurveTo(long * 0.45, wide, 0, 0);
+  pen.fillStyle = fill;
+  pen.fill();
+  pen.stroke();
+  pen.beginPath();
+  pen.moveTo(long * 0.1, 0);
+  pen.lineTo(long * 0.75, 0);
+  pen.stroke();
+  pen.restore();
 }
 
-function bush(g, rnd) {
+function bush(pen, rnd) {
   // a loose mound, then leaves over it from the back down to the front
-  g.fillStyle = LEAVES[2];
-  g.beginPath();
-  g.moveTo(14, 252);
+  pen.fillStyle = LEAVES[2];
+  pen.beginPath();
+  pen.moveTo(14, 252);
   for (let i = 0; i <= 12; i++) {
     const a = Math.PI * (1 - i / 12);
-    g.lineTo(128 + 108 * Math.cos(a), 236 - (165 + 18 * rnd()) * Math.sin(a) ** 0.7);
+    pen.lineTo(128 + 108 * Math.cos(a), 236 - (165 + 18 * rnd()) * Math.sin(a) ** 0.7);
   }
-  g.lineTo(242, 252);
-  g.fill();
+  pen.lineTo(242, 252);
+  pen.fill();
   for (let i = 0; i < 74; i++) {
     const y = 60 + (i / 74) * 176;
     const reach = 108 * Math.sqrt(Math.max(0, 1 - ((236 - y) / 190) ** 2)) + 6;
     const x = 128 + (rnd() * 2 - 1) * reach;
     const out = Math.atan2(y - 250, x - 128) + (rnd() - 0.5) * 1.3;
-    leaf(g, x, y, out, 26 + 12 * rnd(), 9 + 4 * rnd(), LEAVES[Math.floor(rnd() * 3)]);
+    leaf(pen, x, y, out, 26 + 12 * rnd(), 9 + 4 * rnd(), LEAVES[Math.floor(rnd() * 3)]);
   }
 }
 
@@ -109,42 +109,42 @@ const PLANTS = [
       fruit(g, x, y, 15, 27, "#a58bb8"); // prettier-ignore
   },
   // pumpkin, trailing
-  (g, rnd) => {
-    g.beginPath();
-    g.moveTo(16, 238);
-    g.bezierCurveTo(70, 150, 150, 260, 240, 190);
-    g.stroke();
+  (pen, rnd) => {
+    pen.beginPath();
+    pen.moveTo(16, 238);
+    pen.bezierCurveTo(70, 150, 150, 260, 240, 190);
+    pen.stroke();
     for (let i = 0; i < 8; i++) {
       const [x, y] = [30 + i * 28, 196 - 22 * rnd()];
-      fruit(g, x, y, 27, 23, LEAVES[i % 3], rnd());
-      stalk(g, [x, y + 20], [x, y - 14]);
+      fruit(pen, x, y, 27, 23, LEAVES[i % 3], rnd());
+      stalk(pen, [x, y + 20], [x, y - 14]);
     }
     for (const [x, y, r] of [
       [92, 222, 32],
       [184, 228, 25],
     ]) // prettier-ignore
-      for (const k of [1, 0.62, 0.22]) fruit(g, x, y, r * k, r * 0.76, "#ebad72");
+      for (const k of [1, 0.62, 0.22]) fruit(pen, x, y, r * k, r * 0.76, "#ebad72");
   },
 ];
 
 function atlas() {
-  const c = document.createElement("canvas");
-  c.width = CELL * PLANTS.length;
-  c.height = CELL;
-  const g = c.getContext("2d");
-  g.lineJoin = g.lineCap = "round";
+  const canvas = document.createElement("canvas");
+  canvas.width = CELL * PLANTS.length;
+  canvas.height = CELL;
+  const pen = canvas.getContext("2d");
+  pen.lineJoin = pen.lineCap = "round";
   PLANTS.forEach((draw, i) => {
-    g.save();
-    g.beginPath();
-    g.rect(i * CELL + 3, 0, CELL - 6, CELL);
-    g.clip();
-    g.translate(i * CELL, 0);
-    g.strokeStyle = LINE;
-    g.lineWidth = 2.1;
-    draw(g, random(70 + i * 13));
-    g.restore();
+    pen.save();
+    pen.beginPath();
+    pen.rect(i * CELL + 3, 0, CELL - 6, CELL);
+    pen.clip();
+    pen.translate(i * CELL, 0);
+    pen.strokeStyle = LINE;
+    pen.lineWidth = 2.1;
+    draw(pen, random(70 + i * 13));
+    pen.restore();
   });
-  const map = new T.CanvasTexture(c);
+  const map = new T.CanvasTexture(canvas);
   map.anisotropy = 4;
   return map;
 }
@@ -202,16 +202,16 @@ export function planting({ scene, over, time, cutZ, sliced }) {
       kind.push(what, size, size, i % 2 ? -1 : 1);
     }
   });
-  const g = new T.InstancedBufferGeometry();
+  const geometry = new T.InstancedBufferGeometry();
   const card = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0);
-  g.setIndex(card.index);
-  g.setAttribute("position", card.attributes.position);
-  g.setAttribute("uv", card.attributes.uv);
-  g.setAttribute("at", new T.InstancedBufferAttribute(new Float32Array(at), 3));
-  g.setAttribute("kind", new T.InstancedBufferAttribute(new Float32Array(kind), 4));
-  g.instanceCount = at.length / 3;
-  const m = new T.Mesh(
-    g,
+  geometry.setIndex(card.index);
+  geometry.setAttribute("position", card.attributes.position);
+  geometry.setAttribute("uv", card.attributes.uv);
+  geometry.setAttribute("at", new T.InstancedBufferAttribute(new Float32Array(at), 3));
+  geometry.setAttribute("kind", new T.InstancedBufferAttribute(new Float32Array(kind), 4));
+  geometry.instanceCount = at.length / 3;
+  const mesh = new T.Mesh(
+    geometry,
     new T.ShaderMaterial({
       transparent: true,
       side: T.DoubleSide,
@@ -222,7 +222,7 @@ export function planting({ scene, over, time, cutZ, sliced }) {
       fragmentShader: leavesFragment,
     }),
   );
-  m.frustumCulled = false;
-  m.renderOrder = 2.5;
-  scene.add(m);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 2.5;
+  scene.add(mesh);
 }

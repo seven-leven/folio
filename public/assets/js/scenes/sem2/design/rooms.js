@@ -2,15 +2,15 @@
 // the middle with the park path through it; benches outside for parents; artists upstairs.
 import { spot } from "./first-floor.js";
 import * as T from "three";
-import { ART, CRAYON, FR, KIDS, ROW } from "../life/drawings.js";
+import { ART, CRAYON, FRAMES, KIDS, ROW } from "../life/drawings.js";
 import { bar, box, dress } from "./parts.js";
 const cyl = (r, h, x, y, z, n = 14, r2 = r) => dress(new T.CylinderGeometry(r2, r, h, n).translate(x, y + h / 2, z));
 export const BAY = [-90, -30, 30, 90, 150, 210].map((a) => (a * Math.PI) / 180); // lobby, store, exhibition, paper, clay, painting
 export const at = (i, s, d) => {
   const a = BAY[i],
-    c = Math.cos(a),
-    n = Math.sin(a);
-  return [c * d - n * s, n * d + c * s];
+    cos = Math.cos(a),
+    sin = Math.sin(a);
+  return [cos * d - sin * s, sin * d + cos * s];
 }; // s along the bay, d out from the middle
 export const ZONES = [
   ["Lobby and stair", 0, 0, 4.4],
@@ -34,14 +34,14 @@ export const CLASS = [
 );
 export function furnish() {
   const w = [],
-    t = [],
+    timber = [],
     pots = CRAYON.map(() => []),
     sheets = [],
     easels = [],
-    ry = (i) => -BAY[i];
+    turnOf = (i) => -BAY[i];
   const put = (i, s, d, ww, h, dd, y = 0, list = w) => {
     const [x, z] = at(i, s, d);
-    list.push(box(dd, h, ww, x, y + h / 2, z, ry(i)));
+    list.push(box(dd, h, ww, x, y + h / 2, z, turnOf(i)));
   };
   const legs = (i, s, d, ww, h, dd) => {
     for (const a of [-1, 1])
@@ -49,7 +49,7 @@ export function furnish() {
   };
   const stool = (i, s, d, h = 0.32) => {
     const [x, z] = at(i, s, d);
-    t.push(cyl(0.15, 0.04, x, h, z));
+    timber.push(cyl(0.15, 0.04, x, h, z));
     for (const [a, b] of [
       [0.09, 0.09],
       [-0.09, 0.09],
@@ -59,30 +59,30 @@ export function furnish() {
   };
   const shelf = (i, s, d, ww, h, n) => {
     for (const e of [-1, 1]) put(i, s + (e * ww) / 2, d, 0.035, h, 0.32);
-    for (let k = 0; k < n; k++) put(i, s, d, ww, 0.03, 0.32, (k * (h - 0.05)) / (n - 1), t);
+    for (let k = 0; k < n; k++) put(i, s, d, ww, 0.03, 0.32, (k * (h - 0.05)) / (n - 1), timber);
   };
   // painting: three easels, a paint trolley, a drying line
-  for (const [s, d, y] of [
+  for (const [side, depth, y] of [
     [-1.05, 4.75, 0.55],
     [0.05, 5.25, 0.62],
     [1.1, 4.7, 0.55],
   ]) {
-    const [x, z] = at(5, s, d),
-      o = [Math.cos(BAY[5]), Math.sin(BAY[5])];
+    const [x, z] = at(5, side, depth),
+      outward = [Math.cos(BAY[5]), Math.sin(BAY[5])];
     for (const e of [-1, 1]) {
-      const n = [-o[1] * e, o[0] * e];
+      const n = [-outward[1] * e, outward[0] * e];
       w.push(bar([x + n[0] * 0.24, 0, z + n[1] * 0.24], [x + n[0] * 0.06, 1.35, z + n[1] * 0.06], 0.03, 0.03));
     }
-    w.push(bar([x + o[0] * 0.4, 0, z + o[1] * 0.4], [x, 1.3, z], 0.03, 0.03));
+    w.push(bar([x + outward[0] * 0.4, 0, z + outward[1] * 0.4], [x, 1.3, z], 0.03, 0.03));
     easels.push({
-      p: [x - o[0] * 0.05, y + 0.34, z - o[1] * 0.05],
-      a: Math.atan2(-o[0], -o[1]),
+      p: [x - outward[0] * 0.05, y + 0.34, z - outward[1] * 0.05],
+      a: Math.atan2(-outward[0], -outward[1]),
       w: 0.6,
       h: 0.68,
       k: easels.length,
     });
   }
-  put(5, -0.5, 3.95, 0.5, 0.03, 0.34, 0.5, t);
+  put(5, -0.5, 3.95, 0.5, 0.03, 0.34, 0.5, timber);
   legs(5, -0.5, 3.95, 0.5, 0.5, 0.34);
   for (let k = 0; k < 5; k++) {
     const [x, z] = at(5, -0.68 + k * 0.09, 3.95);
@@ -108,21 +108,21 @@ export function furnish() {
   // paper and drawing: a low six-sided table, stools, rolls of paper, scissors shelf
   {
     const [x, z] = at(3, 0, 4.9);
-    t.push(cyl(0.78, 0.05, x, 0.46, z, 6));
-    for (let k = 0; k < 6; k++) {
-      const a = (k * Math.PI) / 3;
+    timber.push(cyl(0.78, 0.05, x, 0.46, z, 6));
+    for (let side = 0; side < 6; side++) {
+      const angle = (side * Math.PI) / 3;
       w.push(
         bar(
-          [x + Math.cos(a) * 0.6, 0, z + Math.sin(a) * 0.6],
-          [x + Math.cos(a) * 0.55, 0.46, z + Math.sin(a) * 0.55],
+          [x + Math.cos(angle) * 0.6, 0, z + Math.sin(angle) * 0.6],
+          [x + Math.cos(angle) * 0.55, 0.46, z + Math.sin(angle) * 0.55],
           0.045,
           0.045,
         ),
       );
-      if (k !== 4) {
-        const X = x + Math.cos(a + 0.5) * 0.98,
-          Z = z + Math.sin(a + 0.5) * 0.98;
-        t.push(cyl(0.14, 0.27, X, 0, Z));
+      if (side !== 4) {
+        const X = x + Math.cos(angle + 0.5) * 0.98,
+          Z = z + Math.sin(angle + 0.5) * 0.98;
+        timber.push(cyl(0.14, 0.27, X, 0, Z));
       }
     }
     for (let k = 0; k < 6; k++) {
@@ -145,10 +145,10 @@ export function furnish() {
     [-1, 4.6, 0.8],
     [0, 5.2, 1.0],
     [1, 4.6, 0.65],
-  ].forEach(([s, d, h], k) => {
-    put(2, s, d, 0.42, h, 0.42);
-    const [x, z] = at(2, s, d);
-    if (k === 0) {
+  ].forEach(([side, depth, h], kind) => {
+    put(2, side, depth, 0.42, h, 0.42);
+    const [x, z] = at(2, side, depth);
+    if (kind === 0) {
       for (let j = 0; j < 3; j++)
         pots[j].push(
           dress(
@@ -157,7 +157,7 @@ export function furnish() {
             ),
           ),
         );
-    } else if (k === 1) {
+    } else if (kind === 1) {
       pots[4].push(dress(new T.TorusGeometry(0.17, 0.05, 6, 16).translate(x, h + 0.24, z)));
       pots[1].push(dress(new T.IcosahedronGeometry(0.075, 1).translate(x, h + 0.24, z)));
     } else {
@@ -179,28 +179,28 @@ export function furnish() {
       0.03 + (k % 5) * 0.41,
     );
   put(1, 0.55, 4.0, 1.5, 0.95, 0.5);
-  put(1, 0.55, 4.0, 1.62, 0.05, 0.6, 0.95, t);
+  put(1, 0.55, 4.0, 1.62, 0.05, 0.6, 0.95, timber);
   // the classroom: child-size desks and chairs in arcs round the artist's canvas
-  for (const { x, z, a, kid } of CLASS) {
-    const f = [Math.cos(a), Math.sin(a)],
-      g = [-f[1], f[0]],
-      R = -a,
-      W = (u, v) => [x + f[0] * u + g[0] * v, z + f[1] * u + g[1] * v],
-      B = (u, v, y, w1, h1, d1, l) => {
-        const [X, Z] = W(u, v);
-        l.push(box(w1, h1, d1, X, y, Z, R));
+  for (const { x, z, a: facing, kid } of CLASS) {
+    const forward = [Math.cos(facing), Math.sin(facing)],
+      across = [-forward[1], forward[0]],
+      turn = -facing,
+      onDesk = (u, v) => [x + forward[0] * u + across[0] * v, z + forward[1] * u + across[1] * v],
+      deskBox = (u, v, y, w1, h1, d1, l) => {
+        const [X, Z] = onDesk(u, v);
+        l.push(box(w1, h1, d1, X, y, Z, turn));
       };
-    B(0, 0, 0.5, 0.4, 0.035, 0.58, t);
-    for (const i of [-0.16, 0.16]) for (const j of [-0.25, 0.25]) B(i, j, 0.24, 0.028, 0.48, 0.028, w);
-    B(0.42, 0, 0.3, 0.3, 0.03, 0.32, t);
-    B(0.57, 0, 0.51, 0.025, 0.17, 0.32, t);
+    deskBox(0, 0, 0.5, 0.4, 0.035, 0.58, timber);
+    for (const i of [-0.16, 0.16]) for (const j of [-0.25, 0.25]) deskBox(i, j, 0.24, 0.028, 0.48, 0.028, w);
+    deskBox(0.42, 0, 0.3, 0.3, 0.03, 0.32, timber);
+    deskBox(0.57, 0, 0.51, 0.025, 0.17, 0.32, timber);
     for (const i of [0.3, 0.56])
-      for (const j of [-0.14, 0.14]) B(i, j, i > 0.5 ? 0.24 : 0.145, 0.026, i > 0.5 ? 0.48 : 0.29, 0.026, w);
+      for (const j of [-0.14, 0.14]) deskBox(i, j, i > 0.5 ? 0.24 : 0.145, 0.026, i > 0.5 ? 0.48 : 0.29, 0.026, w);
     if (kid) {
-      const [X, Z] = W(0, 0);
+      const [X, Z] = onDesk(0, 0);
       sheets.push({
         p: [X, 0.521, Z],
-        flat: a,
+        flat: facing,
         w: 0.24,
         h: 0.24,
         k: Math.floor(Math.abs(x * 7 + z * 13)) % ART.length,
@@ -210,7 +210,7 @@ export function furnish() {
   // the lobby, closed off as on the plan: glass from the stair bay across to the store, with a door and card reader
   const steel = [],
     glass = [],
-    G0 = [at(0, -1.8, 4.3), [-1.8, -2.62], [1.15, -2.62], at(1, 1.8, 4.3)],
+    corners = [at(0, -1.8, 4.3), [-1.8, -2.62], [1.15, -2.62], at(1, 1.8, 4.3)],
     TOP = 2.95,
     pane = (a, b, y0, y1) =>
       glass.push(
@@ -222,14 +222,14 @@ export function furnish() {
           ),
         ),
       );
-  const wall = (a, b, door) => {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      at2 = (d) => [a[0] + ((b[0] - a[0]) * d) / L, a[1] + ((b[1] - a[1]) * d) / L],
+  const wall = (start, end, door) => {
+    const long = Math.hypot(end[0] - start[0], end[1] - start[1]),
+      at2 = (d) => [start[0] + ((end[0] - start[0]) * d) / long, start[1] + ((end[1] - start[1]) * d) / long],
       cuts = [0];
     if (door) cuts.push(door, door + 0.95);
     const from = cuts.at(-1),
-      n = Math.max(1, Math.round((L - from) / 0.95));
-    for (let k = 1; k <= n; k++) cuts.push(from + ((L - from) * k) / n);
+      count = Math.max(1, Math.round((long - from) / 0.95));
+    for (let k = 1; k <= count; k++) cuts.push(from + ((long - from) * k) / count);
     for (const c of cuts) {
       const p = at2(c);
       steel.push(bar([p[0], 0, p[1]], [p[0], TOP, p[1]], 0.045, 0.045));
@@ -239,62 +239,63 @@ export function furnish() {
         const p = at2(door),
           q = at2(door + 0.95);
         steel.push(
-          bar([a[0], y, a[1]], [p[0], y, p[1]], 0.045, 0.05, [0, 1, 0]),
-          bar([q[0], y, q[1]], [b[0], y, b[1]], 0.045, 0.05, [0, 1, 0]),
+          bar([start[0], y, start[1]], [p[0], y, p[1]], 0.045, 0.05, [0, 1, 0]),
+          bar([q[0], y, q[1]], [end[0], y, end[1]], 0.045, 0.05, [0, 1, 0]),
         );
-      } else steel.push(bar([a[0], y, a[1]], [b[0], y, b[1]], 0.045, 0.05, [0, 1, 0]));
+      } else steel.push(bar([start[0], y, start[1]], [end[0], y, end[1]], 0.045, 0.05, [0, 1, 0]));
     }
     if (door) {
       const h = at2(door),
-        ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + 0.6,
-        o = [h[0] + Math.cos(ang) * 0.9, h[1] + Math.sin(ang) * 0.9];
-      for (const y of [0.05, 2.06]) steel.push(bar([h[0], y, h[1]], [o[0], y, o[1]], 0.05, 0.06, [0, 1, 0]));
+        ang = Math.atan2(end[1] - start[1], end[0] - start[0]) + 0.6,
+        doorEnd = [h[0] + Math.cos(ang) * 0.9, h[1] + Math.sin(ang) * 0.9];
+      for (const y of [0.05, 2.06])
+        steel.push(bar([h[0], y, h[1]], [doorEnd[0], y, doorEnd[1]], 0.05, 0.06, [0, 1, 0]));
       steel.push(
-        bar([o[0], 0.02, o[1]], [o[0], 2.09, o[1]], 0.05, 0.05),
+        bar([doorEnd[0], 0.02, doorEnd[1]], [doorEnd[0], 2.09, doorEnd[1]], 0.05, 0.05),
         bar(
-          [h[0] + (o[0] - h[0]) * 0.88, 0.8, h[1] + (o[1] - h[1]) * 0.88],
-          [h[0] + (o[0] - h[0]) * 0.88, 1.25, h[1] + (o[1] - h[1]) * 0.88],
+          [h[0] + (doorEnd[0] - h[0]) * 0.88, 0.8, h[1] + (doorEnd[1] - h[1]) * 0.88],
+          [h[0] + (doorEnd[0] - h[0]) * 0.88, 1.25, h[1] + (doorEnd[1] - h[1]) * 0.88],
           0.05,
           0.16,
         ),
       );
-      const r = at2(door + 1.12);
-      steel.push(box(0.1, 0.2, 0.1, r[0], 1.12, r[1]));
-      pane(h, o, 0.05, 2.06);
-      pane(a, h, 0, TOP);
-      pane(at2(door + 0.95), b, 0, TOP);
+      const handle = at2(door + 1.12);
+      steel.push(box(0.1, 0.2, 0.1, handle[0], 1.12, handle[1]));
+      pane(h, doorEnd, 0.05, 2.06);
+      pane(start, h, 0, TOP);
+      pane(at2(door + 0.95), end, 0, TOP);
       pane(h, at2(door + 0.95), 2.12, TOP);
-    } else pane(a, b, 0, TOP);
+    } else pane(start, end, 0, TOP);
   };
-  wall(G0[0], G0[1]);
-  wall(G0[1], G0[2]);
-  wall(G0[2], G0[3], 0.35);
+  wall(corners[0], corners[1]);
+  wall(corners[1], corners[2]);
+  wall(corners[2], corners[3], 0.35);
   wall(at(0, 1.8, 5.25), at(1, -1.8, 5.25), 0.35);
   // pictures pinned inside and outside the bays, as on the boards
   for (let i = 0; i < 6; i++)
-    for (const e of [-1, 1])
-      for (let k = 0; k < 4; k++) {
-        if (i === 1 && k > 1) continue;
-        const f = 0.26 + (k % 2) * 0.42,
-          s = e * (0.09 + 1.71 * f),
-          d = 6.3 - 0.93 * f,
-          n = Math.hypot(0.93, 1.71),
-          nx = [(-0.93 * e) / n, -1.71 / n];
+    for (const sign of [-1, 1])
+      for (let row = 0; row < 4; row++) {
+        if (i === 1 && row > 1) continue;
+        const along = 0.26 + (row % 2) * 0.42,
+          across = sign * (0.09 + 1.71 * along),
+          depth = 6.3 - 0.93 * along,
+          long = Math.hypot(0.93, 1.71),
+          normal = [(-0.93 * sign) / long, -1.71 / long];
         for (const side of [0, 1]) {
-          if (side && (i === 0 || (k + i) % 3 === 0)) continue;
+          if (side && (i === 0 || (row + i) % 3 === 0)) continue;
           const off = side ? -0.17 : 0.06,
-            [x, z] = at(i, s + nx[0] * off, d + nx[1] * off),
-            [x2, z2] = at(i, s + nx[0] * (off + 1), d + nx[1] * (off + 1)),
-            g = side ? -1 : 1;
-          const y = 1.15 + Math.floor(k / 2) * 0.66 + ((i * 7 + k * 5) % 3) * 0.09;
+            [x, z] = at(i, across + normal[0] * off, depth + normal[1] * off),
+            [frontX, frontZ] = at(i, across + normal[0] * (off + 1), depth + normal[1] * (off + 1)),
+            facing = side ? -1 : 1;
+          const y = 1.15 + Math.floor(row / 2) * 0.66 + ((i * 7 + row * 5) % 3) * 0.09;
           if (!side && (i === 1 || i === 4) && y < 1.7) continue;
           sheets.push({
             p: [x, y, z],
-            a: Math.atan2((x2 - x) * g, (z2 - z) * g),
-            w: 0.4 + (k % 2) * 0.08,
+            a: Math.atan2((frontX - x) * facing, (frontZ - z) * facing),
+            w: 0.4 + (row % 2) * 0.08,
             h: 0.46,
-            k: (i * 3 + k * 2 + (e > 0 ? 1 : 0) + side * 4) % ART.length,
-            tilt: (((i + k * 3) % 5) - 2) * 0.03,
+            k: (i * 3 + row * 2 + (sign > 0 ? 1 : 0) + side * 4) % ART.length,
+            tilt: (((i + row * 3) % 5) - 2) * 0.03,
           });
         }
       }
@@ -308,36 +309,40 @@ export function furnish() {
     [205, 9.5],
     [-55, 10],
     [-122, 10],
-  ].map(([a, r]) => {
-    a = (a * Math.PI) / 180;
-    const x = Math.cos(a) * r,
-      z = Math.sin(a) * r;
+  ].map(([angle, radius]) => {
+    angle = (angle * Math.PI) / 180;
+    const x = Math.cos(angle) * radius,
+      z = Math.sin(angle) * radius;
     for (let k = -1; k <= 1; k++)
-      t.push(box(0.12, 0.045, 1.7, x + Math.cos(a) * k * 0.145, 0.43, z + Math.sin(a) * k * 0.145, -a));
+      timber.push(
+        box(0.12, 0.045, 1.7, x + Math.cos(angle) * k * 0.145, 0.43, z + Math.sin(angle) * k * 0.145, -angle),
+      );
     for (const k of [0, 1])
-      t.push(box(0.035, 0.11, 1.7, x + Math.cos(a) * 0.25, 0.6 + k * 0.17, z + Math.sin(a) * 0.25, -a));
+      timber.push(
+        box(0.035, 0.11, 1.7, x + Math.cos(angle) * 0.25, 0.6 + k * 0.17, z + Math.sin(angle) * 0.25, -angle),
+      );
     for (const e of [-0.68, 0.68])
       w.push(
-        box(0.42, 0.41, 0.06, x - Math.sin(a) * e, 0.205, z + Math.cos(a) * e, -a),
+        box(0.42, 0.41, 0.06, x - Math.sin(angle) * e, 0.205, z + Math.cos(angle) * e, -angle),
         box(
           0.045,
           0.45,
           0.06,
-          x - Math.sin(a) * e + Math.cos(a) * 0.23,
+          x - Math.sin(angle) * e + Math.cos(angle) * 0.23,
           0.62,
-          z + Math.cos(a) * e + Math.sin(a) * 0.23,
-          -a,
+          z + Math.cos(angle) * e + Math.sin(angle) * 0.23,
+          -angle,
         ),
       );
-    return { x, z, a };
+    return { x, z, a: angle };
   });
-  return { white: w, wood: t, pots, sheets, easels, benches, steel, glass };
+  return { white: w, wood: timber, pots, sheets, easels, benches, steel, glass };
 }
 export function upstairs() {
   const w = [],
-    t = [],
+    timber = [],
     desk = (x, z, y, L, D, a) => {
-      t.push(box(L, 0.05, D, x, y + 0.72, z, a));
+      timber.push(box(L, 0.05, D, x, y + 0.72, z, a));
       for (const i of [-1, 1])
         for (const j of [-1, 1])
           w.push(
@@ -353,40 +358,40 @@ export function upstairs() {
     };
   // the first floor is in first.js
   // second floor: living and dining under the skylight, a bed and basin in each room
-  const Y = 6.3;
+  const LEVEL = 6.3;
   w.push(
-    box(1.9, 0.38, 0.8, -1.35, Y + 0.19, -0.75),
-    box(1.9, 0.42, 0.18, -1.35, Y + 0.58, -1.08),
-    box(0.18, 0.25, 0.8, -2.23, Y + 0.48, -0.75),
-    box(0.18, 0.25, 0.8, -0.47, Y + 0.48, -0.75),
+    box(1.9, 0.38, 0.8, -1.35, LEVEL + 0.19, -0.75),
+    box(1.9, 0.42, 0.18, -1.35, LEVEL + 0.58, -1.08),
+    box(0.18, 0.25, 0.8, -2.23, LEVEL + 0.48, -0.75),
+    box(0.18, 0.25, 0.8, -0.47, LEVEL + 0.48, -0.75),
   );
-  desk(1.45, -0.4, Y, 1.35, 0.7, 0);
+  desk(1.45, -0.4, LEVEL, 1.35, 0.7, 0);
   for (const [x, z] of [
     [0.55, -0.4],
     [1.15, -0.95],
     [1.75, -0.95],
   ])
-    t.push(cyl(0.16, 0.44, x, Y, z, 10));
-  t.push(cyl(0.34, 0.32, -1.2, Y, 0.1 - 0.35, 12));
-  return { white: w, wood: t };
+    timber.push(cyl(0.16, 0.44, x, LEVEL, z, 10));
+  timber.push(cyl(0.34, 0.32, -1.2, LEVEL, 0.1 - 0.35, 12));
+  return { white: w, wood: timber };
 }
 // who is where. pose, child?, height in metres, x, y, z, mirrored, tempo, start
 export function folk(benches) {
-  const L = [],
+  const crowd = [],
     add = (pose, kid, h, x, y, z, m = 0, tempo = 1, extra = {}) =>
-      L.push({ pose, kid, h, x, y, z, m, tempo, off: (L.length * 0.37) % 1, ...extra }),
+      crowd.push({ pose, kid, h, x, y, z, m, tempo, off: (crowd.length * 0.37) % 1, ...extra }),
     bay = (i, s, d) => at(i, s, d);
-  const P = (pose, kid, h, i, s, d, m, tempo) => {
+  const place = (pose, kid, h, i, s, d, m, tempo) => {
     const [x, z] = bay(i, s, d);
     add(pose, kid, h, x, 0, z, m, tempo);
   };
-  P("tip", 1, 1.12, 5, -1.05, 4.2, 1, 0.8);
-  P("paint", 1, 1.2, 5, 0.05, 4.7, 1, 0.9);
-  P("tip", 1, 1.05, 5, 1.1, 4.15, 1, 1.1);
-  P("look", 0, 1.66, 5, 1.55, 3.5, 1, 0.35);
-  P("clay", 1, 1.15, 4, -0.7, 4.2, 1, 0.8);
-  P("clay", 1, 1.2, 4, 0.75, 4.2, 1, 0.65);
-  P("cook", 0, 1.7, 4, 0.1, 5.4, 0, 0.5);
+  place("tip", 1, 1.12, 5, -1.05, 4.2, 1, 0.8);
+  place("paint", 1, 1.2, 5, 0.05, 4.7, 1, 0.9);
+  place("tip", 1, 1.05, 5, 1.1, 4.15, 1, 1.1);
+  place("look", 0, 1.66, 5, 1.55, 3.5, 1, 0.35);
+  place("clay", 1, 1.15, 4, -0.7, 4.2, 1, 0.8);
+  place("clay", 1, 1.2, 4, 0.75, 4.2, 1, 0.65);
+  place("cook", 0, 1.7, 4, 0.1, 5.4, 0, 0.5);
   {
     const [x, z] = bay(3, 0, 4.9);
     [0, 1, 2, 3, 5].forEach((k, j) => {
@@ -396,9 +401,9 @@ export function folk(benches) {
       add("table", 1, 1.05 + (j % 3) * 0.06, X, -0.02, Z, X > x ? 1 : 0, 0.7 + j * 0.13);
     });
   }
-  P("look", 0, 1.72, 2, -0.35, 4.1, 0, 0.3);
-  P("look", 1, 1.1, 2, 0.15, 4.15, 0, 0.5);
-  P("lead", 0, 1.68, 1, 0.1, 4.25, 1, 0);
+  place("look", 0, 1.72, 2, -0.35, 4.1, 0, 0.3);
+  place("look", 1, 1.1, 2, 0.15, 4.15, 0, 0.5);
+  place("lead", 0, 1.68, 1, 0.1, 4.25, 1, 0);
   add("prone", 1, 1.18, 0.15, 0, 2.95, 0, 0.8, { to: [2, 2.6] });
   add("prone", 1, 1.1, 3.35, 0, 2.35, 1, 0.65, { to: [2, 2.6] });
   add("prone", 1, 1.15, 1.7, 0, 1.95, 0, 0.95, { to: [2.4, 2.6] });
@@ -419,19 +424,28 @@ export function folk(benches) {
       ),
   );
   add("paint", 0, 1.74, -2.72, 0, -2.42, 1, 0.6, { to: BOARD });
-  benches.forEach(({ x, z, a }, i) => {
-    const s = [-Math.sin(a), Math.cos(a)],
-      q = ["wave", "phone", "bench", "clap", "bench", "phone", "wave", "bench"][i];
-    add(q, 0, 1.68, x + s[0] * 0.35, 0.02, z + s[1] * 0.35, Math.cos(a) > 0 ? 1 : 0, 0.35 + (i % 3) * 0.12);
+  benches.forEach(({ x, z, a: facing }, i) => {
+    const sideways = [-Math.sin(facing), Math.cos(facing)],
+      pose = ["wave", "phone", "bench", "clap", "bench", "phone", "wave", "bench"][i];
+    add(
+      pose,
+      0,
+      1.68,
+      x + sideways[0] * 0.35,
+      0.02,
+      z + sideways[1] * 0.35,
+      Math.cos(facing) > 0 ? 1 : 0,
+      0.35 + (i % 3) * 0.12,
+    );
     if (i % 2 === 0)
       add(
         ["bench", "phone", "clap", "bench"][i / 2],
         0,
         1.62,
-        x - s[0] * 0.4,
+        x - sideways[0] * 0.4,
         0.02,
-        z - s[1] * 0.4,
-        Math.cos(a) > 0 ? 1 : 0,
+        z - sideways[1] * 0.4,
+        Math.cos(facing) > 0 ? 1 : 0,
         0.4,
       );
   });
@@ -489,7 +503,7 @@ export function folk(benches) {
   add("bench", 0, 1.7, -1.5, 6.38, -0.62, 0, 0.3);
   add("cook", 0, 1.7, 0.75, 6.3, -1.72, 1, 0.6, { to: [1.3, -2.3] });
   add("table", 0, 1.66, 0.62, 6.3, -0.42, 0, 0.4, { to: [1.6, -0.4] });
-  return L;
+  return crowd;
 }
 export const PATH = new T.CatmullRomCurve3(
   [
@@ -506,4 +520,4 @@ export const PATH = new T.CatmullRomCurve3(
     [23, -5],
   ].map(([x, z]) => new T.Vector3(x, 0, z)),
 );
-export { FR, KIDS, ROW };
+export { FRAMES, KIDS, ROW };

@@ -76,7 +76,7 @@ export function dayAndNight({
   wash,
   state,
 }) {
-  const C = (h) => new T.Color(h),
+  const colour = (h) => new T.Color(h),
     PAIRS = [
       [scene.fog.color, 0x161e38, 0xeee6ea],
       [dark.color, NAVY, 0xf7f4f7],
@@ -91,7 +91,7 @@ export function dayAndNight({
       [bikeM.color, 0x2a3250, 0xb9b1bd],
       [steel.color, 0x3a4052, 0x4a4a57],
       [glass.color, 0x9fb6d8, 0xb7cfe0],
-    ].map(([c, n, d]) => [c, C(n), C(d)]);
+    ].map(([c, n, d]) => [c, colour(n), colour(d)]);
   nightButton.hidden = false;
   nightButton.setAttribute("aria-pressed", "true"); // the story starts in the dark
   nightButton.addEventListener("click", () =>

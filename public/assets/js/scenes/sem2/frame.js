@@ -3,8 +3,8 @@ import * as T from "three";
 import { ease } from "../kit/ease.js";
 import { LAYERS } from "./design/parts.js";
 import { PATH } from "./design/rooms.js";
-import { FR, KIDS } from "./life/drawings.js";
-import { SHEET, U } from "./look/pen.js";
+import { FRAMES, KIDS } from "./life/drawings.js";
+import { SHEET, PEN } from "./look/pen.js";
 
 /** Fits the drawing to its figure */
 export function sizes({ renderer, camera, size, tgt, over, legend, state }) {
@@ -56,12 +56,12 @@ export function frames({
   ringM,
   SAMPLE,
   lifts,
-  nA,
+  artRows,
   live,
   floorArt,
   mobile,
   mob,
-  CR,
+  ROW_SHARE,
   men,
   trees,
   plants,
@@ -89,23 +89,23 @@ export function frames({
   let count = 0,
     slid = +slider.value,
     key = "";
-  const frame = (ms, dt) => {
-    const t = ms / 1000,
-      V = VIEWS[state.view];
+  const frame = (millis, dt) => {
+    const time = millis / 1000,
+      view = VIEWS[state.view];
     if (state.playing) {
       state.playedTo = Math.min(1, state.playedTo + dt / 17);
       slider.value = state.playedTo;
       if (state.playedTo >= 1) play(false);
     }
     const snap = count < 3,
-      k = snap ? 1 : 1 - Math.exp(-dt * 3.2);
+      follow = snap ? 1 : 1 - Math.exp(-dt * 3.2);
     slid += (+slider.value - slid) * (snap ? 1 : 1 - Math.exp(-dt * 7));
-    const s = count === 1 ? 0.95 : slid;
+    const told = count === 1 ? 0.95 : slid;
     // the form grows
-    const up = ease(0.06, 0.16, s),
-      split = ease(0.17, 0.24, s) * (1 - ease(0.36, 0.44, s)),
-      twist = ease(0.24, 0.34, s),
-      gone = ease(0.35, 0.44, s);
+    const up = ease(0.06, 0.16, told),
+      split = ease(0.17, 0.24, told) * (1 - ease(0.36, 0.44, told)),
+      twist = ease(0.24, 0.34, told),
+      gone = ease(0.35, 0.44, told);
     mass.forEach((g, i) => {
       const y0 = g.userData.y;
       g.position.y = y0 * Math.max(up, 0.002) + split * i * 0.42 * (1 - gone);
@@ -116,32 +116,32 @@ export function frames({
         g.scale.set(r, Math.max(0.004, up * (1 - gone * 0.95)), r);
       }
     });
-    if (s < 0.165) mass[0].scale.y = Math.max(0.004, up) * (9.4 / 3); // one block until it is divided
-    show("mass0", s < 0.45 ? 1 : 1 - ease(0.45, 0.53, s) * 1.1);
-    show("mass1", s >= 0.165 && s < 0.43 ? 1 : 0);
-    show("mass2", s < 0.165 ? 0 : s < 0.7 ? 1 : 1 - ease(0.7, 0.77, s) * 1.1);
+    if (told < 0.165) mass[0].scale.y = Math.max(0.004, up) * (9.4 / 3); // one block until it is divided
+    show("mass0", told < 0.45 ? 1 : 1 - ease(0.45, 0.53, told) * 1.1);
+    show("mass1", told >= 0.165 && told < 0.43 ? 1 : 0);
+    show("mass2", told < 0.165 ? 0 : told < 0.7 ? 1 : 1 - ease(0.7, 0.77, told) * 1.1);
     mass[0].userData.m[0].uniforms.uHi.value = 3;
-    show("floors", s > 0.43 ? 1 : 0);
-    show("pier", ease(0.44, 0.52, s));
-    show("frame", ease(0.54, 0.7, s));
-    show("upper", ease(0.69, 0.76, s));
-    show("roof", s > 0.69 ? 1 : 0);
-    show("sky", ease(0.74, 0.8, s));
-    show("pane", ease(0.78, 0.82, s));
-    show("solar", ease(0.8, 0.88, s));
-    show("stair", ease(0.72, 0.8, s));
-    show("rail", ease(0.73, 0.81, s));
-    show("pod", ease(0.75, 0.83, s));
-    show("things", ease(0.8, 0.88, s));
-    show("park", ease(0.8, 0.92, s));
-    show("clouds", s > 0.93 ? 1 : 0);
-    show("men", s > 0.84 ? 1 : 0);
-    show("beams", ease(0.6, 0.72, s));
-    show("ties", s > 0.72 ? 1 : 0);
-    show("node", ease(0.56, 0.72, s));
-    show("node0", cur.open > 0.03 ? 0 : ease(0.56, 0.72, s));
-    U.uHatch.value = ease(0.68, 0.84, s);
-    SHEET.uSky.value = ease(0.84, 1, s);
+    show("floors", told > 0.43 ? 1 : 0);
+    show("pier", ease(0.44, 0.52, told));
+    show("frame", ease(0.54, 0.7, told));
+    show("upper", ease(0.69, 0.76, told));
+    show("roof", told > 0.69 ? 1 : 0);
+    show("sky", ease(0.74, 0.8, told));
+    show("pane", ease(0.78, 0.82, told));
+    show("solar", ease(0.8, 0.88, told));
+    show("stair", ease(0.72, 0.8, told));
+    show("rail", ease(0.73, 0.81, told));
+    show("pod", ease(0.75, 0.83, told));
+    show("things", ease(0.8, 0.88, told));
+    show("park", ease(0.8, 0.92, told));
+    show("clouds", told > 0.93 ? 1 : 0);
+    show("men", told > 0.84 ? 1 : 0);
+    show("beams", ease(0.6, 0.72, told));
+    show("ties", told > 0.72 ? 1 : 0);
+    show("node", ease(0.56, 0.72, told));
+    show("node0", cur.open > 0.03 ? 0 : ease(0.56, 0.72, told));
+    PEN.uHatch.value = ease(0.68, 0.84, told);
+    SHEET.uSky.value = ease(0.84, 1, told);
     // the camera and the cuts
     for (const [q, d] of [
       ["d", 31],
@@ -157,25 +157,26 @@ export function frames({
       ["raise", 0],
       ["step", 0],
     ])
-      cur[q] += ((V[q] ?? d) - cur[q]) * (q === "cut" || q === "top" ? (snap ? 1 : 1 - Math.exp(-dt * 2.6)) : k);
-    cur.t.lerp(pos.set(...V.t), k);
+      cur[q] +=
+        ((view[q] ?? d) - cur[q]) * (q === "cut" || q === "top" ? (snap ? 1 : 1 - Math.exp(-dt * 2.6)) : follow);
+    cur.t.lerp(pos.set(...view.t), follow);
     if (!state.drag && state.view === "whole" && !calm) state.spin += dt * 0.05;
     const cut = cur.cut > 14 ? 99 : cur.cut,
       top = cur.top > 11 ? 99 : cur.top;
-    U.uCut.value = cut;
+    PEN.uCut.value = cut;
     SHEET.uLow.value = cur.bare > 0.45 ? 0.02 : cut < 50 ? -0.035 : top < 50 ? 0 : -0.3;
-    U.uTop.value = top;
+    PEN.uTop.value = top;
     cutZ.constant = cut;
     cutY.constant = top;
-    U.uOpen.value = cur.open;
+    PEN.uOpen.value = cur.open;
     groups.joint.visible = cur.open > 0.02;
     groups.sample.visible = cur.lift > 0.02;
     const tall = Math.max(1, 1.08 / camera.aspect),
-      yy =
+      yaw =
         cur.yaw +
         state.yaw +
-        (state.view === "whole" ? Math.sin(state.spin) * 0.42 : Math.sin(t * 0.25) * (calm ? 0 : 0.035)),
-      e = Math.max(cur.el < 0 ? -0.7 : 0.012, Math.min(1.45, cur.el + state.pitch)),
+        (state.view === "whole" ? Math.sin(state.spin) * 0.42 : Math.sin(time * 0.25) * (calm ? 0 : 0.035)),
+      pitch = Math.max(cur.el < 0 ? -0.7 : 0.012, Math.min(1.45, cur.el + state.pitch)),
       dist =
         cur.d *
         state.zoom *
@@ -183,7 +184,7 @@ export function frames({
           ? tall
           : Math.max(1, 1.05 / camera.aspect));
     camera.position
-      .set(Math.sin(yy) * Math.cos(e), Math.sin(e), Math.cos(yy) * Math.cos(e))
+      .set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
       .multiplyScalar(dist)
       .add(cur.t);
     camera.lookAt(cur.t);
@@ -191,8 +192,8 @@ export function frames({
     camera.setViewOffset(state.width, state.height, 0, state.height * lift, state.width, state.height);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
-    U.uEye.value.copy(camera.position);
-    U.uPx.value = Math.max(
+    PEN.uEye.value.copy(camera.position);
+    PEN.uPx.value = Math.max(
       0.85,
       state.dots * Math.min(1.15, Math.max(0.6, Math.sqrt(state.height / (0.4987 * dist) / 53))),
     );
@@ -210,21 +211,22 @@ export function frames({
     }
     // the bare structure
     {
-      const b = cur.bare,
-        off = 1 - ease(0.05, 0.75, b);
-      U.uBot.value = cur.low;
-      U.uStep.value = groups.under.position.z = cur.step;
+      const bare = cur.bare,
+        off = 1 - ease(0.05, 0.75, bare);
+      PEN.uBot.value = cur.low;
+      PEN.uStep.value = groups.under.position.z = cur.step;
       groups.sky.position.y = groups.pane.position.y = cur.raise;
-      U.uBare.value = ease(0.2, 0.9, b) * (1 + cur.peel * 1.1);
-      starM.uniforms.uWarm.value = ringM.uniforms.uWarm.value = b * 0.8;
-      spokeM.uniforms.uWarm.value = b * 0.8;
-      if (b > 0.02) for (const g of ["things", "men", "park", "pod", "rail", "upper", "stair", "solar"]) show(g, off);
-      if (b > 0.98 && !cur.raise) groups.pane.visible = false;
-      groups.ground.visible = groups.soil.visible = b < 0.45;
-      groups.loads.visible = b > 0.8 && cur.peel < 0.1;
+      PEN.uBare.value = ease(0.2, 0.9, bare) * (1 + cur.peel * 1.1);
+      starM.uniforms.uWarm.value = ringM.uniforms.uWarm.value = bare * 0.8;
+      spokeM.uniforms.uWarm.value = bare * 0.8;
+      if (bare > 0.02)
+        for (const g of ["things", "men", "park", "pod", "rail", "upper", "stair", "solar"]) show(g, off);
+      if (bare > 0.98 && !cur.raise) groups.pane.visible = false;
+      groups.ground.visible = groups.soil.visible = bare < 0.45;
+      groups.loads.visible = bare > 0.8 && cur.peel < 0.1;
       if (groups.loads.visible)
         for (const { o, r, len, off: f } of loads) {
-          const d = ((t * (calm ? 0 : 0.045) + f) % 1) * len.at(-1);
+          const d = ((time * (calm ? 0 : 0.045) + f) % 1) * len.at(-1);
           let i = 1;
           while (len[i] < d) i++;
           o.position.lerpVectors(r[i - 1], r[i], (d - len[i - 1]) / (len[i] - len[i - 1]));
@@ -233,56 +235,56 @@ export function frames({
         }
     }
     // everyone's loop
-    const T0 = calm ? 0 : t;
-    for (const p of men) {
-      const f = Math.floor((((T0 * p.tempo * 0.55 + p.off) % 1) + 1) * FR) % FR;
-      pos.copy(p.at);
-      let fx = p.face;
-      if (p.path !== undefined) {
-        let u = ((T0 / 42) * (p.quick ?? 1) + p.path) % 1;
-        if (p.back) u = 1 - u;
+    const clock = calm ? 0 : time;
+    for (const person of men) {
+      const frameNo = Math.floor((((clock * person.tempo * 0.55 + person.off) % 1) + 1) * FRAMES) % FRAMES;
+      pos.copy(person.at);
+      let facing = person.face;
+      if (person.path !== undefined) {
+        let u = ((clock / 42) * (person.quick ?? 1) + person.path) % 1;
+        if (person.back) u = 1 - u;
         PATH.getPointAt(u, pos);
         PATH.getTangentAt(u, tan);
-        if (p.back) {
+        if (person.back) {
           tan.negate();
           pos.z += 0.45;
         }
-        fx = tan;
+        facing = tan;
       }
-      if (p.round) {
-        const [cx, cz, r1, r2, o] = p.round,
-          a = T0 * 1.05 - o;
+      if (person.round) {
+        const [cx, cz, r1, r2, o] = person.round,
+          a = clock * 1.05 - o;
         pos.set(cx + Math.cos(a) * r1, 0, cz + Math.sin(a) * r2 + Math.sin(a * 2) * 0.3);
-        fx = tan.set(-Math.sin(a), 0, Math.cos(a) * 0.6);
+        facing = tan.set(-Math.sin(a), 0, Math.cos(a) * 0.6);
       }
-      if (p.hall) {
-        const g = T0 * 0.11 + p.start,
+      if (person.hall) {
+        const g = clock * 0.11 + person.start,
           a = Math.sin(g) * 1.95 + 1.75,
           r = 4.72 + 0.16 * Math.cos(g);
         pos.set(Math.cos(a) * r, 3.15, Math.sin(a) * r);
-        fx = tan.set(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(Math.cos(g));
+        facing = tan.set(-Math.sin(a), 0, Math.cos(a)).multiplyScalar(Math.cos(g));
       }
-      p.o.position.copy(pos);
-      p.o.rotation.set(
-        -Math.max(0, e - 0.35) * 0.75,
+      person.o.position.copy(pos);
+      person.o.rotation.set(
+        -Math.max(0, pitch - 0.35) * 0.75,
         Math.atan2(camera.position.x - pos.x, camera.position.z - pos.z),
         0,
         "YXZ",
       );
-      const c = p.mat.uniforms.uCell.value,
-        side = fx.dot(right);
-      if (Math.abs(side) > 0.12 * fx.length() || !p.sgn) p.sgn = side < 0 ? -1 : 1;
-      c.set(f, KIDS * 2 - 1 - p.row, 1 / FR, CR * p.sgn);
-      if (p.kite) {
-        const hx = pos.x + right.x * 0.2 * p.sgn,
-          hz = pos.z + right.z * 0.2 * p.sgn,
+      const cell = person.mat.uniforms.uCell.value,
+        side = facing.dot(right);
+      if (Math.abs(side) > 0.12 * facing.length() || !person.sgn) person.sgn = side < 0 ? -1 : 1;
+      cell.set(frameNo, KIDS * 2 - 1 - person.row, 1 / FRAMES, ROW_SHARE * person.sgn);
+      if (person.kite) {
+        const hx = pos.x + right.x * 0.2 * person.sgn,
+          hz = pos.z + right.z * 0.2 * person.sgn,
           hy = 1.0;
         kite.position.set(
-          pos.x + 3.6 + Math.sin(T0 * 0.7) * 0.8,
-          7.1 + Math.sin(T0 * 1.1) * 0.5,
-          pos.z - 2.5 + Math.cos(T0 * 0.5) * 0.6,
+          pos.x + 3.6 + Math.sin(clock * 0.7) * 0.8,
+          7.1 + Math.sin(clock * 1.1) * 0.5,
+          pos.z - 2.5 + Math.cos(clock * 0.5) * 0.6,
         );
-        kite.rotation.set(0, p.o.rotation.y, 0.35 + Math.sin(T0 * 1.6) * 0.22);
+        kite.rotation.set(0, person.o.rotation.y, 0.35 + Math.sin(clock * 1.6) * 0.22);
         const L = kite.position.distanceTo(pos.set(hx, hy, hz));
         string.position.copy(kite.position).add(pos).multiplyScalar(0.5);
         string.lookAt(kite.position);
@@ -293,38 +295,38 @@ export function frames({
       o.rotation.y = Math.atan2(camera.position.x - o.position.x, camera.position.z - o.position.z);
     for (const { o, i } of trees) {
       o.rotation.y = Math.atan2(camera.position.x - o.position.x, camera.position.z - o.position.z);
-      o.rotation.z = Math.sin(T0 * 0.7 + i) * 0.012;
+      o.rotation.z = Math.sin(clock * 0.7 + i) * 0.012;
       o.visible = o.position.distanceTo(camera.position) > 15;
     }
     clouds.forEach(({ o, a, y }, i) => {
-      const b = a + T0 * 0.006 * (1 + (i % 3) * 0.3);
+      const b = a + clock * 0.006 * (1 + (i % 3) * 0.3);
       o.position.set(Math.sin(b) * 120, y, -Math.cos(b) * 120);
       o.rotation.y = Math.atan2(camera.position.x - o.position.x, camera.position.z - o.position.z);
     });
-    for (const { g, wl, wr, i } of mobile) {
-      g.rotation.y = T0 * 0.35 + i;
-      const f = Math.sin(T0 * 3.2 + i * 1.3) * 0.45 + 0.25;
-      wl.rotation.z = f;
-      wr.rotation.z = -f;
-      g.position.y += 3.3 + ((i * 0.53) % 1.9) + Math.sin(T0 + i) * 0.03 - g.position.y;
+    for (const { g, leftWing, rightWing, i } of mobile) {
+      g.rotation.y = clock * 0.35 + i;
+      const f = Math.sin(clock * 3.2 + i * 1.3) * 0.45 + 0.25;
+      leftWing.rotation.z = f;
+      rightWing.rotation.z = -f;
+      g.position.y += 3.3 + ((i * 0.53) % 1.9) + Math.sin(clock + i) * 0.03 - g.position.y;
     }
-    mob.rotation.y = Math.sin(T0 * 0.12) * 0.5;
+    mob.rotation.y = Math.sin(clock * 0.12) * 0.5;
     for (const l of live)
       l.m.uniforms.uCell.value.set(
-        Math.min(FR - 1, Math.floor(((T0 * l.tempo + l.off) % 1) * FR * 1.15)),
-        nA - 1 - l.k,
-        1 / FR,
-        1 / nA,
+        Math.min(FRAMES - 1, Math.floor(((clock * l.tempo + l.off) % 1) * FRAMES * 1.15)),
+        artRows - 1 - l.k,
+        1 / FRAMES,
+        1 / artRows,
       );
     {
-      const f = Math.min(FR - 1, Math.floor(((T0 * 0.045 + 0.3) % 1) * FR * 1.2));
-      floorArt.uniforms.uCell.value.set(0, FR - 1 - f, 1, 1 / FR);
+      const f = Math.min(FRAMES - 1, Math.floor(((clock * 0.045 + 0.3) % 1) * FRAMES * 1.2));
+      floorArt.uniforms.uCell.value.set(0, FRAMES - 1 - f, 1, 1 / FRAMES);
     }
-    SHEET.uT.value = state.playing ? t : 0;
+    SHEET.uT.value = state.playing ? time : 0;
     SHEET.uInk.value.lerp(INKS[state.blue ? 1 : 0], count < 2 ? 1 : 0.15);
     SHEET.uNight.value += ((state.dark ? 1 : 0) - SHEET.uNight.value) * (snap ? 1 : 0.08);
-    const kk = [
-      s.toFixed(3),
+    const newKey = [
+      told.toFixed(3),
       cut.toFixed(2),
       top.toFixed(2),
       groups.joint.visible,
@@ -333,8 +335,8 @@ export function frames({
       cur.peel.toFixed(2),
       cur.raise.toFixed(2),
     ].join();
-    if (kk !== key || count < 4) {
-      key = kk;
+    if (newKey !== key || count < 4) {
+      key = newKey;
       castShade();
     }
     renderer.setRenderTarget(tgt);
@@ -343,36 +345,36 @@ export function frames({
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.render(paper, flat);
-    const words = V.note && s > 0.93 ? V.note : (STEPS.findLast(([a]) => s >= a)[1] ?? VIEWS.whole.note);
+    const words = view.note && told > 0.93 ? view.note : (STEPS.findLast(([a]) => told >= a)[1] ?? VIEWS.whole.note);
     if (count > 2 && note.textContent !== words) note.textContent = words;
     // tags sit beside what they name, with a short leader
     const taken = [];
-    state.tags.forEach((g) => {
-      if (g.k !== undefined) g.p.set(SAMPLE[0] + 1.15, lifts[g.k].position.y, SAMPLE[1] - 0.8);
-      eye.copy(g.p).project(camera);
+    state.tags.forEach((tag) => {
+      if (tag.k !== undefined) tag.p.set(SAMPLE[0] + 1.15, lifts[tag.k].position.y, SAMPLE[1] - 0.8);
+      eye.copy(tag.p).project(camera);
       const x = (eye.x * 0.5 + 0.5) * state.width,
         y0 = (0.5 - eye.y * 0.5) * state.height,
-        w = g.b.offsetWidth,
-        h = g.b.offsetHeight,
+        w = tag.b.offsetWidth,
+        h = tag.b.offsetHeight,
         side = state.view === "floor" ? 1 : x < state.width / 2 ? -1 : 1,
         gap = Math.min(56, state.width * 0.05);
-      let bx = side > 0 ? x + gap : x - gap - w,
-        by = y0 - h - 12;
-      bx = Math.max(6, Math.min(state.width - w - 6, bx));
+      let boxX = side > 0 ? x + gap : x - gap - w,
+        boxY = y0 - h - 12;
+      boxX = Math.max(6, Math.min(state.width - w - 6, boxX));
       for (
         let q = 0;
-        q < 12 && taken.some((r) => bx < r[2] + 6 && bx + w > r[0] - 6 && by < r[3] + 5 && by + h > r[1] - 5);
+        q < 12 && taken.some((r) => boxX < r[2] + 6 && boxX + w > r[0] - 6 && boxY < r[3] + 5 && boxY + h > r[1] - 5);
         q++
       )
-        by += h * 0.6;
-      by = Math.max(6, Math.min(state.height - h - 6, by));
-      taken.push([bx, by, bx + w, by + h]);
-      g.b.style.transform = `translate(${bx}px,${by}px)`;
-      const ex = side > 0 ? bx : bx + w,
-        ey = by + h,
-        L = Math.hypot(ex - x, ey - y0);
-      g.i.style.width = L + "px";
-      g.i.style.transform = `translate(${x}px,${y0}px) rotate(${Math.atan2(ey - y0, ex - x)}rad)`;
+        boxY += h * 0.6;
+      boxY = Math.max(6, Math.min(state.height - h - 6, boxY));
+      taken.push([boxX, boxY, boxX + w, boxY + h]);
+      tag.b.style.transform = `translate(${boxX}px,${boxY}px)`;
+      const endX = side > 0 ? boxX : boxX + w,
+        endY = boxY + h,
+        long = Math.hypot(endX - x, endY - y0);
+      tag.i.style.width = long + "px";
+      tag.i.style.transform = `translate(${x}px,${y0}px) rotate(${Math.atan2(endY - y0, endX - x)}rad)`;
     });
     count++;
   };
@@ -412,11 +414,11 @@ export async function ready({
   {
     const seen = new Set(),
       list = [];
-    scene.traverse((o) => {
-      const k = o.material?.defines?.uMat;
+    scene.traverse((child) => {
+      const k = child.material?.defines?.uMat;
       if (k !== undefined && !seen.has(k)) {
         seen.add(k);
-        list.push(o);
+        list.push(child);
       }
     });
     const one = new T.Scene(),
@@ -424,12 +426,12 @@ export async function ready({
     tgt.setSize(4, 4);
     for (const [i, o] of list.entries()) {
       say(`Sharpening the pencils: ${i + 1} of ${list.length}`);
-      const c = new T.Mesh(o.geometry, o.material);
-      c.frustumCulled = false;
-      one.add(c);
+      const mesh = new T.Mesh(o.geometry, o.material);
+      mesh.frustumCulled = false;
+      one.add(mesh);
       renderer.setRenderTarget(tgt);
       renderer.render(one, camera);
-      one.remove(c);
+      one.remove(mesh);
       const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       do await new Promise((r) => setTimeout(r, 8));

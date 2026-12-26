@@ -21,24 +21,24 @@ export function postcard({ tex, house, near }) {
     vertexShader: postcardVertex,
     fragmentShader: postcardFragment({ dusk }),
   });
-  const ps = new T.Scene(),
-    pc = new T.Camera();
-  ps.add(new T.Mesh(new T.PlaneGeometry(2, 2), post)).children[0].frustumCulled = false;
-  return { dusk, post, ps, pc };
+  const postScene = new T.Scene(),
+    postCamera = new T.Camera();
+  postScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), post)).children[0].frustumCulled = false;
+  return { dusk, post, postScene, postCamera };
 }
 
 /** The drawing's thick white outline: the house alone, as one solid shape */
 export function outline({ renderer, scene, camera, controls, house, skin, rad, post, state }) {
   const TURN = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2); // opens on the plan's own section line
   for (const k of ["wood", "concrete", "paper", "roof", "frame"]) house.getObjectByName(k).layers.enable(1);
-  scene.traverse((o) => o.isLight && o.layers.enable(1));
+  scene.traverse((child) => child.isLight && child.layers.enable(1));
   {
     const fill = (R, y0, y1, x = 0, z = 0) => {
-      const g = new T.CylinderGeometry(R, R, y1 - y0, 48);
-      g.translate(x, (y0 + y1) / 2, z);
-      const m = new T.Mesh(g, skin("paper"));
-      m.layers.set(1);
-      house.add(m);
+      const geometry = new T.CylinderGeometry(R, R, y1 - y0, 48);
+      geometry.translate(x, (y0 + y1) / 2, z);
+      const mesh = new T.Mesh(geometry, skin("paper"));
+      mesh.layers.set(1);
+      house.add(mesh);
     };
     fill(3.36, 2.9, 5.9);
     fill(2.6, 5.9, 8.3);

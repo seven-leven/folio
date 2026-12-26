@@ -22,11 +22,11 @@ export function print({ scene, sliced, dusk, ink, teal, red }) {
     vertexShader: printVertex,
     fragmentShader: printFragment({ dusk }),
   });
-  const ps = new T.Scene();
-  const pc = new T.Camera();
+  const postScene = new T.Scene();
+  const postCamera = new T.Camera();
   const page = new T.Mesh(new T.PlaneGeometry(2, 2), post);
   page.frustumCulled = false;
-  ps.add(page);
-  scene.traverse((o) => o.isLight && o.layers.enable(1));
-  return { post, ps, pc };
+  postScene.add(page);
+  scene.traverse((child) => child.isLight && child.layers.enable(1));
+  return { post, postScene, postCamera };
 }

@@ -55,9 +55,9 @@ export function inks({ nightButton }) {
   const shape = { value: 0 }; // 1 while the outline's shape is drawn
   const inks = []; // [colour, outside, sliced]
   const ink = (a, b) => {
-    const c = new T.Color(a);
-    inks.push([c, new T.Color(a), new T.Color(b)]);
-    return c;
+    const colour = new T.Color(a);
+    inks.push([colour, new T.Color(a), new T.Color(b)]);
+    return colour;
   };
   const paper = ink(0xfbf6ec, 0xfafafa);
   const teal = 0x4f6765;
@@ -108,8 +108,8 @@ export function materials({ stage, clip, sliced, cutZ, shape }) {
   // corrugated sheets: ribs down the slope, a shadow under each lap, a little rust at the ends
   const CORRUGATED = corrugated;
   function skin(kind, old) {
-    const [a, b, cut, pattern, bricks] = KIND[kind];
-    const m = new T.MeshLambertMaterial({
+    const [lightTint, darkTint, cut, pattern, bricks] = KIND[kind];
+    const material = new T.MeshLambertMaterial({
       color: 0xffffff,
       side: T.DoubleSide,
       shadowSide: T.DoubleSide,
@@ -119,24 +119,24 @@ export function materials({ stage, clip, sliced, cutZ, shape }) {
       polygonOffsetUnits: 2,
       transparent: Boolean(old),
     });
-    m.customProgramCacheKey = () => `sem4-${kind}`; // each kind is its own program
-    m.onBeforeCompile = (o) => {
-      Object.assign(o.uniforms, {
+    material.customProgramCacheKey = () => `sem4-${kind}`; // each kind is its own program
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, {
         e: sliced,
         shape,
         cutZ,
-        ca: { value: new T.Color(a) },
-        cb: { value: new T.Color(b) },
+        ca: { value: new T.Color(lightTint) },
+        cb: { value: new T.Color(darkTint) },
         cc: { value: new T.Color(cut) },
       });
-      o.vertexShader = o.vertexShader
+      shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vW,vN;centroid varying float vZ;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=position;vN=normal;vZ=position.z;");
-      o.fragmentShader = o.fragmentShader
+      shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", skinUniforms({ NOISE }))
         .replace("#include <opaque_fragment>", skinSurface({ kind, pattern, bricks, CORRUGATED, old }));
     };
-    return m;
+    return material;
   }
   const sharp = stage.clientWidth < 700 ? 230 : 300; // dots to a metre in what is painted
   return { sharp, KIND, NOISE, skin };
@@ -150,14 +150,14 @@ export function pens({ scene, cutZ, ink, teal }) {
   const strip = new T.PlaneGeometry(1, 2); // x from one end to the other, y across the line
   /** Segments (x y z x y z …) as lines of one width on screen, dashed in metres. */
   function pen(points, colour, width, { dash = 0, clipped = true, parent = scene } = {}) {
-    const g = new T.InstancedBufferGeometry();
-    g.setIndex(strip.index);
-    g.setAttribute("position", strip.attributes.position);
+    const geometry = new T.InstancedBufferGeometry();
+    geometry.setIndex(strip.index);
+    geometry.setAttribute("position", strip.attributes.position);
     const both = new T.InstancedInterleavedBuffer(new Float32Array(points), 6);
-    g.setAttribute("from", new T.InterleavedBufferAttribute(both, 3, 0));
-    g.setAttribute("to", new T.InterleavedBufferAttribute(both, 3, 3));
-    g.instanceCount = points.length / 6;
-    const m = new T.ShaderMaterial({
+    geometry.setAttribute("from", new T.InterleavedBufferAttribute(both, 3, 0));
+    geometry.setAttribute("to", new T.InterleavedBufferAttribute(both, 3, 3));
+    geometry.instanceCount = points.length / 6;
+    const material = new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       side: T.DoubleSide,
@@ -172,11 +172,11 @@ export function pens({ scene, cutZ, ink, teal }) {
       vertexShader: penVertex,
       fragmentShader: penFragment,
     });
-    const line = new T.Mesh(g, m);
+    const line = new T.Mesh(geometry, material);
     line.frustumCulled = false;
     line.renderOrder = 3;
     parent.add(line);
-    pens.push({ m, width, dash });
+    pens.push({ m: material, width, dash });
     return line;
   }
   const red = ink(0xc2473a, teal);
@@ -217,10 +217,10 @@ export function cutOuts({ tex, scene, sliced, time, blue, over, flat }) {
     { y = 0, lo = 0.5, hi = 0.93, op = 0.92, flip = 1, sway = 0, keep = 0.1, low = false, fill = 0xf7f8f6 } = {},
   ) {
     const map = typeof name === "string" ? tex(name) : name;
-    const g = new T.PlaneGeometry(1, 1);
-    g.translate(0, 0.5, 0);
-    const m = new T.Mesh(
-      g,
+    const geometry = new T.PlaneGeometry(1, 1);
+    geometry.translate(0, 0.5, 0);
+    const mesh = new T.Mesh(
+      geometry,
       new T.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -240,11 +240,11 @@ export function cutOuts({ tex, scene, sliced, time, blue, over, flat }) {
         fragmentShader: cutOutFragment,
       }),
     );
-    m.position.set(x, y, z);
-    m.renderOrder = 4;
-    m.userData = { h, flip, op, map, keep };
-    scene.add(m);
-    life.push(m);
+    mesh.position.set(x, y, z);
+    mesh.renderOrder = 4;
+    mesh.userData = { h, flip, op, map, keep };
+    scene.add(mesh);
+    life.push(mesh);
     if (y < 1) {
       const s = new T.Mesh(
         new T.CircleGeometry(h * (keep > 0.1 ? 0.12 : 0.27), 24).rotateX(-Math.PI / 2),
@@ -253,9 +253,9 @@ export function cutOuts({ tex, scene, sliced, time, blue, over, flat }) {
       s.position.set(x - h * 0.12, y + 0.012, z - h * 0.1);
       s.renderOrder = 1;
       scene.add(s);
-      m.userData.shade = s;
+      mesh.userData.shade = s;
     }
-    return m;
+    return mesh;
   }
   return { plant, life, stand };
 }

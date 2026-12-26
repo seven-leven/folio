@@ -12,20 +12,20 @@ export const swell = (x, z, t) =>
   1.5 * (0.1 * Math.sin(x * 0.42 + t * 0.9) + 0.07 * Math.sin(z * 0.55 - t * 0.7 + x * 0.2));
 
 function merged(list) {
-  const g = new T.BufferGeometry();
+  const geometry = new T.BufferGeometry();
   const flat = list.map((b) => b.toNonIndexed());
   for (const [name, size] of [
     ["position", 3],
     ["normal", 3],
   ])
-    g.setAttribute(
+    geometry.setAttribute(
       name,
       new T.Float32BufferAttribute(
         flat.flatMap((b) => [...b.attributes[name].array]),
         size,
       ),
     );
-  return g;
+  return geometry;
 }
 
 // one unit, `long` metres along z, its boards at y = 0
@@ -58,9 +58,12 @@ export function pontoons({ scene, skin, dist }) {
     if (materials[k]) return materials[k];
     const m = skin(k, null, dist);
     const { onBeforeCompile, customProgramCacheKey } = m;
-    m.onBeforeCompile = (o) => {
-      onBeforeCompile.call(m, o);
-      o.vertexShader = o.vertexShader.replace("modelMatrix*vec4(position", "modelMatrix*instanceMatrix*vec4(position");
+    m.onBeforeCompile = (shader) => {
+      onBeforeCompile.call(m, shader);
+      shader.vertexShader = shader.vertexShader.replace(
+        "modelMatrix*vec4(position",
+        "modelMatrix*instanceMatrix*vec4(position",
+      );
     };
     m.customProgramCacheKey = () => `${customProgramCacheKey.call(m)}-copies`;
     materials[k] = m;
@@ -74,20 +77,20 @@ export function pontoons({ scene, skin, dist }) {
   /** A path through these places, as wide as this. */
   function walk(pts, w = 2) {
     const curve = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)));
-    const n = Math.max(1, Math.round(curve.getLength() / UNIT));
-    const joints = curve.getSpacedPoints(n);
-    const meshes = Object.entries(unit(w, curve.getLength() / n)).map(([k, list]) => {
-      const m = new T.InstancedMesh(merged(list), copies(k), n);
-      m.frustumCulled = false;
-      m.receiveShadow = true;
-      scene.add(m);
-      return m;
+    const count = Math.max(1, Math.round(curve.getLength() / UNIT));
+    const joints = curve.getSpacedPoints(count);
+    const meshes = Object.entries(unit(w, curve.getLength() / count)).map(([k, list]) => {
+      const mesh = new T.InstancedMesh(merged(list), copies(k), count);
+      mesh.frustumCulled = false;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      return mesh;
     });
-    const seats = Array.from({ length: n }, () => new T.Matrix4());
+    const seats = Array.from({ length: count }, () => new T.Matrix4());
     walks.push(curve);
     chains.push({ joints, seats, meshes });
     // a lamp on every other unit, on alternate sides
-    for (let i = 1; i < n; i += 2) {
+    for (let i = 1; i < count; i += 2) {
       const [a, b] = [joints[i], joints[i + 1]];
       const out = new T.Vector3(b.z - a.z, 0, a.x - b.x)
         .normalize()
@@ -99,9 +102,9 @@ export function pontoons({ scene, skin, dist }) {
   }
 
   /** Once a frame: lift every joint, and lay each unit between its two. */
-  function ride(t) {
+  function ride(time) {
     for (const { joints, seats, meshes } of chains) {
-      for (const p of joints) p.y = LEVEL + swell(p.x, p.z, t);
+      for (const p of joints) p.y = LEVEL + swell(p.x, p.z, time);
       seats.forEach((m, i) => {
         const [a, b] = [joints[i], joints[i + 1]];
         ahead.subVectors(b, a).normalize();
@@ -109,7 +112,7 @@ export function pontoons({ scene, skin, dist }) {
         // and heel a little to the wave from the side
         const x = (a.x + b.x) / 2;
         const z = (a.z + b.z) / 2;
-        side.y = (swell(x + side.x, z + side.z, t) - swell(x - side.x, z - side.z, t)) * 0.35;
+        side.y = (swell(x + side.x, z + side.z, time) - swell(x - side.x, z - side.z, time)) * 0.35;
         side.normalize();
         up.crossVectors(ahead, side).normalize();
         m.makeBasis(side, up, ahead).setPosition(x, (a.y + b.y) / 2, z);

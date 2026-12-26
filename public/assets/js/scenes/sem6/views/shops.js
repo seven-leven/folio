@@ -5,21 +5,21 @@ const SIDE = { W: "the beach side", S: "the bus-route road", E: "the school side
   HUE = { beach: "#2f7f9d", study: "#a8791f", work: "#2f7a7a", res: "#b0563f", service: "#6b655c" },
   KIND = { beach: "To let", study: "To let", work: "To let", res: "For residents", service: "Runs the building" };
 export function shops(stops, box) {
-  const n = stops.length,
+  const count = stops.length,
     tag = document.createElement("div"),
-    v = new T.Vector3(),
-    a = new T.Vector3(),
-    b = new T.Vector3();
+    spot = new T.Vector3(),
+    eyeA = new T.Vector3(),
+    eyeB = new T.Vector3();
   let shown = -1;
   tag.className = "model-viewer__sign";
   box.append(tag);
   const where = (t) => {
-    const x = Math.min(n - 1, t * (n - 0.4)),
+    const x = Math.min(count - 1, t * (count - 0.4)),
       i = Math.floor(x);
-    return [i, i < n - 1 ? ease(0.6, 1, x - i) : 0];
+    return [i, i < count - 1 ? ease(0.6, 1, x - i) : 0];
   };
   return {
-    length: n * 3.4,
+    length: count * 3.4,
     note: (t) => {
       const [i, k] = where(t),
         s = stops[k > 0.5 ? i + 1 : i];
@@ -27,50 +27,50 @@ export function shops(stops, box) {
         ? `Level 1: ${s.n[0].toLowerCase() + s.n.slice(1)}, above the ${s.of[0].toLowerCase() + s.of.slice(1)}`
         : `Ground: ${s.n[0].toLowerCase() + s.n.slice(1)}, on ${SIDE[s.k]}`;
     },
-    at: (i) => (i + 0.3) / (n - 0.4),
-    view(t, turn, tip, zoom, tall, at, look) {
-      const [i, k] = where(t),
-        p = stops[i],
-        q = stops[Math.min(n - 1, i + 1)];
+    at: (i) => (i + 0.3) / (count - 0.4),
+    view(along, turn, tip, zoom, tall, at, look) {
+      const [i, share] = where(along),
+        stop = stops[i],
+        next = stops[Math.min(count - 1, i + 1)];
       const polar = (e, o) => o.set(Math.atan2(e[2], e[0]), Math.hypot(e[0], e[2]), e[1]);
-      polar(p.eye, a);
-      polar(q.eye, b);
-      let d = b.x - a.x;
-      d = Math.atan2(Math.sin(d), Math.cos(d));
-      const g = a.x + d * k,
-        r =
-          a.y +
-          (b.y - a.y) * k +
-          Math.min(1, Math.abs(d) * 2.4) * 6 * Math.sin(k * Math.PI) * (Math.abs(d) > 0.3 ? 1 : 0) +
-          (p.lv !== q.lv ? 1.6 * Math.sin(k * Math.PI) : 0);
-      at.set(Math.cos(g) * r, a.z + (b.z - a.z) * k, Math.sin(g) * r);
-      look.set(...p.at).lerp(v.set(...q.at), k);
+      polar(stop.eye, eyeA);
+      polar(next.eye, eyeB);
+      let turnBy = eyeB.x - eyeA.x;
+      turnBy = Math.atan2(Math.sin(turnBy), Math.cos(turnBy));
+      const angle = eyeA.x + turnBy * share,
+        radius =
+          eyeA.y +
+          (eyeB.y - eyeA.y) * share +
+          Math.min(1, Math.abs(turnBy) * 2.4) * 6 * Math.sin(share * Math.PI) * (Math.abs(turnBy) > 0.3 ? 1 : 0) +
+          (stop.lv !== next.lv ? 1.6 * Math.sin(share * Math.PI) : 0);
+      at.set(Math.cos(angle) * radius, eyeA.z + (eyeB.z - eyeA.z) * share, Math.sin(angle) * radius);
+      look.set(...stop.at).lerp(spot.set(...next.at), share);
       const h = (-turn * Math.PI) / 180,
         x = at.x - look.x,
         z = at.z - look.z,
-        f = zoom * (tall ? 1.12 : 1);
+        scale = zoom * (tall ? 1.12 : 1);
       at.set(
-        look.x + (x * Math.cos(h) - z * Math.sin(h)) * f,
-        Math.max(0.6, look.y + (at.y - look.y) * f + tip * 0.09),
-        look.z + (x * Math.sin(h) + z * Math.cos(h)) * f,
+        look.x + (x * Math.cos(h) - z * Math.sin(h)) * scale,
+        Math.max(0.6, look.y + (at.y - look.y) * scale + tip * 0.09),
+        look.z + (x * Math.sin(h) + z * Math.cos(h)) * scale,
       );
       return tall ? 66 : 54;
     },
-    tags(t, cam) {
-      const [i, k] = t < 0 ? [0, 0.5] : where(t),
-        j = k > 0.5 ? i + 1 : i,
-        s = stops[j];
+    tags(along, cam) {
+      const [i, share] = along < 0 ? [0, 0.5] : where(along),
+        j = share > 0.5 ? i + 1 : i,
+        stop = stops[j];
       if (j !== shown) {
         shown = j;
-        tag.textContent = s.n;
+        tag.textContent = stop.n;
         const e = document.createElement("small");
-        e.textContent = KIND[s.kind];
+        e.textContent = KIND[stop.kind];
         tag.append(e);
-        tag.style.background = HUE[s.kind];
+        tag.style.background = HUE[stop.kind];
       }
-      v.set(...s.p).project(cam);
-      tag.style.opacity = t < 0 ? 0 : Math.max(0, 1 - Math.min(k, 1 - k) * 5);
-      tag.style.transform = `translate(${((v.x + 1) / 2) * box.clientWidth}px,${((1 - v.y) / 2) * box.clientHeight}px) translate(-50%,-50%)`;
+      spot.set(...stop.p).project(cam);
+      tag.style.opacity = along < 0 ? 0 : Math.max(0, 1 - Math.min(share, 1 - share) * 5);
+      tag.style.transform = `translate(${((spot.x + 1) / 2) * box.clientWidth}px,${((1 - spot.y) / 2) * box.clientHeight}px) translate(-50%,-50%)`;
     },
   };
 }

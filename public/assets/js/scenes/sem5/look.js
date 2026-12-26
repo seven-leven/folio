@@ -31,7 +31,7 @@ export async function canvas({ say, label }) {
 
 /** What every material shares, the sun, and the groups things go in */
 export function light({ nightButton, tex, scene }) {
-  const U = {
+  const SHARED = {
     t: { value: 0 },
     n: { value: new T.Vector3(0, 0, 1) },
     d: { value: FAR },
@@ -41,7 +41,7 @@ export function light({ nightButton, tex, scene }) {
     prof: { value: new Array(31).fill(0) },
     night: { value: nightButton?.getAttribute("aria-pressed") === "true" ? 1 : 0 }, // 0 by day, 1 after dark
   };
-  const night = U.night;
+  const night = SHARED.night;
   scene.add(new T.HemisphereLight(0xf4f3f0, 0xe0cfb4, 3.0));
   const sun = new T.DirectionalLight(0xfff0d8, 1.9);
   sun.position.set(-14, 20, 17);
@@ -57,11 +57,11 @@ export function light({ nightButton, tex, scene }) {
   house.add(sun, sun.target); // rides with the house, so its shadows hold still on the walls as it bobs
   scene.add(house, card, sea, far);
   const WAVE = wave;
-  return { U, night, sun, house, card, sea, far, WAVE };
+  return { SHARED, night, sun, house, card, sea, far, WAVE };
 }
 
 /** Each part wears a texture from the drawing, and is sliced by one plane */
-export function materials({ tex, U, night }) {
+export function materials({ tex, SHARED, night }) {
   const look = {
     wood: ["wood", 0.42, 0xffffff, 0xd9b98f],
     walk: ["wood", 0.42, 0xffffff, 0xd9b98f],
@@ -76,51 +76,52 @@ export function materials({ tex, U, night }) {
     tray: ["concrete", 0.6, 0xd9ddd2, 0xe6e9df],
   };
   const solo = { value: 9 };
-  function skin(k, mist = null, dist = U.d) {
-    const [f, s, tint, cut] = look[k],
-      map = tex(f), // asked for now, so the scene waits for it
-      m = new T.MeshLambertMaterial({ color: tint, side: T.DoubleSide, shadowSide: T.DoubleSide });
-    m.onBeforeCompile = (o) => {
-      Object.assign(o.uniforms, {
-        un: U.n,
+  function skin(kind, mist = null, dist = SHARED.d) {
+    const [file, scale, tint, cut] = look[kind],
+      map = tex(file), // asked for now, so the scene waits for it
+      material = new T.MeshLambertMaterial({ color: tint, side: T.DoubleSide, shadowSide: T.DoubleSide });
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, {
+        un: SHARED.n,
         ud: dist,
         tx: { value: map },
-        t: U.t,
+        t: SHARED.t,
         night,
         cutc: { value: new T.Color(cut) },
         mist: mist ?? { value: 0 },
         gone: mist?.gone ?? { value: 0 },
       });
-      o.vertexShader = o.vertexShader
+      shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vL,vW,vN;")
         .replace(
           "#include <begin_vertex>",
           "#include <begin_vertex>\nvL=position;vN=normal;vW=(modelMatrix*vec4(position,1.)).xyz;",
         );
-      o.fragmentShader = o.fragmentShader
+      shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", skinUniforms)
-        .replace("#include <map_fragment>", skinTexture({ k, OPENING, s }))
-        .replace("#include <opaque_fragment>", skinCut({ k }));
+        .replace("#include <map_fragment>", skinTexture({ kind, OPENING, scale }))
+        .replace("#include <opaque_fragment>", skinCut({ kind }));
     };
-    if (k === "paper") Object.assign(m, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 }); // over the deck boards it lies on
-    m.customProgramCacheKey = () => `sem5-${k}`; // each kind is its own program
-    return m;
+    if (kind === "paper")
+      Object.assign(material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 }); // over the deck boards it lies on
+    material.customProgramCacheKey = () => `sem5-${kind}`; // each kind is its own program
+    return material;
   }
   return { look, solo, skin };
 }
 
 /** The tools for extras: solids, pictures, ropes, rings */
-export function tools({ tex, U, house, skin }) {
+export function tools({ tex, SHARED, house, skin }) {
   // ---- extras, from the details and the cluster plan
   const solid = (g, k, at = house) => {
-      const m = new T.Mesh(g, typeof k === "string" ? skin(k) : k);
-      m.castShadow = m.receiveShadow = true;
-      at.add(m);
-      return m;
+      const mesh = new T.Mesh(g, typeof k === "string" ? skin(k) : k);
+      mesh.castShadow = mesh.receiveShadow = true;
+      at.add(mesh);
+      return mesh;
     },
-    V = (x, y, z) => new T.Vector3(x, y, z);
-  function pic(file, w, h, at, { lit = 1, dist = U.d, gone = { value: 0 }, mist = 0, give = 0, from = 0 } = {}) {
-    const m = new T.Mesh(
+    vec = (x, y, z) => new T.Vector3(x, y, z);
+  function pic(file, w, h, at, { lit = 1, dist = SHARED.d, gone = { value: 0 }, mist = 0, give = 0, from = 0 } = {}) {
+    const mesh = new T.Mesh(
       new T.PlaneGeometry(w, h),
       new T.MeshBasicMaterial({
         map: tex(file, false),
@@ -129,13 +130,13 @@ export function tools({ tex, U, house, skin }) {
         color: new T.Color(lit, lit, lit),
       }),
     );
-    m.material.onBeforeCompile = (o) => {
-      Object.assign(o.uniforms, { un: U.n, ud: dist, gone, haze: { value: mist } });
-      sway(o, U.t, give, from);
-      o.vertexShader = o.vertexShader
+    mesh.material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, { un: SHARED.n, ud: dist, gone, haze: { value: mist } });
+      sway(shader, SHARED.t, give, from);
+      shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vW;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;");
-      o.fragmentShader = o.fragmentShader
+      shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vW;uniform vec3 un;uniform float ud,gone,haze;")
         .replace("#include <map_fragment>", pictureLight)
         .replace(
@@ -143,68 +144,68 @@ export function tools({ tex, U, house, skin }) {
           "#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.55,.66,.72),haze);",
         );
     };
-    at.add(m);
-    return m;
+    at.add(mesh);
+    return mesh;
   }
   const ropeSkin = () => {
-    const m = new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide });
-    m.onBeforeCompile = (o) => {
-      Object.assign(o.uniforms, { un: U.n, ud: U.d });
-      o.vertexShader = o.vertexShader
+    const material = new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide });
+    material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, { un: SHARED.n, ud: SHARED.d });
+      shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vW;varying vec2 vR;attribute vec2 rope;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vR=rope;");
-      o.fragmentShader = o.fragmentShader
+      shader.fragmentShader = shader.fragmentShader
         .replace(
           "#include <common>",
           "#include <common>\nvarying vec3 vW;varying vec2 vR;uniform vec3 un;uniform float ud;",
         )
         .replace("#include <map_fragment>", ropeTwist);
     };
-    return m;
+    return material;
   };
-  const RS = ropeSkin();
+  const ropeMaterial = ropeSkin();
   function rope(pts, rad = 0.05, closed = false) {
     const c = new T.CatmullRomCurve3(pts, closed),
       len = c.getLength(),
-      g = new T.TubeGeometry(c, Math.ceil(len * 8), rad, 8, closed),
-      uv = g.attributes.uv,
+      geometry = new T.TubeGeometry(c, Math.ceil(len * 8), rad, 8, closed),
+      uv = geometry.attributes.uv,
       a = new Float32Array(uv.count * 2);
     for (let i = 0; i < uv.count; i++) {
       a[i * 2] = uv.getX(i) * len;
       a[i * 2 + 1] = uv.getY(i);
     }
-    g.setAttribute("rope", new T.BufferAttribute(a, 2));
-    solid(g, RS);
+    geometry.setAttribute("rope", new T.BufferAttribute(a, 2));
+    solid(geometry, ropeMaterial);
     return c;
   }
   const ring = (R, y, z = 0, x = 0, n = 24) =>
     Array.from({ length: n }, (_, i) =>
-      V(x + Math.cos((i / n) * 2 * Math.PI) * R, y, z + Math.sin((i / n) * 2 * Math.PI) * R),
+      vec(x + Math.cos((i / n) * 2 * Math.PI) * R, y, z + Math.sin((i / n) * 2 * Math.PI) * R),
     );
   const deckGlow = new T.MeshBasicMaterial({ color: 0x8d8a80, side: T.DoubleSide });
-  deckGlow.onBeforeCompile = (o) => {
+  deckGlow.onBeforeCompile = (shader) => {
     // goes with the part of the deck that is sliced off
-    Object.assign(o.uniforms, { un: U.n, ud: U.d });
-    o.vertexShader = `varying vec3 vCut;\n${o.vertexShader}`.replace(
+    Object.assign(shader.uniforms, { un: SHARED.n, ud: SHARED.d });
+    shader.vertexShader = `varying vec3 vCut;\n${shader.vertexShader}`.replace(
       "#include <project_vertex>",
       "#include <project_vertex>\nvCut=(modelMatrix*vec4(transformed,1.)).xyz;",
     );
-    o.fragmentShader = `varying vec3 vCut;uniform vec3 un;uniform float ud;\n${o.fragmentShader}`.replace(
+    shader.fragmentShader = `varying vec3 vCut;uniform vec3 un;uniform float ud;\n${shader.fragmentShader}`.replace(
       "void main() {",
       "void main() {if(dot(vCut,un)>ud)discard;",
     );
   };
-  return { solid, V, pic, rope, ring, deckGlow };
+  return { solid, vec, pic, rope, ring, deckGlow };
 }
 
 /** Cuts a figure out of a drawing and stands it where the drawing has it */
 export function scissors({ pack, tex }) {
-  const sp = pack.head.sprites,
+  const sprites = pack.head.sprites,
     inside = [];
-  function cut(n, g, { z = 0, op = 1, file = n, w, h, x, y, flip = 1, order = 5, fade = false } = {}) {
-    const s = sp[n] || {};
-    const m = new T.Mesh(
-      new T.PlaneGeometry(w ?? s.w, h ?? s.h),
+  function cut(name, parent, { z = 0, op = 1, file = name, w, h, x, y, flip = 1, order = 5, fade = false } = {}) {
+    const sprite = sprites[name] || {};
+    const mesh = new T.Mesh(
+      new T.PlaneGeometry(w ?? sprite.w, h ?? sprite.h),
       new T.MeshBasicMaterial({
         map: tex(file, false),
         transparent: true,
@@ -213,13 +214,13 @@ export function scissors({ pack, tex }) {
         side: T.DoubleSide,
       }),
     );
-    m.position.set(x ?? s.x, y ?? s.y, z);
-    m.scale.x = flip;
-    m.renderOrder = order;
-    m.userData.op = op;
-    g.add(m);
-    if (fade) inside.push(m);
-    return m;
+    mesh.position.set(x ?? sprite.x, y ?? sprite.y, z);
+    mesh.scale.x = flip;
+    mesh.renderOrder = order;
+    mesh.userData.op = op;
+    parent.add(mesh);
+    if (fade) inside.push(mesh);
+    return mesh;
   }
   return { cut, inside };
 }

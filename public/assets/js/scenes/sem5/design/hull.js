@@ -11,7 +11,7 @@ export const RIM = 6.33; // the middle of the ring beam, where the bollards stan
 
 // a profile, as radius and height, turned round the axis, with its faces outward
 export function turned(profile) {
-  const g = new T.LatheGeometry(
+  const geometry = new T.LatheGeometry(
     [...profile, profile[0]].map(([r, y]) => new T.Vector2(r, y)),
     96,
   );
@@ -20,10 +20,10 @@ export function turned(profile) {
     return sum + r * y1 - r1 * y;
   }, 0);
   if (area < 0) {
-    const ix = g.index.array;
+    const ix = geometry.index.array;
     for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]];
   }
-  const flat = g.toNonIndexed();
+  const flat = geometry.toNonIndexed();
   flat.computeVertexNormals();
   return flat;
 }
@@ -40,8 +40,9 @@ const wall = (outline, thick, deg) =>
 
 /** The model's hull wall runs up to the deck: stop it under the ring beam that is cast on it. */
 export function trimWall(g) {
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) if (p.getY(i) > -0.56 && Math.hypot(p.getX(i), p.getZ(i)) > 6.1) p.setY(i, -0.56);
+  const positions = g.attributes.position;
+  for (let i = 0; i < positions.count; i++)
+    if (positions.getY(i) > -0.56 && Math.hypot(positions.getX(i), positions.getZ(i)) > 6.1) positions.setY(i, -0.56);
 }
 
 export function hull({ house, solid, concrete, steel, dark, profile }) {
@@ -51,14 +52,14 @@ export function hull({ house, solid, concrete, steel, dark, profile }) {
   };
   const cast = (g) => {
     // nothing below the ring beam may come through the hull's skin
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const y = Math.max(p.getY(i), -2.94);
+    const positions = g.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const y = Math.max(positions.getY(i), -2.94);
       if (y > -0.6) continue;
       // the measured profile runs a step wide, so read it a step lower
       const most = shell(Math.max(-3, y - 0.1)) - 0.04;
-      const pull = Math.min(1, most / Math.hypot(p.getX(i), p.getZ(i)));
-      p.setXYZ(i, p.getX(i) * pull, y, p.getZ(i) * pull);
+      const pull = Math.min(1, most / Math.hypot(positions.getX(i), positions.getZ(i)));
+      positions.setXYZ(i, positions.getX(i) * pull, y, positions.getZ(i) * pull);
     }
     solid(g, concrete, house).layers.enable(1); // in the white outline too
   };
@@ -91,11 +92,11 @@ export function hull({ house, solid, concrete, steel, dark, profile }) {
     for (let y = -2.7; y < -1.69; y += 0.1) outline.push([shell(y) - 0.08, y]);
     cast(wall([...outline, [5.8, -1.68]], 0.12, deg));
     // the deck's beam, cleated to a plate anchored in the ring beam
-    const f = at(deg);
-    f.box(0, -0.225, 6.15, 0.34, 0.14, 0.016);
+    const frame = at(deg);
+    frame.box(0, -0.225, 6.15, 0.34, 0.14, 0.016);
     for (const x of [-1, 1]) {
-      f.box(x * 0.058, -0.205, 6.08, 0.012, 0.09, 0.13);
-      for (const y of [-0.19, -0.26]) f.bolt(x * 0.13, y, 6.142, 2);
+      frame.box(x * 0.058, -0.205, 6.08, 0.012, 0.09, 0.13);
+      for (const y of [-0.19, -0.26]) frame.bolt(x * 0.13, y, 6.142, 2);
     }
     // a hatch in each chamber's lid
     const h = at(197 + i * 60);
@@ -117,20 +118,20 @@ export function hull({ house, solid, concrete, steel, dark, profile }) {
   }
   for (let i = 0; i < 8; i++) {
     // bollards: standing on the ring beam, a flange on the deck's edge and anchors down into the concrete
-    const f = at(22.5 + i * 45);
-    f.disc(0, 0, RIM, 0.2, 0.012);
-    f.disc(0, -0.155, RIM, 0.13, 0.155);
-    f.box(0, -0.143, RIM, 0.34, 0.024, 0.32);
+    const frame = at(22.5 + i * 45);
+    frame.disc(0, 0, RIM, 0.2, 0.012);
+    frame.disc(0, -0.155, RIM, 0.13, 0.155);
+    frame.box(0, -0.143, RIM, 0.34, 0.024, 0.32);
     for (const [x, z] of [
       [-0.13, -0.11],
       [0.13, -0.11],
       [-0.13, 0.11],
       [0.13, 0.11],
     ])
-      f.disc(x, -0.5, RIM + z, 0.012, 0.4);
+      frame.disc(x, -0.5, RIM + z, 0.012, 0.4);
     for (let j = 0; j < 6; j++) {
       const a = ((j + 0.5) * Math.PI) / 3;
-      f.bolt(Math.cos(a) * 0.178, 0.012, RIM + Math.sin(a) * 0.178, 1);
+      frame.bolt(Math.cos(a) * 0.178, 0.012, RIM + Math.sin(a) * 0.178, 1);
     }
   }
   done({ house, solid, steel, dark });

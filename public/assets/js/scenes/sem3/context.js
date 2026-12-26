@@ -32,51 +32,79 @@ export function neighbours({ scene, rnd, DAY, box }) {
       block(x0, -1.6, h, z0, z1, blank);
       return block(-1.6, x1, h, z0, z1, blank);
     } // closed where the section will pass
-    const g = new T.BoxGeometry(x1 - x0, h - ROAD, z1 - z0),
-      m = new T.Mesh(g, dark);
-    m.position.set((x0 + x1) / 2, (h + ROAD) / 2, (z0 + z1) / 2);
-    m.receiveShadow = m.castShadow = true;
-    const e = new T.LineSegments(new T.EdgesGeometry(g), ink);
-    m.add(e);
-    scene.add(m);
-    const p = []; // shuttered windows and floor lines, only as line
-    for (let y = 3; y < h - 0.5; y += 3) p.push(x0, y, z1 + 0.01, x1, y, z1 + 0.01);
+    const geometry = new T.BoxGeometry(x1 - x0, h - ROAD, z1 - z0),
+      mesh = new T.Mesh(geometry, dark);
+    mesh.position.set((x0 + x1) / 2, (h + ROAD) / 2, (z0 + z1) / 2);
+    mesh.receiveShadow = mesh.castShadow = true;
+    const edges = new T.LineSegments(new T.EdgesGeometry(geometry), ink);
+    mesh.add(edges);
+    scene.add(mesh);
+    const lines = []; // shuttered windows and floor lines, only as line
+    for (let y = 3; y < h - 0.5; y += 3) lines.push(x0, y, z1 + 0.01, x1, y, z1 + 0.01);
     if (!blank)
       for (let y = 0.9; y < h - 2; y += 3)
         for (let x = x0 + 0.9; x < x1 - 1.4; x += 2.3) {
-          const a = x,
-            b = x + 1.2,
-            c = y + 0.1,
-            d = y + 1.4,
+          const left = x,
+            right = x + 1.2,
+            bottom = y + 0.1,
+            paneTop = y + 1.4,
             z = z1 + 0.01;
           if (rnd() < 0.42) {
             const e = z1 + 0.005,
               g = GLOW[Math.floor(rnd() * 4)],
               v = 0.16 + rnd() * 0.4,
-              top = rnd() < 0.35 ? c + 0.4 + rnd() * 0.5 : d;
-            panes.push(a, c, e, b, c, e, b, top, e, a, c, e, b, top, e, a, top, e);
+              top = rnd() < 0.35 ? bottom + 0.4 + rnd() * 0.5 : paneTop;
+            panes.push(left, bottom, e, right, bottom, e, right, top, e, left, bottom, e, right, top, e, left, top, e);
             for (let i = 0; i < 6; i++) {
               const f = i === 2 || i > 3 ? 1.1 : 0.7;
               tint.push(g[0] * v * f, g[1] * v * f, g[2] * v * f);
             }
           }
-          p.push(a, c, z, b, c, z, b, c, z, b, d, z, b, d, z, a, d, z, a, d, z, a, c, z);
-          for (let i = 1; i < 5; i++) p.push(a, c + i * 0.26, z, b, c + i * 0.26, z);
+          lines.push(
+            left,
+            bottom,
+            z,
+            right,
+            bottom,
+            z,
+            right,
+            bottom,
+            z,
+            right,
+            paneTop,
+            z,
+            right,
+            paneTop,
+            z,
+            left,
+            paneTop,
+            z,
+            left,
+            paneTop,
+            z,
+            left,
+            bottom,
+            z,
+          );
+          for (let i = 1; i < 5; i++) lines.push(left, bottom + i * 0.26, z, right, bottom + i * 0.26, z);
         }
     scene.add(
-      new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(p, 3)), faint),
+      new T.LineSegments(
+        new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(lines, 3)),
+        faint,
+      ),
     );
   };
-  const L = box.min.x - 0.12,
-    Q = box.max.x + 0.12,
+  const siteLeft = box.min.x - 0.12,
+    siteRight = box.max.x + 0.12,
     BACK = box.min.z;
   // a zero lot: party walls on both sides and behind; the row behind is built back to back with this one and faces the next street
-  block(L - 8, L, 7.2, BACK, FRONT - 0.2);
-  block(L - 15.5, L - 8.1, 10.4, BACK, FRONT - 0.5);
-  block(L - 25, L - 15.6, 6.4, BACK, FRONT - 0.2);
-  block(Q, Q + 7.4, 9.3, BACK, FRONT - 0.2);
-  block(Q + 7.5, Q + 15, 12.4, BACK, FRONT - 0.4);
-  block(Q + 15.1, Q + 24, 7, BACK, FRONT - 0.2);
+  block(siteLeft - 8, siteLeft, 7.2, BACK, FRONT - 0.2);
+  block(siteLeft - 15.5, siteLeft - 8.1, 10.4, BACK, FRONT - 0.5);
+  block(siteLeft - 25, siteLeft - 15.6, 6.4, BACK, FRONT - 0.2);
+  block(siteRight, siteRight + 7.4, 9.3, BACK, FRONT - 0.2);
+  block(siteRight + 7.5, siteRight + 15, 12.4, BACK, FRONT - 0.4);
+  block(siteRight + 15.1, siteRight + 24, 7, BACK, FRONT - 0.2);
   [
     [-33, -25.2, 9.6],
     [-25.1, -18.4, 13.2],
@@ -98,7 +126,7 @@ export function neighbours({ scene, rnd, DAY, box }) {
   glowG.setAttribute("position", new T.Float32BufferAttribute(panes, 3));
   glowG.setAttribute("color", new T.Float32BufferAttribute(tint, 3));
   scene.add(new T.Mesh(glowG, glowM));
-  return { dark, ink, faint, L, glowM };
+  return { dark, ink, faint, siteLeft, glowM };
 }
 
 /** The street: broken paving that holds water */
@@ -112,12 +140,12 @@ export function street({ scene, rnd, DAY }) {
       uT: { value: 0 },
     };
   const road = new T.MeshStandardMaterial({ color: 0x4a4e62, roughness: 0.95 });
-  road.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, wet);
-    s.vertexShader = s.vertexShader
+  road.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, wet);
+    shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\n varying vec3 vW;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\n vW=(modelMatrix*vec4(position,1.)).xyz;");
-    s.fragmentShader = s.fragmentShader
+    shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", roadNoise)
       .replace("#include <color_fragment>", roadStones)
       .replace("#include <dithering_fragment>", roadMirror);
@@ -130,21 +158,21 @@ export function street({ scene, rnd, DAY }) {
   let slabs;
   {
     // 600 mm pavement in slabs, with its kerb
-    const M4 = new T.Object3D(),
+    const slabPose = new T.Object3D(),
       slab = new T.InstancedMesh(new T.BoxGeometry(0.585, 0.12, 0.46), paveM, 150),
       kerb = new T.InstancedMesh(new T.BoxGeometry(0.885, 0.16, 0.12), kerbM, 100);
     for (let i = 0; i < 150; i++) {
-      M4.position.set(-45 + i * 0.6, KERB - 0.06, FRONT + 0.235);
-      M4.rotation.set((rnd() - 0.5) * 0.02, 0, (rnd() - 0.5) * 0.03);
-      M4.updateMatrix();
-      slab.setMatrixAt(i, M4.matrix);
+      slabPose.position.set(-45 + i * 0.6, KERB - 0.06, FRONT + 0.235);
+      slabPose.rotation.set((rnd() - 0.5) * 0.02, 0, (rnd() - 0.5) * 0.03);
+      slabPose.updateMatrix();
+      slab.setMatrixAt(i, slabPose.matrix);
       slab.setColorAt(i, new T.Color().setScalar(0.82 + rnd() * 0.3));
     }
-    M4.rotation.set(0, 0, 0);
+    slabPose.rotation.set(0, 0, 0);
     for (let i = 0; i < 100; i++) {
-      M4.position.set(-45 + i * 0.9, KERB - 0.075, FRONT + 0.54);
-      M4.updateMatrix();
-      kerb.setMatrixAt(i, M4.matrix);
+      slabPose.position.set(-45 + i * 0.9, KERB - 0.075, FRONT + 0.54);
+      slabPose.updateMatrix();
+      kerb.setMatrixAt(i, slabPose.matrix);
     }
     slabs = slab;
     slab.userData = { y: KERB - 0.06, z: FRONT + 0.235 };
@@ -179,15 +207,15 @@ export function entranceTree({ scene, rnd, timber }) {
       new T.MeshLambertMaterial({ color: 0x74897c, side: T.DoubleSide }),
       2400,
     ),
-    M = new T.Object3D();
+    leafPose = new T.Object3D();
   for (let i = 0; i < 2400; i++) {
     const y = 1.9 + 6.2 * rnd() ** 1.15,
       r = 1.1 * (1 - (y - 1.9) / 6.8) * Math.sqrt(rnd()),
       a = rnd() * 6.3;
-    M.position.set(Math.cos(a) * r, y - r * 0.25, Math.sin(a) * r);
-    M.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3);
-    M.updateMatrix();
-    leaf.setMatrixAt(i, M.matrix);
+    leafPose.position.set(Math.cos(a) * r, y - r * 0.25, Math.sin(a) * r);
+    leafPose.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3);
+    leafPose.updateMatrix();
+    leaf.setMatrixAt(i, leafPose.matrix);
     leaf.setColorAt(i, new T.Color().setHSL(0.31 + rnd() * 0.05, 0.22, 0.36 + rnd() * 0.25));
   }
   leaf.castShadow = true;
@@ -200,13 +228,13 @@ export function bikes({ scene, solid }) {
   // parked bikes, drawn in the same dark
   const bikeM = solid(0x2a3250, { roughness: 0.5, metalness: 0.3 });
   const bike = (x) => {
-    const b = new T.Group(),
+    const bike = new T.Group(),
       add = (g, a, h, z, r = 0) => {
-        const m = new T.Mesh(g, bikeM);
-        m.position.set(a, h, z);
-        m.rotation.x = r;
-        m.castShadow = true;
-        b.add(m);
+        const mesh = new T.Mesh(g, bikeM);
+        mesh.position.set(a, h, z);
+        mesh.rotation.x = r;
+        mesh.castShadow = true;
+        bike.add(mesh);
       };
     const wheel = new T.TorusGeometry(0.24, 0.06, 6, 18).rotateY(Math.PI / 2);
     add(wheel, 0, 0.3, -0.62);
@@ -216,9 +244,9 @@ export function bikes({ scene, solid }) {
     add(new T.BoxGeometry(0.3, 0.1, 0.5), 0, 0.34, 0.2);
     add(new T.BoxGeometry(0.3, 0.62, 0.08), 0, 0.65, 0.48, -0.25);
     add(new T.BoxGeometry(0.62, 0.05, 0.05), 0, 1.02, 0.4);
-    b.position.set(x, ROAD, FRONT + 1.6);
-    b.rotation.set(0, 0.35, -0.1);
-    scene.add(b);
+    bike.position.set(x, ROAD, FRONT + 1.6);
+    bike.rotation.set(0, 0.35, -0.1);
+    scene.add(bike);
   };
   [-13.5, -12.4, -11.2, -8, -6.9, -5.8, 5.4, 6.5, 7.6, 11.4, 12.5].forEach(bike);
   return { bikeM };
