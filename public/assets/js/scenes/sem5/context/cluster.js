@@ -3,7 +3,15 @@
  * where the paths part. Metres, in the settlement; y = 0 is the deck, the water is at -1.13.
  */
 import * as T from "three";
-import { LEVEL, SWELL, swell } from "./pontoon.js";
+import { LEVEL, swell } from "./pontoon.js";
+import {
+  lampLightVertex,
+  lampLightFragment,
+  lampOnWater,
+  lampOnWaterShade,
+  lampOnWalk,
+  lampOnWalkShade,
+} from "../shaders/cluster.js";
 
 export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) {
   Object.assign(look, { bark: ["wood", 0.7, 0x9a8a78, 0x9a8a78], bench: ["wood", 0.6, 0xf0d6b4, 0xd9b98f] });
@@ -196,8 +204,8 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
           polygonOffsetFactor: -1,
           polygonOffsetUnits: -6,
           uniforms: { un: U.n, ud: dist, night, t: U.t },
-          vertexShader: `attribute vec2 foot,over;varying vec2 v;varying vec3 vW;varying float own;uniform float t;${SWELL}void main(){own=foot.x+foot.y;${vertex}gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
-          fragmentShader: `varying vec2 v;varying vec3 vW;varying float own;uniform vec3 un;uniform float ud,night,t;void main(){if(night<.01||dot(vW,un)>ud)discard;${fragment}}`,
+          vertexShader: lampLightVertex({ vertex }),
+          fragmentShader: lampLightFragment({ fragment }),
           blending: T.CustomBlending,
           blendSrc: blend,
           blendDst: T.OneFactor,
@@ -208,18 +216,8 @@ export function cluster({ scene, solid, skin, pic, look, U, night, rnd, dist }) 
       scene.add(m);
     };
     // times the boards' own colour, so the grain shows
-    make(
-      `vec2 along=normalize(vec2(-over.y,over.x));v=vec2(position.x*4.4,position.y+.5);vec2 g=foot+along*v.x+over*v.y;v.y*=2.;vW=vec3(g.x,${LEVEL}+.03+swell(g),g.y);`,
-      "float d=length(v);gl_FragColor=vec4(vec3(19.,8.6,2.9)*exp(-d*d*.55)*(1.-smoothstep(1.7,2.2,abs(v.x)))*night,1.);",
-      T.DstColorFactor,
-      2.5,
-    );
-    make(
-      "vec2 to=normalize(cameraPosition.xz-foot);v=vec2(position.x,position.y+.5);vec2 g=foot-normalize(over)*.25+to*(v.y*4.6)+vec2(-to.y,to.x)*v.x*(.5+.9*v.y);vW=vec3(g.x,-1.02,g.y);",
-      "if(length(vW.xz)<6.4)discard;float r=sin(v.y*34.-t*2.2+own+sin(v.x*7.+t*1.3+own)*1.6)*.5+.5;float k=smoothstep(.25+.5*v.y,.75+.25*v.y,r)*(1.-smoothstep(.12,.5,abs(v.x)))*exp(-v.y*2.1)*smoothstep(0.,.06,v.y);gl_FragColor=vec4(vec3(6.,2.3,.45)*k*night,1.);",
-      T.OneFactor,
-      2.6,
-    );
+    make(lampOnWater({ LEVEL }), lampOnWaterShade, T.DstColorFactor, 2.5);
+    make(lampOnWalk, lampOnWalkShade, T.OneFactor, 2.6);
   }
   return {
     /** Stand a light at each of these places. */

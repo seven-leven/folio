@@ -4,6 +4,7 @@
  * on the mooring post shifts its weight and now and then dips to look at the water.
  */
 import * as T from "three";
+import { wingBeat, craneLean } from "../shaders/crane.js";
 
 const bend = (m, uniforms, code) => {
   m.geometry = new T.PlaneGeometry(m.geometry.parameters.width, m.geometry.parameters.height, 32, 24);
@@ -23,17 +24,9 @@ const bend = (m, uniforms, code) => {
 export function cranes(flying, standing) {
   const u = { beat: { value: 1 }, late: { value: 1 }, power: { value: 0 } };
   // in the drawing the beak is on the left, the legs trail right, and both wings rise from the back
-  bend(
-    flying,
-    u,
-    `float root=.31,up=max(uv.y-root,0.)*smoothstep(.31,.37,uv.x),tip=clamp(up/.62,0.,1.);
-float f=mix(beat,late,tip*tip);transformed.y+=up*full.y*(f-1.);
-transformed.x+=up*full.x*(1.-abs(f))*.55; // level wings sweep back
-float legs=smoothstep(.72,1.,uv.x)*(1.-smoothstep(.2,.34,uv.y));transformed.y+=legs*full.y*.05*late;
-float neck=1.-smoothstep(.05,.40,uv.x);transformed.y-=neck*full.y*.045*power;`,
-  );
+  bend(flying, u, wingBeat);
   const w = { beat: { value: 0 }, late: { value: 0 }, power: { value: 0 } };
-  const lean = `float k=smoothstep(.25,1.,uv.y);transformed.x+=k*k*full.x*beat;transformed.y-=k*k*full.y*late;`;
+  const lean = craneLean;
   for (const m of standing) bend(m, w, lean);
   // down faster than up, like a real stroke
   const stroke = (a) => Math.cos(a + 0.35 * Math.sin(a));

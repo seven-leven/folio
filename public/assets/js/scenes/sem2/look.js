@@ -5,7 +5,9 @@ import { reduceMotion } from "../kit/stage.js";
 import { DOOR, FLIGHTS, LOUVRE, WIN } from "./design/envelope.js";
 import { loadModel } from "./design/model.js";
 import { PATH } from "./design/rooms.js";
-import { SHEET, U, mark, sheetFrag } from "./look/pen.js";
+import { SHEET, U, mark } from "./look/pen.js";
+import { sheetFrag } from "./shaders/pen.js";
+import { sheetVertex } from "./shaders/look.js";
 
 /** The drawing's canvas, scene and camera; the model is read */
 export async function canvas({ say, label }) {
@@ -108,7 +110,7 @@ export function sheet({ renderer, scene }) {
       new T.ShaderMaterial({
         glslVersion: T.GLSL3,
         uniforms: SHEET,
-        vertexShader: "out vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
+        vertexShader: sheetVertex,
         fragmentShader: sheetFrag,
         depthTest: false,
       }),

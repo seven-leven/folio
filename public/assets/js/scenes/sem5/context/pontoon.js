@@ -8,8 +8,6 @@ export const LEVEL = -0.05; // the boards, a step below the houses' own decks
 const UNIT = 2.4;
 const GAP = 0.1;
 
-// the long part of the sea's waves; the short ripples are too small to lift a pontoon
-export const SWELL = "float swell(vec2 p){return 1.5*(.10*sin(p.x*.42+t*.9)+.07*sin(p.y*.55-t*.7+p.x*.2));}";
 export const swell = (x, z, t) =>
   1.5 * (0.1 * Math.sin(x * 0.42 + t * 0.9) + 0.07 * Math.sin(z * 0.55 - t * 0.7 + x * 0.2));
 

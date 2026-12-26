@@ -15,6 +15,8 @@ commit.
 
 ## Unreleased
 
+- 2026-12-26 | The six 3D scenes laid out alike: look, background, context, design, life, night, views, frame
+- 2026-12-26 | Move the 3D scenes' shaders into files of their own, one line per statement
 - 2026-12-25 | feat(mancala): fill the gaps in the solved-boards map
 - 2026-12-25 | feat(coding): add the structure-kit pipeline entry
 - 2026-12-25 | Mancala page: why nothing beats the top bot, and how often bots play perfectly

@@ -2,6 +2,7 @@
 import * as T from "three";
 import { pipe, prism, sheet } from "../look/drawn.js";
 import { BEDS } from "./hedge.js";
+import { movingVertex, movingFragment, waterMoves, swingMoves } from "../shaders/garden.js";
 
 /** A soft closed or open pen stroke through points. */
 const soft = (g, pts, { close = false, fill = false } = {}) => {
@@ -474,9 +475,8 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
         side: T.DoubleSide,
         ...over,
         uniforms: { t: time, a: { value: 0 }, line: { value: blue } },
-        vertexShader:
-          "varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader: `varying vec2 u;uniform float t,a;uniform vec3 line;void main(){${fragment}}`,
+        vertexShader: movingVertex,
+        fragmentShader: movingFragment({ fragment }),
       }),
     );
     m.position.set(...at);
@@ -528,13 +528,7 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
     for (const y of [1.44, 1.48, 1.9]) lines.blue.push(12.5, y, 5.825, 12.98, y, 5.825);
     for (const x of [13.5, 13.64]) box(0.09, 0.03, 0.24, x, 0, 4.9, plastic, lines.blue);
     add(new T.CylinderGeometry(0.15, 0.11, 0.27, 18).translate(13.62, 0.135, 5.4), metal, lines.blue);
-    moving(
-      0.42,
-      2.5,
-      [12.69, 0.06, 5.17],
-      `float a_=0.;for(int i=0;i<7;i++){float f=float(i);float x=.5+(f-3.)*(.055+.05*(1.-u.y));float w=fwidth(u.x)*1.3;
-float d=step(.45,fract(u.y*5.+t*2.6+f*.37));a_=max(a_,(1.-smoothstep(w*.5,w*1.3,abs(u.x-x)))*d);}gl_FragColor=vec4(.36,.62,.82,a_*a);`,
-    ); // prettier-ignore
+    moving(0.42, 2.5, [12.69, 0.06, 5.17], waterMoves); // prettier-ignore
   }
 
   // ---- the barbecue: half an oil drum on legs, a table and bench, someone cooking and someone waiting
@@ -571,14 +565,7 @@ float d=step(.45,fract(u.y*5.+t*2.6+f*.37));a_=max(a_,(1.-smoothstep(w*.5,w*1.3,
       lines.blue.push(x + k, 0.9, z - 0.15, x + k - 0.05, 0.9, z - 0.23, x + k - 0.05, 0.9, z - 0.23);
       lines.blue.push(x + k + 0.05, 0.9, z - 0.23, x + k + 0.05, 0.9, z - 0.23, x + k, 0.9, z - 0.15);
     }
-    moving(
-      1.5,
-      2.6,
-      [x, 0.9, z],
-      `float a_=0.;for(int i=0;i<4;i++){float f=float(i);float y=u.y;
-float x=.5+(f-1.5)*.07+(.02+.17*y)*sin(y*7.-t*1.3+f*1.7)+.12*y*y;float w=.004+.007*y;
-a_=max(a_,(1.-smoothstep(w,w+fwidth(u.x)*1.6,abs(u.x-x)))*smoothstep(.0,.08,y)*(1.-smoothstep(.35+.12*f,.6+.12*f,y+.06*sin(t*.8+f))));}gl_FragColor=vec4(mix(line,vec3(.62,.68,.74),.75),a_*.7*a);`,
-    ); // prettier-ignore
+    moving(1.5, 2.6, [x, 0.9, z], swingMoves); // prettier-ignore
     stand(cook(), x - 0.75, z + 0.25, 1.72, { lo: 0.45, hi: 0.9 });
     // the table: a top on trestles, with plates, a bottle and a halved coconut; benches either side
     const [u, v] = [x + 1.95, z + 1.55];

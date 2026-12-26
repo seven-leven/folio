@@ -4,6 +4,15 @@
  * climb the planted core. Everything moves the way it flows. Plan metres: x right, y up, z towards you.
  */
 import * as T from "three";
+import {
+  pipeVertex,
+  pipeFragment,
+  waterVertex,
+  waterFragment,
+  labelFragment,
+  bulbFragment,
+  batteryFragment,
+} from "../shaders/systems.js";
 
 const RAIN = 0x5fb4d8;
 const GREY = 0x8fb8a6;
@@ -51,7 +60,7 @@ export function systems({ house, card, room, pic, U, night, look }) {
   const pipes = { value: 0 };
   const clipped = `if(dot(vW,un)>ud+.02)discard;`;
   const world = "varying vec3 vW;varying vec2 vU;";
-  const vertexShader = `${world}void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+  const vertexShader = pipeVertex({ world });
 
   // ---- pipes and wires: a paper edge, the colour, and what moves along it
   const flows = [];
@@ -98,15 +107,7 @@ export function systems({ house, card, room, pic, U, night, look }) {
             len: { value: long },
           },
           vertexShader,
-          fragmentShader: `${world}uniform vec3 un,c;uniform float ud,t,show,night,way,len;void main(){${clipped}${
-            edge
-              ? "gl_FragColor=vec4(mix(vec3(.93,.88,.78),vec3(.16,.18,.22),night),show*.95);"
-              : `float on=smoothstep(.05,.4,abs(way)),p=fract(vU.x*len/${wire ? ".42" : ".62"}-sign(way)*t*${wire ? "1.6" : ".75"});float d=${
-                  wire
-                    ? "smoothstep(0.,.08,p)*(1.-smoothstep(.5,.58,p))"
-                    : "smoothstep(0.,.5,p)*(1.-smoothstep(.72,.95,p))"
-                }*on;vec3 k=mix(c*${wire ? ".16" : ".42"},c*1.25+${wire ? ".05" : ".10"},d);gl_FragColor=vec4(k*(1.+night*${wire ? "5.5*d" : ".8"}),show);`
-          }}`,
+          fragmentShader: pipeFragment({ world, clipped, edge, wire }),
         }),
       );
       m.renderOrder = edge ? 20 : 21;
@@ -281,13 +282,8 @@ export function systems({ house, card, room, pic, U, night, look }) {
         c: { value: ROUND.map(([, c]) => lit(c)) },
         full: { value: [-1.92, -2.05, -1.92, -1.86, -1.92, -2.12] },
       },
-      vertexShader:
-        "varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-      fragmentShader: `varying vec2 p;uniform float t,show,turn,slope,night,inner[31],full[6];uniform vec3 c[6];
-void main(){float r=abs(p.x);if(r<4.02+.28*clamp((-2.2-p.y)/.22,0.,1.)||p.y<-2.86)discard;float f=clamp((p.y+3.)*10.,0.,27.);int i=int(f);if(r>mix(inner[i],inner[i+1],fract(f)))discard;
-float a=turn+(p.x<0.?3.14159:0.);int k=int(mod(floor(a/1.0472+.5),6.));bool ballast=k==0||k==2||k==4;
-float y=full[k]-p.x*slope+(ballast?-sign(p.x)*slope*2.2:0.)+.012*sin(r*7.+t*2.1)+.008*sin(r*13.-t*3.);if(p.y>y)discard;
-vec3 q=c[k]*(.78+.35*smoothstep(-2.8,-1.8,p.y));q+=.22*smoothstep(.035,.0,y-p.y);q+=.05*sin(r*9.+t)*sin(p.y*14.-t*.7);gl_FragColor=vec4(q*(1.+.5*night),show*.93);}`,
+      vertexShader: waterVertex,
+      fragmentShader: waterFragment,
     }),
   );
   water.position.z = -0.035;
@@ -323,7 +319,7 @@ vec3 q=c[k]*(.78+.35*smoothstep(-2.8,-1.8,p.y));q+=.22*smoothstep(.035,.0,y-p.y)
         side: T.DoubleSide,
         uniforms: { un: U.n, ud: U.d, map: { value: names.get(text) } },
         vertexShader,
-        fragmentShader: `${world}uniform vec3 un;uniform float ud;uniform sampler2D map;void main(){${clipped}gl_FragColor=vec4(texture2D(map,vU).rgb*.92,1.);}`,
+        fragmentShader: labelFragment({ world, clipped }),
       }),
     );
     at.add(m);
@@ -368,7 +364,7 @@ vec3 q=c[k]*(.78+.35*smoothstep(-2.8,-1.8,p.y));q+=.22*smoothstep(.035,.0,y-p.y)
   const bulbs = new T.ShaderMaterial({
     uniforms: { un: U.n, ud: U.d, night },
     vertexShader,
-    fragmentShader: `${world}uniform vec3 un;uniform float ud,night;void main(){${clipped}gl_FragColor=vec4(mix(vec3(.93,.90,.82),vec3(7.,5.2,3.),night),1.);}`,
+    fragmentShader: bulbFragment({ world, clipped }),
   });
   for (const [x, y, z, w] of [
     [-0.12, 4.85, -1.9, 0.26],
@@ -387,9 +383,7 @@ vec3 q=c[k]*(.78+.35*smoothstep(-2.8,-1.8,p.y));q+=.22*smoothstep(.035,.0,y-p.y)
       new T.ShaderMaterial({
         uniforms: { un: U.n, ud: U.d, t: U.t, night, level, store, i: { value: i } },
         vertexShader,
-        fragmentShader: `${world}uniform vec3 un;uniform float ud,t,night,level,store,i;void main(){${clipped}
-float row=floor(vU.y*7.),y=fract(vU.y*7.),x=vU.x;float bar=step(.12,x)*step(x,.88)*step(.2,y)*step(y,.86);float full=clamp(level*7.-row,0.,1.);
-float wave=.5+.5*sin(t*3.-(store>0.?1.:-1.)*row*1.1-i*.6);vec3 k=mix(vec3(.17,.20,.22),vec3(.95,.62,.20)*(.8+.3*wave)*(1.+night*3.2),bar*full);k=mix(k,vec3(.30,.34,.36),bar*(1.-full));gl_FragColor=vec4(k,1.);}`,
+        fragmentShader: batteryFragment({ world, clipped }),
       }),
     );
     m.position.set(2.12 + i * 0.5, -2.17, -0.783);

@@ -18,6 +18,7 @@ with `<Scene page="sem5.html" />` (Semester 1, an ordinary `.glb` model, with `<
 | `views.js` | Cameras, named views, the story, buttons, turning by hand |
 | `frame.js` | What happens on every frame, and when the size changes |
 | `measures.js` | Colours and levels that several of these share |
+| `shaders/` | The drawing code (GLSL), in files named after the ones that use it: `shaders/sky.js` for `background/sky.js` |
 
 A longer piece has a file of its own in a folder of the same name: `design/roof.js` belongs to `design.js`. A scene leaves
 out what it doesn't need. A few things sit where they are drawn: the skies of Semesters 1, 2 and 6 are painted in `look/`, with the
@@ -42,6 +43,9 @@ export function tree({ scene, wood }) {
 Then add it to `index.js`: `["context", context.tree],`. Values that change while the scene runs are in `state`, which every
 part can ask for. Keep the order of the list unless you mean to change it: a part can only use what is above it, and where
 two surfaces lie on each other, the later one is drawn over the earlier.
+
+A shader is a piece of text in `shaders/`. One that needs a value from the scene when it is made is a function that asks for
+it (`seaVertex({ WAVE, WL })`); what changes while it runs comes in through its uniforms.
 
 To see one layer alone, add `only` to the address: `sem4.html?3d&only=design#model`, or several, `only=design,context`. The
 layers are `background`, `context`, `design` and `life`. In Semester 1 the garden and the book's pages are inside the model,
