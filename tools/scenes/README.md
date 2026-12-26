@@ -1,10 +1,72 @@
-# Drawn 3D scenes
+# The 3D scenes
 
-The models of Semesters 2 to 6 are scenes of their own instead of models in the viewer: `sem2.js` (a pen drawing with named views, with its `sem2-*.js`; `sem2-pen.js` holds a hatch for each material), `sem3.js` (a story the slider moves through, with its `sem3-*.js`), `sem4.js` (with its parts in
-`sem4-*.js`) and `sem5.js` (with its `sem5-*.js`; `sem5-brushes.js` places stamps from the pack's `brush` sheet along strokes, `sem5-flock.js` moves the fish and birds) and `sem6.js` (a story, a walk, the shops, a section and a night, with its `sem6-*.js`) in `public/assets/js/scenes/`, started by `public/assets/js/scene.js` and placed with
-`<Scene page="sem5.html" />`. `scenes/stage.js` holds what scenes share.
+All six semesters' 3D models are scenes in `public/assets/js/scenes/`, one folder each, laid out alike. The page places one
+with `<Scene page="sem5.html" />` (Semester 1, an ordinary `.glb` model, with `<Model page="sem1.html" />`: see
+`tools/models/`), and `public/assets/js/scene.js` starts it.
 
-A scene downloads one file, `assets/projects/semN/scene.pack`, made from a working folder (not in this repository) that
+## Where things are
+
+| File in `semN/` | What it holds |
+| --- | --- |
+| `index.js` | The list of parts, in the order they are made. Start here |
+| `look.js` | Canvas, camera, colours, materials, light, pens: what the rest draws with |
+| `design.js` | The design itself, with its rooms and furniture |
+| `context.js` | What is around the design: ground, street, garden, neighbours |
+| `background.js` | What is behind everything: sky, clouds, sea, wind |
+| `life.js` | People, animals, vehicles and whatever moves in it |
+| `finish.js` | What goes over the whole picture: print, paper, outlines |
+| `night.js` | What changes after dark |
+| `views.js` | Where it is seen from: named views, the story, buttons, turning by hand |
+| `frame.js` | What happens on every frame, and when the size changes |
+| `measures.js` | Colours and levels that several of these share |
+| `shaders/` | The drawing code (GLSL), in files named after the ones that use it: `shaders/sky.js` for `background/sky.js` |
+
+A longer piece has a file of its own in a folder of the same name: `design/roof.js` belongs to `design.js`. A scene leaves
+out what it doesn't need. A few things sit where they are drawn: the skies of Semesters 1, 2 and 6 are painted in `look/`, with the
+paper, and Semester 1's garden comes with its model.
+
+What the scenes share is in `kit/`: `build.js` (puts the parts together), `pack.js` (loading), `stage.js` (running, pausing
+off screen, tilt), `controls.js` (canvas, button rows, Night) and `ease.js`.
+
+## Order and names
+
+Every `index.js` lists its parts in the order of the table, and `kit/build.js` stops with a message if one is out of place. A
+part can use anything made above it. The design comes before its context because the ground and street are sized from it.
+
+Chance is always the same (`kit/chance.js`), and each part has a seed of its own, so a new bench doesn't move the leaves on a
+tree. In Semester 2, `handFrom` does the same for the pen strokes.
+
+Names say what a thing is: `geometry`, `mesh`, `material`, `points`, `flight`. Short ones are only for the usual: `x y z`, `w h`,
+`i j k`, `dt`, and `T` for three.js. `SHARED` holds the values every shader of a scene reads; inside the shaders those keep
+short names of their own.
+
+## Changing one
+
+A part is a function. It asks by name for what it needs of what was made before it, and returns what it adds:
+
+```js
+/** The tree at the entrance */
+export function tree({ scene, wood }) {
+  const trunk = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 4), wood);
+  scene.add(trunk);
+  return { trunk };
+}
+```
+
+Then add it to `index.js`: `["context", context.tree],`. Values that change while the scene runs are in `state`, which every
+part can ask for. A part can only use what is above it, and where
+two surfaces lie on each other, the later one is drawn over the earlier.
+
+A shader is a piece of text in `shaders/`. One that needs a value from the scene when it is made is a function that asks for
+it (`seaVertex({ WAVE, WATERLINE })`); what changes while it runs comes in through its uniforms.
+
+To see one layer alone, add `only` to the address: `sem4.html?3d&only=design#model`, or several, `only=design,context`. The
+layers are `background`, `context`, `design` and `life`. In Semester 1 the garden and the book's pages are inside the model,
+so they stay with `design`.
+
+## The packs
+
+Semesters 2 to 6 each download one file, `assets/projects/semN/scene.pack`, made from a working folder (not in this repository) that
 holds `model.json`, `model.bin`, `sprites.json` and `tex/`:
 
     python tools/scenes/pack.py <working folder> public/assets/projects/sem5/scene.pack <list of pictures in tex/>

@@ -4,7 +4,7 @@
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { sep } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { siteVersion } from "../../tools/version.ts";
 
 // Astro bundles this file into dist/ while it builds, so paths start from the project root (where npm runs), not from here
@@ -23,18 +23,18 @@ export interface Project {
     alt: string;
     caption: string;
     clay?: boolean;
-    /** Draws the model like the project's main image (public/assets/js/model-looks.js), under this name on its button */
-    look?: { style: "watercolour" | "ink" | "daynight"; label: string; night?: boolean; tilt?: boolean };
+    /** Draws the model like the project's main image (scenes/sem1/look/watercolour.js), under this name on its button */
+    look?: { style: "watercolour"; label: string; night?: boolean; tilt?: boolean };
     /** The direction "Outside" is seen from, "x,y,z" */
     from?: string;
     /** Whose eyes "Inside" is seen through: "eye x,y,z, looking at x,y,z, angle" */
     inside?: string;
-    /** The material of a soft part to press, in lower case (model-soft.js) */
+    /** The material of a soft part to press, in lower case (scenes/sem1/life/soft.js) */
     soft?: string;
   };
   /** The model as a live drawing (the Scene component); paths are relative to public/ */
   scene?: {
-    /** The module in public/assets/js/scenes/, and its pack in assets/projects/<name>/scene.pack */
+    /** The folder in public/assets/js/scenes/, and its pack in assets/projects/<name>/scene.pack */
     name: "sem2" | "sem3" | "sem4" | "sem5" | "sem6";
     poster: string;
     alt: string;
@@ -72,7 +72,7 @@ async function totalSize(dir: URL): Promise<number> {
 
 /**
  * What a visitor downloads for a project's model: the model alone, and the viewer (three.js and
- * model-viewer.js) with the model. Null if the model isn't made yet and FOLIO_LENIENT=1; an error otherwise.
+ * its scripts) with the model. Null if the model isn't made yet and FOLIO_LENIENT=1; an error otherwise.
  */
 export async function modelSizes(project: Project): Promise<{ model: string; viewer: string } | null> {
   const file = project.model?.file ?? "";
@@ -86,23 +86,30 @@ export async function modelSizes(project: Project): Promise<{ model: string; vie
     console.warn(`  (skipping the viewer) ${message}`);
     return null;
   }
-  const viewer =
-    (await totalSize(new URL("assets/vendor/three/", PUBLIC))) +
-    (await stat(new URL("assets/js/model-viewer.js", PUBLIC))).size;
+  const folders = [
+    "assets/vendor/three/",
+    `assets/js/scenes/${project.page.replace(".html", "")}/`,
+    "assets/js/scenes/kit/",
+  ];
+  const sizes = await Promise.all(folders.map((f) => totalSize(new URL(f, PUBLIC))));
+  const viewer = sizes.reduce((a, b) => a + b, 0);
   return { model: megabytes(model), viewer: megabytes(viewer + model) };
 }
+
+const filesIn = async (dir: URL) =>
+  (await readdir(dir, { recursive: true, withFileTypes: true }))
+    .filter((e) => e.isFile())
+    .map((e) => `${e.parentPath}/${e.name}`.replaceAll("\\", "/").slice(fileURLToPath(dir).length));
 
 /** What a visitor downloads for a project's drawn scene: its pack, its scripts and the part of three.js they use. */
 export async function sceneSize(project: Project): Promise<string> {
   const name = project.scene?.name;
-  // a scene may be split over several scripts: sem4.js, sem4-garden.js…
-  const scripts = (await readdir(new URL("assets/js/scenes/", PUBLIC))).filter(
-    (f) => f === `${name}.js` || f.startsWith(`${name}-`),
-  );
+  const scripts = async (folder: string) =>
+    (await filesIn(new URL(`assets/js/scenes/${folder}/`, PUBLIC))).map((f) => `assets/js/scenes/${folder}/${f}`);
   const files = [
     `assets/projects/${name}/scene.pack`,
-    ...scripts.map((f) => `assets/js/scenes/${f}`),
-    "assets/js/scenes/stage.js",
+    ...(await scripts(String(name))),
+    ...(await scripts("kit")),
     "assets/vendor/three/three.module.min.js",
     "assets/vendor/three/three.core.js",
     "assets/vendor/three/addons/controls/OrbitControls.js",

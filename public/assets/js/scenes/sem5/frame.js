@@ -1,0 +1,213 @@
+/** What happens on every frame, and at each size: slice, float, draw. */
+import * as T from "three";
+import { LEVEL, swell } from "./context/pontoon.js";
+import { FAR, WATERLINE } from "./measures.js";
+
+/** Fits the picture to its figure */
+export function sizes({ renderer, camera, controls, post, state }) {
+  function resize(w, h, dots) {
+    renderer.setPixelRatio(dots);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    const distance = 37 * Math.max(1, 0.95 / camera.aspect);
+    const dir = camera.position.clone().sub(controls.target);
+    if (dir.length() < 2) dir.set(0.0, 0.16, 1);
+    camera.position.copy(controls.target).add(dir.setLength(distance));
+    controls.minDistance = distance * 0.45;
+    controls.maxDistance = distance * 1.15;
+    camera.updateProjectionMatrix();
+    const drawnSize = renderer.getDrawingBufferSize(new T.Vector2());
+    state.rt?.dispose();
+    state.rt = new T.WebGLRenderTarget(drawnSize.x, drawnSize.y, {
+      samples: 4,
+      type: T.HalfFloatType,
+      depthTexture: new T.DepthTexture(drawnSize.x, drawnSize.y),
+    });
+    post.uniforms.c.value = state.rt.texture;
+    post.uniforms.z.value = state.rt.depthTexture;
+    post.uniforms.px.value.set(1 / drawnSize.x, 1 / drawnSize.y);
+    post.uniforms.asp.value = w / h;
+    state.mask?.dispose();
+    state.mask = new T.WebGLRenderTarget(drawnSize.x, drawnSize.y, { samples: 4 });
+    post.uniforms.mk.value = state.mask.texture;
+  }
+  return { resize };
+}
+
+/** Slices, floats and draws */
+export function frames({
+  slider,
+  nightButton,
+  renderer,
+  scene,
+  camera,
+  controls,
+  SHARED,
+  night,
+  sun,
+  house,
+  card,
+  sea,
+  far,
+  solo,
+  inside,
+  fixed,
+  plane,
+  boat,
+  isle,
+  vec,
+  deckGlow,
+  faces,
+  gangway,
+  slide,
+  flyers,
+  grip,
+  ride,
+  near,
+  between,
+  flow,
+  kite,
+  beat,
+  line,
+  reefFish,
+  hunt,
+  alive,
+  blow,
+  charted,
+  sheet,
+  dusk,
+  postScene,
+  postCamera,
+  TURN,
+  outline,
+  bob,
+  push,
+  still,
+  state,
+}) {
+  let cutAt = +slider.value;
+  state.shadowEvery = 1;
+  let count = 0;
+  const frame = (_now, dt) => {
+    renderer.shadowMap.needsUpdate = count++ % state.shadowEvery === 0;
+    if (!still) SHARED.t.value += dt;
+    const now = SHARED.t.value;
+    controls.update();
+    const dark = nightButton?.getAttribute("aria-pressed") === "true" ? 1 : 0;
+    night.value += (dark - night.value) * (still ? 1 : 1 - Math.exp(-dt * 2.2));
+    if (Math.abs(dark - night.value) < 0.002) night.value = dark;
+    cutAt += (slider.value - cutAt) * (1 - Math.exp(-dt * 5));
+    const eased = cutAt * cutAt * (3 - 2 * cutAt);
+    SHARED.d.value = FAR * (1 - eased);
+    solo.value = eased < 0.02 ? 400 : SHARED.d.value;
+    const facing = SHARED.n.value.copy(camera.position).sub(controls.target).setY(0).normalize(),
+      yaw = Math.atan2(facing.x, facing.z);
+    const targetX = still ? 0 : -push.x * 0.05 + 0.018 * Math.sin(now * 0.8),
+      targetZ = still ? 0 : push.z * 0.03 + 0.014 * Math.sin(now * 0.63 + 1),
+      targetY = still ? 0 : 0.09 * Math.sin(now * 0.9);
+    bob.vx += ((targetX - bob.x) * 5 - bob.vx * 1.1) * dt;
+    bob.x += bob.vx * dt;
+    bob.vz += ((targetZ - bob.z) * 5 - bob.vz * 1.1) * dt;
+    bob.z += bob.vz * dt;
+    bob.vy += ((targetY - bob.y) * 7 - bob.vy * 1.3) * dt;
+    bob.y += bob.vy * dt;
+    const tilt = new T.Quaternion().setFromAxisAngle(facing, bob.x),
+      sideAxis = new T.Vector3(facing.z, 0, -facing.x);
+    tilt.multiply(new T.Quaternion().setFromAxisAngle(sideAxis, bob.z * (1 - eased)));
+    house.quaternion.copy(tilt).multiply(TURN);
+    house.position.y = bob.y;
+    SHARED.heave.value = bob.y;
+    SHARED.slope.value.x = Math.tan(bob.x);
+    card.quaternion
+      .copy(new T.Quaternion().setFromAxisAngle(facing, bob.x))
+      .multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), yaw));
+    card.position.copy(facing).multiplyScalar(SHARED.d.value);
+    card.position.y = bob.y;
+    const show = Math.max(0, (eased - 0.93) / 0.07);
+    card.visible = show > 0;
+    const front = T.MathUtils.smoothstep(facing.z, 0.93, 0.985);
+    inside.forEach((m) => (m.material.opacity = m.userData.op * show * (fixed.has(m) ? front : 1)));
+    flow({ shown: show, square: T.MathUtils.smoothstep(facing.z, 0.8, 0.96), yaw, tilt: bob.x, dt: still ? 0 : dt });
+    // the tide: the houses, paths and sea ride it, so what stands on the bottom goes down as the water comes up
+    const tide = still ? 0 : 0.3 * Math.sin(now * 0.11);
+    ride(now);
+    between.turn(facing, yaw, tide, now);
+    isle.position.y = WATERLINE + 3.1 - tide;
+    dusk.set(night.value, camera, show);
+    charted(night.value);
+    deckGlow.color.setRGB(0.27 + 9 * night.value, 0.26 + 3.6 * night.value, 0.22 + 0.5 * night.value);
+    sea.rotation.y = far.rotation.y = yaw;
+    sea.position.copy(facing).multiplyScalar(SHARED.d.value);
+    sheet.position.set(0, 0, 0);
+    const Yaw = yaw + Math.PI / 2;
+    for (const m of faces) m.rotation.y = Yaw;
+    kite.position.set(
+      8.4 + 0.5 * Math.sin(now * 0.7) + 0.12 * Math.sin(now * 2.9),
+      8.8 + 0.45 * Math.sin(now * 1.1) + 0.1 * Math.sin(now * 3.7),
+      -1,
+    );
+    kite.rotation.z = 0.09 * Math.sin(now * 1.3) + 0.04 * Math.sin(now * 5.1);
+    beat(now);
+    slide(now);
+    reefFish.forEach((m, i) => {
+      const s = Math.sin(now * (0.16 + 0.05 * i) + i * 2);
+      m.position.x = [3.6, -4.6, 6.6][i] + s * 2.2;
+      m.position.y = [-4.1, -3.9, -4.7][i] + 0.18 * Math.sin(now * 0.9 + i);
+      const dir = Math.cos(now * (0.16 + 0.05 * i) + i * 2) > 0 ? 1 : -1;
+      m.scale.x = dir * m.userData.faces;
+    });
+    hunt(now, still ? 0 : dt, SHARED.d.value);
+    alive(now, still ? 0 : dt, SHARED.d.value, show, tide);
+    blow(show * T.MathUtils.smoothstep(facing.z, 0.8, 0.96));
+    near.forEach((g, i) => {
+      g.position.y = 0.09 * Math.sin(now * 0.8 + i * 1.7);
+      g.rotation.z = 0.015 * Math.sin(now * 0.7 + i);
+      g.userData.u.gone.value =
+        T.MathUtils.smoothstep(g.position.x * facing.x + g.position.z * facing.z - SHARED.d.value, -9, -5) * 1.01;
+    });
+    // the plane climbs out over the atoll, nose first, and comes round again
+    const gone = (now * 1.9 + 43) % 92;
+    plane.position.set(46 - gone, 13.9 + gone * 0.035, -30);
+    boat.position.x = ((now * 0.25 + 12) % 34) - 22;
+    boat.position.y = WATERLINE + 0.42 + 0.08 * Math.sin(now * 1.1);
+    boat.rotation.z = 0.03 * Math.sin(now * 0.9);
+    isle.lookAt(camera.position.x, isle.position.y, camera.position.z);
+    // also on the frames that reuse the last shadow map
+    house.updateMatrixWorld();
+    gangway((x, z) => LEVEL + swell(x, z, now));
+    far.updateMatrixWorld();
+    const hand = flyers.map((m) => far.worldToLocal(m.localToWorld(vec(-0.095, -0.08, 0.01))));
+    const gone1 = flyers[0].getWorldPosition(vec(0, 0, 0)).dot(facing) > SHARED.d.value ? 1 : 0;
+    state.held = still ? gone1 : state.held + (gone1 - state.held) * (1 - Math.exp(-dt * 6));
+    grip.lerpVectors(hand[0], hand[1], state.held);
+    const top = vec(kite.position.x - 1.5, kite.position.y - 0.5, -1); // where the drawing's own string ends
+    const slack = top
+      .clone()
+      .lerp(grip, 0.45)
+      .add(vec(0, -0.35 - 0.1 * Math.sin(now * 1.3), 0));
+    line.geometry.setFromPoints(new T.QuadraticBezierCurve3(top, slack, grip).getPoints(16));
+    sun.shadow.camera.up.set(0, 1, 0).applyQuaternion(house.quaternion);
+    sun.shadow.updateMatrices(sun);
+    renderer.setRenderTarget(state.rt);
+    renderer.render(scene, camera);
+    outline();
+    renderer.setRenderTarget(null);
+    renderer.render(postScene, postCamera);
+  };
+  return { frame };
+}
+
+/** Once every picture is in */
+export async function ready({ stage, slider, pack, renderer, near, state }) {
+  await pack.ready();
+  slider.addEventListener("input", () => stage.classList.toggle("is-sliced", slider.value > 0.5));
+  const lighter = (step) => {
+    state.shadowEvery = step === 1 ? 3 : 6;
+    if (step === 2)
+      near.slice(3).forEach((g) => {
+        g.visible = false;
+      });
+  };
+  stage.append(renderer.domElement);
+  return { lighter };
+}

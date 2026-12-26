@@ -1,6 +1,6 @@
 ---
 /**
- * The 3D model viewer (public/assets/js/model-viewer.js) for a project page. Put it inside the
+ * Semester 1's 3D model (public/assets/js/scene.js and scenes/sem1/). Put it inside the
  * page's own section, under its own heading. The model file, poster, alt text, caption and "clay"
  * (start as a white card model) and "look" (drawn like the project's main image) come from the page's "model" entry in src/data/projects.json; the
  * download sizes are measured at build time. Make the model and poster with
@@ -29,7 +29,8 @@ const importMap =
   sizes && (
     <figure
       class="model-viewer"
-      data-model-viewer
+      data-scene={page.replace(".html", "")}
+      data-failed="Couldn't open the model here. You can still download it below."
       data-label={`3D model of ${project.title}`}
       data-look={look?.style}
       data-from={from}
@@ -76,6 +77,6 @@ const importMap =
       </figcaption>
     </figure>
     <script type="importmap" is:inline set:html={importMap} />
-    <script type="module" src="assets/js/model-viewer.js" is:inline></script>
+    <script type="module" src="assets/js/scene.js" is:inline></script>
   )
 }

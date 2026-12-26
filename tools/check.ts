@@ -211,6 +211,11 @@ for (const p of projects) {
 }
 
 // Warnings: size budget and unreferenced assets
+// scene.js opens a scene by its folder's name, and the scene asks for its pack the same way
+for (const f of files) {
+  const scene = f.match(/^assets\/js\/scenes\/(\w+)\/index\.js$/);
+  if (scene) referenced.add(f).add(`assets/projects/${scene[1]}/scene.pack`);
+}
 for (const f of files) {
   const { size } = await stat(new URL(f, SITE));
   if (f.startsWith("assets/") && size > SIZE_BUDGET) {
