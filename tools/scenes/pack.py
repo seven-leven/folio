@@ -3,7 +3,7 @@
 The folder holds model.json + model.bin (triangles by material: position and normal floats) and tex/.
 The pack is a uint32 (header length), a JSON header, then the files. The model is welded, stored as
 16-bit positions and 8-bit normals, and gzipped, with any drawn edges; pictures become WebP (name:2400 keeps up to
-2400 px). public/assets/js/scenes/stage.js reads it.
+2400 px). public/assets/js/scenes/kit/pack.js reads it.
 """
 import gzip, io, json, os, struct, sys
 from concurrent.futures import ThreadPoolExecutor

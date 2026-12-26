@@ -1,4 +1,4 @@
-"""Packs Semester 2's model for scenes/sem2-model.js: python tools/scenes/pack-pen.py <working folder> <scene.pack>
+"""Packs Semester 2's model for scenes/sem2/design/model.js: python tools/scenes/pack-pen.py <working folder> <scene.pack>
 
 The folder holds model.json ({part: [first corner, corners]}) and model.bin: nine floats a corner, being position,
 normal, the pen strokes' own coordinate along and across the piece, and the piece's number. Only the parts the scene

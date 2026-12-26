@@ -1,5 +1,5 @@
 """Turn a glTF or FBX exported from Rhino into a small, web-ready .glb for the 3D viewer
-(site/assets/js/model-viewer.js). Runs inside Blender:
+(public/assets/js/scenes/sem1/). Runs inside Blender:
 
     blender -b --python tools/models/web-model.py -- in.glb out.glb [--ground 5] [--max-tris 400000]
 

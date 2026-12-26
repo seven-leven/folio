@@ -1,0 +1,227 @@
+/** Where it is seen from: the camera along the story, tours, buttons, turning by hand. */
+import * as T from "three";
+import { buttonRow } from "../kit/controls.js";
+import { ease } from "../kit/ease.js";
+import { reduceMotion as calm } from "../kit/stage.js";
+import { VIEWS } from "./measures.js";
+import { section } from "./views/section.js";
+import { shops } from "./views/shops.js";
+
+const mixn = (a, b, t) => a + (b - a) * t;
+const NOTE = [
+  [0, "The City that Forgets: one grey over everything"],
+  [0.15, "Covers: the grey becomes the block"],
+  [0.3, "Cracks: along the wind line"],
+  [0.42, "Opens: two halves round a courtyard"],
+  [0.54, "Lifts: one half goes up half a storey, and one walk climbs all the way round"],
+  [0.68, "Breaks free: the colour was there all along"],
+  [0.95, "Known Again"],
+];
+const f3 = (...a) => new T.Vector3(...a),
+  CAM = [
+    [0, 214, 44, 100, f3(0, -3, 0), 34],
+    [0.12, 220, 52, 104, f3(0, -3, 0), 34],
+    [0.28, 226, 34, 132, f3(0, 13, 0), 34],
+    [0.42, 226, 47, 134, f3(0, 13, 0), 34],
+    [0.54, 226, 44, 128, f3(0, 15, 0), 34],
+    [0.68, 224, 32, 126, f3(0, 15, 0), 34],
+    [0.86, 214, 30, 130, f3(0, 14, 0), 34],
+    [1, 156, 21, 138, f3(0, 15, 0), 34],
+  ]; // [when, compass, up, far, at, lens]
+
+/** The tour along the shops */
+export function shopTour({ head, over }) {
+  const street = shops(head.stops, over);
+  return { street };
+}
+
+/** The section that slides through */
+export function sectionTour({ head, over }) {
+  const sec = section(head, over);
+  return { sec };
+}
+
+/** Where the camera stands, along the story and in each tour */
+export function camera({ camera, climber, street, sec, state }) {
+  const asked = new URLSearchParams(location.search).get("3d");
+  Object.assign(state, {
+    view: "whole",
+    told: calm || (asked && asked !== "whole") ? 1 : 0,
+    playing: false,
+    turn: 0,
+    tip: 0,
+    zoom: 1,
+    court: 0,
+    night: 0,
+    nightTo: 0,
+    stopAt: 2,
+    dirty: true,
+    cutOn: false,
+    held: 0,
+  });
+  const tour = { walk: 0, shops: 0, section: 0.16 };
+  function pose(asp) {
+    let i = 0;
+    while (i < CAM.length - 2 && state.told > CAM[i + 1][0]) i++;
+    const a = CAM[i],
+      b = CAM[i + 1],
+      t = ease(a[0], b[0], state.told),
+      m = (k) => mixn(a[k], b[k], t),
+      wide = asp < 1 ? mixn(Math.min(2.5, 1.26 / asp), Math.min(1.75, 0.9 / asp), ease(0.86, 1, state.told)) : 1;
+    const ang = ((m(1) + state.turn) * Math.PI) / 180,
+      up = (Math.min(86, Math.max(4, m(2) + state.tip)) * Math.PI) / 180,
+      d = m(3) * state.zoom * wide,
+      at = a[4].clone().lerp(b[4], t);
+    const p = f3(Math.sin(ang) * Math.cos(up), Math.sin(up), -Math.cos(ang) * Math.cos(up))
+      .multiplyScalar(d)
+      .add(at);
+    let fov = m(5);
+    if (state.court > 0) {
+      const k = ease(0, 1, state.court),
+        g = ((state.turn - 8) * Math.PI) / 180,
+        eye = f3(-9.4, 2.2, 10.6);
+      p.lerp(eye, k);
+      at.lerp(f3(eye.x + Math.sin(g + 0.78) * 20, 7.2 + state.tip * -0.4, eye.z - Math.cos(g + 0.78) * 20), k);
+      fov = mixn(fov, asp < 1 ? 78 : 62, k);
+    }
+    if (state.view === "walk") fov = climber.view(tour.walk, state.turn, state.tip, state.zoom, asp < 1, p, at);
+    if (state.view === "shops") fov = street.view(tour.shops, state.turn, state.tip, state.zoom, asp < 1, p, at);
+    if (state.view === "section") fov = sec.view(state.turn, state.tip, state.zoom, asp, p, at);
+    camera.fov = fov;
+    camera.aspect = asp;
+    camera.position.copy(p);
+    camera.lookAt(at);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+  return { asked, tour, pose };
+}
+
+/** How far each view has got, and what it says */
+export function words({ climber, street, sec, tour, state }) {
+  const where = () => tour[state.view] ?? state.told;
+  const words = () =>
+    state.view === "walk"
+      ? climber.note(tour.walk)
+      : state.view === "shops"
+        ? street.note(tour.shops)
+        : state.view === "section"
+          ? sec.note(tour.section)
+          : state.view === "court"
+            ? "In the courtyard, under the funa tree"
+            : NOTE.findLast(([a]) => state.told >= a)[1];
+  return { where, words };
+}
+
+/** The views' buttons, Play, the slider and Night */
+export function controls({ slider, nightButton, playButton, buttons, over, sec, tour, where, set, state }) {
+  const row = buttonRow("Views", buttons);
+  const pick = (k, on) => {
+    state.view = k;
+    state.turn = state.tip = 0;
+    state.zoom = 1;
+    state.stopAt = 2;
+    if (k !== "whole") state.told = 1;
+    if (k in tour) tour[k] = k === "section" ? 0.16 : 0;
+    if (k === "section") {
+      state.stopAt = sec.hero;
+      if (!on) tour.section = sec.hero;
+    }
+    state.playing = on && k !== "court";
+    for (const b of row.children) b.setAttribute("aria-pressed", String(b.dataset.k === k));
+    slider.previousElementSibling.textContent = VIEWS[k][1];
+    slider.nextElementSibling.textContent = VIEWS[k][2];
+    set();
+  };
+  for (const [k, [name]] of Object.entries(VIEWS)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.dataset.k = k;
+    b.addEventListener("click", () => {
+      if (k === "whole") state.told = 0;
+      pick(k, !calm);
+    });
+    row.append(b);
+  }
+  playButton.hidden = nightButton.hidden = false;
+  playButton.addEventListener("click", () => {
+    if (state.view === "court") {
+      state.told = 0;
+      return pick("whole", true);
+    }
+    if (!state.playing && where() >= 1) {
+      if (state.view in tour) tour[state.view] = 0;
+      else state.told = 0;
+    }
+    state.playing = !state.playing;
+    set();
+  });
+  slider.addEventListener("input", () => {
+    state.playing = false;
+    state.stopAt = 2;
+    const v = +slider.value;
+    if (state.view in tour) tour[state.view] = v;
+    else {
+      state.told = v;
+      if (state.view === "court" && v < 0.97) pick("whole", false);
+    }
+    set();
+  });
+  const dark = (on) => {
+    state.nightTo = on ? 1 : 0;
+    nightButton.setAttribute("aria-pressed", String(on));
+    over.classList.toggle("is-night", on);
+    if (on && state.told < 0.8) {
+      state.told = 1;
+      state.playing = false;
+      set();
+    }
+  };
+  nightButton.addEventListener("click", () => dark(!state.nightTo));
+  return { pick, dark };
+}
+
+/** Turning and zooming by hand */
+export function turning({ canvas, state }) {
+  let close = false,
+    pinch = 0; // the wheel scrolls the page until the drawing is pressed
+  const down = new Map();
+  canvas.addEventListener("pointerdown", (e) => {
+    close = true;
+    down.set(e.pointerId, [e.clientX, e.clientY]);
+    canvas.setPointerCapture(e.pointerId);
+  });
+  for (const k of ["pointerup", "pointercancel"])
+    canvas.addEventListener(k, (e) => {
+      down.delete(e.pointerId);
+      pinch = 0;
+    });
+  canvas.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") close = false;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const p = down.get(e.pointerId);
+    if (!p) return;
+    if (down.size === 1) {
+      state.turn += (e.clientX - p[0]) * (state.view === "court" ? -0.16 : 0.3);
+      state.tip = Math.max(-42, Math.min(50, state.tip + (e.clientY - p[1]) * 0.2));
+    }
+    down.set(e.pointerId, [e.clientX, e.clientY]);
+    if (down.size === 2) {
+      const [a, b] = [...down.values()],
+        d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) state.zoom = Math.max(0.35, Math.min(1.6, (state.zoom * pinch) / d));
+      pinch = d;
+    }
+  });
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      if (!close) return;
+      e.preventDefault();
+      state.zoom = Math.max(0.35, Math.min(1.6, state.zoom * Math.exp(e.deltaY * 0.001)));
+    },
+    { passive: false },
+  );
+}

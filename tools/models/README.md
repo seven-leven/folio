@@ -1,7 +1,8 @@
 # 3D models for the project pages
 
-Each project page can show its model in the 3D viewer (`public/assets/js/model-viewer.js`, three.js). Adding one takes
-three steps.
+Semester 1 shows its model as an ordinary `.glb` file, with the scripts in `public/assets/js/scenes/sem1/` (see
+`tools/scenes/README.md` for how the scenes are laid out). Another page can do the same: copy that folder under the page's
+name, then take three steps.
 
 **1. Give the project a `model` entry** in `src/data/projects.json`:
 
@@ -38,13 +39,12 @@ npm run model -- sem4 "C:\path\to\model.3dm"
 
 It runs Rhino 8 (import, export FBX, quit; FBX because Rhino's glTF writer fails on some Enscape materials), then
 Blender with `web-model.py`, then opens the page in headless Chrome and saves the viewer's first view as the poster. To
-retake only the poster (after changing the views in `model-viewer.js`), run `npm run model -- sem4 --poster`.
+retake only the poster (after changing the views in `views.js`), run `npm run model -- sem4 --poster`.
 
 ## Looks, details and moving parts
 
-A `look` in the project's `model` entry draws the live model like the project's main image, with
-`public/assets/js/model-looks.js`: `watercolour`, `ink` or `daynight`. `from` and `inside` set the two views, and `soft`
-names a material to press (`model-soft.js`). See `src/lib/site.ts` for each.
+A `look` in the project's `model` entry draws the live model like the project's main image: `watercolour`, in
+`look/watercolour.js`. `from` and `inside` set the two views, and `soft` names a material to press (`life/soft.js`). See `src/lib/site.ts` for each.
 
 Semester 1's model is finished by `sem1-details.py`, from its drawings and watercolour: the open door, books, LED strips,
 fan, garden and tree. Run it after `npm run model -- sem1 …`, on that fresh file, then retake the poster:

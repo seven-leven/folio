@@ -2256,7 +2256,7 @@ html.lb-lock {
   right: 1rem;
 }
 
-/* 3D model viewer (assets/js/model-viewer.js): a poster until the visitor asks for it */
+/* 3D model viewer (assets/js/scene.js): a poster until the visitor asks for it */
 .model-viewer {
   margin: 0 auto 1rem;
   max-width: 1100px;

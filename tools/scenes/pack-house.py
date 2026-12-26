@@ -1,4 +1,4 @@
-"""Packs Semester 6's building for scenes/sem6-model.js: python tools/scenes/pack-house.py <working folder> <scene.pack>
+"""Packs Semester 6's building for scenes/sem6/design/model.js: python tools/scenes/pack-house.py <working folder> <scene.pack>
 
 The folder holds model.json (parts, people, lamps, plants), model.bin (for each part: int16 corners, then uint32
 triangles) and walk.json (the measured walk). Corners are stored in columns as the step from the one before, triangles

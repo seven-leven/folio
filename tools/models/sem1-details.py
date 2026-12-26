@@ -345,7 +345,7 @@ finish("Books", verts, faces, mats, {n: colours[n] for n in names})  # in the or
 xs = [max(abs(v[0]), abs(v[1])) for v in verts]
 print(f"BOOKS {count} books, {filled / length:.0%} full, {len(faces) * 2} triangles, {len(posts)} posts, furthest out {max(xs):.3f} m, top {max(v[2] for v in verts):.3f} m")
 
-# One loose page, flat, in the open book's own space: the viewer (model-soft.js) turns copies of it in the wind
+# One loose page, flat, in the open book's own space: the viewer (scenes/sem1/life/soft.js) turns copies of it in the wind
 old = bpy.data.objects.get("Page")
 if old:
     bpy.data.objects.remove(old)
@@ -356,7 +356,7 @@ page = bpy.data.objects.new("Page", pm)
 page.matrix_world = spread @ Matrix.Translation((0, 0, 0.007))
 bpy.context.scene.collection.objects.link(page)
 
-# The fan's head swings and its blades spin (model-soft.js), so each is an object of its own, turning on its origin
+# The fan's head swings and its blades spin (scenes/sem1/life/soft.js), so each is an object of its own, turning on its origin
 for name in ("Fan blades", "Fan head"):
     if name in bpy.data.objects:
         bpy.data.objects.remove(bpy.data.objects[name])
