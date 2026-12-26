@@ -7,6 +7,7 @@ import { hull, trimWall } from "./design/hull.js";
 import { roofFrame } from "./design/roof.js";
 import { joints, plantStems, trueUp } from "./design/steel.js";
 import { systems } from "./design/systems.js";
+import { steady } from "../kit/chance.js";
 
 /** The house, from the Rhino model */
 export function house({ pack, U, house, skin }) {
@@ -28,7 +29,8 @@ export function house({ pack, U, house, skin }) {
 }
 
 /** Solar strips that fan out over the green roof */
-export function solarStrips({ house, look, solid, V, pic, rnd }) {
+export function solarStrips({ house, look, solid, V, pic }) {
+  const rnd = steady(921637489);
   {
     house.updateMatrixWorld(true);
     const roof = house.getObjectByName("roof"),
@@ -164,7 +166,8 @@ export function solarStrips({ house, look, solid, V, pic, rnd }) {
 }
 
 /** Ivy up the core, and pots */
-export function plants({ house, solid, pic, rnd }) {
+export function plants({ house, solid, pic }) {
+  const rnd = steady(1744791423);
   // ivy climbs the core; pots stand about
   for (let i = 0; i < 22; i++)
     for (const q of [0, 1]) {

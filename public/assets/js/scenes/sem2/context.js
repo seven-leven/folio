@@ -2,10 +2,12 @@
 import * as T from "three";
 import { COLS, bar, box, dress, footings, hexa, strip } from "./design/parts.js";
 import { at } from "./design/rooms.js";
-import { M, mark } from "./look/pen.js";
+import { park as drawPark } from "./life/drawings.js";
+import { M, mark, handFrom } from "./look/pen.js";
 
 /** The ground, and what is under it */
 export function ground({ group, add, join }) {
+  handFrom(0, 5000);
   // the Rhino model, turned so the stair is at the back of the cut
   group("ground");
   add("ground", M.grass, dress(new T.CircleGeometry(330, 96).rotateX(-Math.PI / 2)), { shade: false });
@@ -46,7 +48,9 @@ export function ground({ group, add, join }) {
 }
 
 /** Trees and bushes */
-export function park({ groups, group, W1, parkT }) {
+export function park({ groups, group, tex, W1 }) {
+  handFrom(187, 9235);
+  const parkT = tex(drawPark());
   group("park");
   const trees = [],
     treeQ = dress(new T.PlaneGeometry(1, 1).translate(0, 0.5, 0));
@@ -87,5 +91,5 @@ export function park({ groups, group, W1, parkT }) {
     groups.things.add(o);
     return o;
   });
-  return { trees, treeQ, plants };
+  return { parkT, trees, treeQ, plants };
 }

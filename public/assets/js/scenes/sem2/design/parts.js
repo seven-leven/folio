@@ -1,7 +1,7 @@
 // Everything the Rhino model doesn't have: footings, the opened joint, the floor build-up and the skylight.
 // Sizes marked (new) are assumptions: the boards draw these parts without dimensions.
 import * as T from "three";
-let next = 5000;
+import { nextPiece } from "../look/pen.js";
 const v3 = (a) => new T.Vector3(...a);
 /** Any solid, with stroke coordinates in metres added */
 export function dress(g, along) {
@@ -10,7 +10,7 @@ export function dress(g, along) {
     N = g.attributes.normal,
     n = P.count,
     q = new Float32Array(n * 2),
-    id = new Float32Array(n).fill(next++),
+    id = new Float32Array(n).fill(nextPiece()),
     a = new T.Vector3(),
     f = new T.Vector3(),
     t = new T.Vector3(),

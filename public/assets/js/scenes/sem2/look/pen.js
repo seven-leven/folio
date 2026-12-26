@@ -47,6 +47,11 @@ export const U = {
 };
 export const NOISE_GLSL = NOISE;
 const all = [];
+// No two strokes lean alike: each mark and each piece is numbered, and the number is its handwriting. Every part starts
+// from numbers of its own, so adding a bench doesn't redraw the trees.
+const hand = { mark: 0, piece: 5000 };
+export const handFrom = (mark, piece) => Object.assign(hand, { mark, piece });
+export const nextPiece = () => hand.piece++;
 // each material keeps only its own part of the drawing code, so the first load is quicker
 const kept = {},
   only = (mat) =>
@@ -97,7 +102,7 @@ export function mark(
     side,
     uniforms: {
       ...U,
-      uSeed: { value: mat * 1.37 + all.length * 0.61 },
+      uSeed: { value: mat * 1.37 + hand.mark++ * 0.61 },
       uPrio: { value: prio },
       uEdge: { value: edge },
       uHoley: { value: hole },

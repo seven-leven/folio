@@ -61,6 +61,7 @@ export const story = ({ S, F, G, steel, needles, DAY, tree, folk, wet, slabs, MA
     const o = new T.Group();
     o.add(m, e);
     o.position.set(x, y - 0.1, z);
+    o.userData.layer = "design";
     S.add(o);
     return { o, m, x, y: y - 0.1, z, rz, ry, i };
   });

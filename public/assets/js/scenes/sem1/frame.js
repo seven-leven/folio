@@ -1,40 +1,6 @@
 /** What happens on every frame, and at each size: it draws on demand. */
 import { reduceMotion } from "../kit/stage.js";
 
-/** Draws only while something moves, and fits the picture to its figure */
-export function onDemand({ stage, renderer, scene, camera, controls, state }) {
-  // --- Render on demand -----------------------------------------------------------
-  let queued = false;
-  state.tween = null;
-  state.look = null; // the project's own drawing style, once the model is in
-  const frame = (now) => {
-    queued = false;
-    if (state.tween) state.stepTween(now);
-    if (controls.update() || state.tween) request();
-    if (state.look?.on) state.look.render();
-    else renderer.render(scene, camera);
-  };
-  const request = () => {
-    if (!queued) {
-      queued = true;
-      requestAnimationFrame(frame);
-    }
-  };
-  controls.addEventListener("change", request);
-
-  const resize = () => {
-    const { clientWidth: w, clientHeight: h } = stage;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    state.look?.resize(w, h);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    request();
-  };
-  new ResizeObserver(resize).observe(stage);
-  return { request, resize };
-}
-
 /** Redraws what drifts, about 30 times a second, while it is on screen */
 export function keepMoving({ stage, renderer, request, resize, model, pages, fan, soft, state }) {
   // A look that drifts, or a soft part, is redrawn about 30 times a second, but only while it's on the screen

@@ -2,15 +2,8 @@
 import * as T from "three";
 import { dress as dressCanvas } from "../kit/controls.js";
 import { loadPack } from "../kit/pack.js";
-import {
-  cutFace,
-  solidNoise,
-  solidGrain,
-  frostCracks,
-  frostPanes,
-  paperVertex,
-  paperFragment,
-} from "./shaders/look.js";
+import { cutFace, solidNoise, solidGrain, frostCracks, frostPanes } from "./shaders/look.js";
+import { steady } from "../kit/chance.js";
 
 /** The canvas, scene and camera; the model is read */
 export async function canvas({ say, label }) {
@@ -37,8 +30,7 @@ export function cuts({ renderer }) {
   const cut = new T.Plane(new T.Vector3(1, 0, 0), 60),
     above = new T.Plane(new T.Vector3(0, 1, 0), 0.28);
   renderer.clippingPlanes = [cut];
-  let seed = 7;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const rnd = steady(7);
   return { cut, above, rnd };
 }
 
@@ -122,29 +114,4 @@ export function materials() {
   const cable = new T.MeshBasicMaterial({ color: 0x59607a, fog: false, toneMapped: false });
   const MATS = { steel, pale, wood, timber, furn, glass, frost };
   return { DAY, solid, steel, pale, timber, furn, glass, CUT, cable, MATS };
-}
-
-/** Paper grain and darkened corners over the whole picture */
-export function paper({ DAY, state }) {
-  Object.assign(state, { count: 0, mirrorEvery: 2, playing: false, baked: -1 });
-  // paper grain and darkened corners over the whole picture
-  const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
-    sheet = new T.Scene();
-  sheet.add(
-    new T.Mesh(
-      new T.PlaneGeometry(2, 2),
-      new T.ShaderMaterial({
-        depthTest: false,
-        depthWrite: false,
-        transparent: true,
-        blending: T.CustomBlending,
-        blendSrc: T.ZeroFactor,
-        blendDst: T.SrcColorFactor,
-        uniforms: { uDay: DAY },
-        vertexShader: paperVertex,
-        fragmentShader: paperFragment,
-      }),
-    ),
-  );
-  return { flat, sheet };
 }

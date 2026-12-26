@@ -2,13 +2,13 @@
 import * as T from "three";
 import { box, dress } from "./design/parts.js";
 import { folk } from "./design/rooms.js";
-import { KIDS, ROW, park, people } from "./life/drawings.js";
-import { M, mark } from "./look/pen.js";
+import { KIDS, ROW, people } from "./life/drawings.js";
+import { M, mark, handFrom } from "./look/pen.js";
 
 /** The people: flat drawings that turn to face you */
 export function visitors({ groups, group, tex, F }) {
+  handFrom(109, 9234);
   const manT = tex(people()),
-    parkT = tex(park()),
     quad = dress(new T.PlaneGeometry(1, 1).translate(0, 0.465, 0)),
     CR = 1 / (KIDS * 2),
     men = folk(F.benches);
@@ -27,11 +27,12 @@ export function visitors({ groups, group, tex, F }) {
     );
     if (p.to) p.face.set(p.to[0] - p.x, 0, p.to[1] - p.z);
   }
-  return { parkT, CR, men };
+  return { CR, men };
 }
 
 /** The kite, and its string */
 export function kite({ groups }) {
+  handFrom(215, 9236);
   const kite = new T.Group();
   groups.men.add(kite);
   {

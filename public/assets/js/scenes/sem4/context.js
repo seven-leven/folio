@@ -123,9 +123,8 @@ export function gardenBeds({ scene, sliced, time, cutZ, skin, pen, red, redSoft,
 }
 
 /** The houses across the road, the street and its lamp posts */
-export function acrossTheRoad({ stage, scene, sliced, pen, green, blueDark, over, flat, grow }) {
+export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over, flat, grow }) {
   // ---- across the road: the same houses the section shows behind the wall, with some depth
-  const sharp = stage.clientWidth < 700 ? 230 : 300;
   const [fronts, roofs] = neighbours(sharp * 0.55);
   for (const [g, map] of [...fronts, ...roofs]) {
     const above = roofs.some(([o]) => o === g);
@@ -172,5 +171,5 @@ export function acrossTheRoad({ stage, scene, sliced, pen, green, blueDark, over
     const wires = pen(C, blueDark, 0.9);
     outdoors.push([wires.material, 0.85]);
   }
-  return { sharp, outdoors };
+  return { outdoors };
 }

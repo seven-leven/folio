@@ -1,4 +1,5 @@
 // People, children's art, trees and clouds, all drawn here in code. Twelve frames each, so everyone loops.
+import { steady } from "../../kit/chance.js";
 export const FR = 12,
   CELL = 176;
 const canvas = (w, h) => {
@@ -7,8 +8,7 @@ const canvas = (w, h) => {
   c.height = h;
   return [c, c.getContext("2d")];
 };
-let s0 = 7;
-const rnd = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
+let rnd = steady(7); // each sheet below starts its own
 const TAU = Math.PI * 2,
   INK = "#1d1d1f",
   PAPER = "#fdfcfa",
@@ -252,6 +252,7 @@ export const POSES = {
 export const ROW = Object.fromEntries(Object.keys(POSES).map((k, i) => [k, i])),
   KIDS = Object.keys(POSES).length;
 export function people() {
+  rnd = steady(1716758050);
   const [c, x] = canvas(FR * CELL, KIDS * 2 * CELL);
   Object.values(POSES).forEach((pose, i) => {
     for (const kid of [0, 1])
@@ -649,6 +650,7 @@ const scribble = (x, list, done, W, H) => {
   }
 };
 export function art() {
+  rnd = steady(7);
   const S = 128,
     [c, x] = canvas(FR * S, ART.length * S);
   x.fillStyle = "#fffefb";
@@ -668,6 +670,7 @@ export function art() {
 }
 /** The long scroll on the studio floor, filled in by the children lying round it */
 export function scroll() {
+  rnd = steady(4549740);
   const W = 768,
     H = 168,
     [c, x] = canvas(W, H * FR);
@@ -693,6 +696,7 @@ export function scroll() {
 }
 /** Six pen trees and three clouds, one row */
 export function park() {
+  rnd = steady(825066084);
   const S = 512,
     [c, x] = canvas(S * 6, S);
   x.lineCap = x.lineJoin = "round";

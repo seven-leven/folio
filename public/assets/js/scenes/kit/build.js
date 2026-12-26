@@ -10,13 +10,17 @@
  */
 import { run } from "./stage.js";
 
-const LAYERS = ["background", "context", "design", "life"];
+const ORDER = ["look", "design", "context", "background", "life", "finish", "night", "views", "frame"];
+const LAYERS = ["design", "context", "background", "life"]; // the ones that can be shown alone
 
 export const build = (parts) => async (page) => {
   const all = { ...page, state: {} };
   const only = new URLSearchParams(location.search).get("only")?.split(",");
   const owner = new Map(); // each thing in the scene, and the layer it belongs to
+  let step = 0;
   for (const [layer, part] of parts) {
+    if (ORDER.indexOf(layer) < step) throw new Error(`${layer}.${part.name} is listed too late: ${ORDER.join(", ")}`);
+    step = ORDER.indexOf(layer);
     const made = part(all);
     Object.assign(all, made instanceof Promise ? await made : made);
     if (only) claim(all.scene, layer, owner);

@@ -6,31 +6,10 @@ import { brushes } from "./life/brushes.js";
 import { cranes } from "./life/crane.js";
 import { shark } from "./life/shark.js";
 import { WL } from "./measures.js";
+import { steady } from "../kit/chance.js";
 
 /** Cut-outs, where the drawing has them */
-export function cutOuts({ pack, tex, card, far }) {
-  const sp = pack.head.sprites,
-    inside = [];
-  function cut(n, g, { z = 0, op = 1, file = n, w, h, x, y, flip = 1, order = 5, fade = false } = {}) {
-    const s = sp[n] || {};
-    const m = new T.Mesh(
-      new T.PlaneGeometry(w ?? s.w, h ?? s.h),
-      new T.MeshBasicMaterial({
-        map: tex(file, false),
-        transparent: true,
-        opacity: op,
-        depthWrite: false,
-        side: T.DoubleSide,
-      }),
-    );
-    m.position.set(x ?? s.x, y ?? s.y, z);
-    m.scale.x = flip;
-    m.renderOrder = order;
-    m.userData.op = op;
-    g.add(m);
-    if (fade) inside.push(m);
-    return m;
-  }
+export function cutOuts({ card, far, cut, inside }) {
   ["shirt", "clothes", "box1", "box2", "bollards", "heron"].forEach((n, i) =>
     cut(n, card, { z: -0.12 + i * 0.004, fade: true }),
   );
@@ -49,7 +28,7 @@ export function cutOuts({ pack, tex, card, far }) {
   cut("oysters", card, { z: 0.03, op: 0.8, fade: true, order: 9 });
   const plane = cut("plane", far, { file: "plane2", z: -30, x: -3, y: 15.6, w: 4.2, h: 2, op: 0.75 });
   const boat = cut("boat", far, { file: "v33_person-2", z: -9, x: -10, y: WL + 0.4, w: 4.6, h: 1.12, op: 1, order: 3 });
-  return { inside, cut, fixed, plane, boat };
+  return { fixed, plane, boat };
 }
 
 /** People, always turned to you, and the child flying the kite */
@@ -78,24 +57,8 @@ export function people({ house, pic, faces, state }) {
 }
 
 /** The kite, the cranes, the fish, the shark and the painted strokes */
-export function seaAndAir({
-  tex,
-  scene,
-  U,
-  night,
-  house,
-  card,
-  sea,
-  far,
-  inside,
-  cut,
-  V,
-  pic,
-  hullR,
-  rnd,
-  faces,
-  walks,
-}) {
+export function seaAndAir({ tex, scene, U, night, house, card, sea, far, inside, cut, V, pic, hullR, faces, walks }) {
+  const rnd = steady(1277087001);
   // the kite, held from the balcony; and a crane passing
   const kite = cut("plane", far, { file: "d31_kite", z: -1, x: 9.6, y: 9.3, w: 3.1, h: 3.34, op: 1 }),
     heron2 = cut("birds", far, { file: "v35_layer-2", z: -12, x: -9, y: 8.2, w: 2.1, h: 1.56, op: 0.95 });

@@ -4,6 +4,7 @@ import { cluster } from "./context/cluster.js";
 import { pontoons } from "./context/pontoon.js";
 import { RIM, turned } from "./design/hull.js";
 import { WL } from "./measures.js";
+import { steady } from "../kit/chance.js";
 
 /** Bollards, ropes to the lagoon bed, the fender, and coral on its cage */
 export function moorings({ U, house, solid, V, pic, rope, ring, deckGlow }) {
@@ -82,10 +83,7 @@ export function moorings({ U, house, solid, V, pic, rope, ring, deckGlow }) {
       });
     solid(new T.TubeGeometry(new T.CatmullRomCurve3(P), 14, 0.022, 6), "frame");
   }
-  const rnd = (() => {
-    let n = 7;
-    return () => (n = (n * 16807) % 2147483647) / 2147483647;
-  })();
+  const rnd = steady(7);
   const kinds = [
     ["d112_coral-3", 1],
     ["d113_coral-2", 1.02],
@@ -108,11 +106,12 @@ export function moorings({ U, house, solid, V, pic, rope, ring, deckGlow }) {
       m.position.set(Math.cos(a) * R, y, Math.sin(a) * R).addScaledVector(out, w * 0.46);
     }
   }
-  return { hullR, rnd };
+  return { hullR };
 }
 
 /** The timber walkway and the neighbours */
-export function neighbours({ scene, U, night, look, solo, skin, main, solid, pic, rnd }) {
+export function neighbours({ scene, U, night, look, solo, skin, main, solid, pic }) {
+  const rnd = steady(2084806829);
   const { walk, walks, lights, ride } = pontoons({ scene, skin, dist: solo });
   walk([
     [24, 20],

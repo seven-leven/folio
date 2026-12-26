@@ -7,10 +7,11 @@ import { LAYERS, bar, box, dress, hexa, joint, skylight } from "./design/parts.j
 import { furnish, upstairs } from "./design/rooms.js";
 import { ROUTES, floors } from "./design/structure.js";
 import { CRAYON, FR, art, scroll } from "./life/drawings.js";
-import { M, U, mark } from "./look/pen.js";
+import { M, U, mark, handFrom } from "./look/pen.js";
 
 /** The three blocks the form grows from */
 export function massing({ groups, group, add }) {
+  handFrom(9, 5222);
   const mass = [
     [0, 3],
     [3, 6.2],
@@ -26,6 +27,7 @@ export function massing({ groups, group, add }) {
 
 /** The building: floors, walls, timber frame, stair, roof */
 export function building({ rhino, group, add, join }) {
+  handFrom(12, 5225);
   group("floors");
   add(
     "floors",
@@ -126,6 +128,7 @@ export function building({ rhino, group, add, join }) {
 
 /** A piece of floor, lifted out in front and pulled apart */
 export function floorSample({ groups, group }) {
+  handFrom(51, 8558);
   const SAMPLE = [0.7, 8.9];
   group("sample");
   const lifts = LAYERS.map(([k, t]) => {
@@ -145,6 +148,7 @@ export function floorSample({ groups, group }) {
 
 /** Furniture, pots and pictures */
 export function insides({ groups, group, add, join, tex }) {
+  handFrom(56, 8563);
   const F = furnish(),
     Up = upstairs();
   group("things");
@@ -256,6 +260,7 @@ export function insides({ groups, group, add, join, tex }) {
 
 /** Arrows that carry the weight down to the ground */
 export function loads({ groups, group }) {
+  handFrom(218, 9241);
   group("loads");
   const loadM = mark(M.plaster, { col: 0x2f5cc0, warm: 0.95, edge: 0.5 }),
     coneQ = dress(new T.ConeGeometry(0.13, 0.36, 7)),

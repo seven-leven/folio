@@ -1,45 +1,16 @@
 /** Where it is seen from: orbit, named views, section cut, full screen. */
 import * as T from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { reduceMotion } from "../kit/stage.js";
-
-/** The camera, and turning by hand */
-export function orbit({ renderer }) {
-  const camera = new T.PerspectiveCamera(40, 1, 0.05, 500);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = !reduceMotion;
-  controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = Math.PI * 0.495; // stay above the ground
-  controls.screenSpacePanning = true;
-  // The page scrolls over the model until the visitor presses on it; zoom only after that
-  controls.enableZoom = false;
-  renderer.domElement.addEventListener("pointerdown", () => (controls.enableZoom = true));
-  renderer.domElement.addEventListener("pointerleave", (e) => {
-    if (e.pointerType === "mouse") controls.enableZoom = false;
-  });
-  return { camera, controls };
-}
+import { tiltPaint } from "./views/tilt.js";
 
 /** Outside, Inside and Above, and moving between them */
-export function places({ fig, stage, camera, controls, request, model, scenery, box, size, centre, span, state }) {
+export function places({ fig, stage, camera, controls, request, box, size, centre, span, corners, core, state }) {
   controls.minDistance = 0.3;
   controls.maxDistance = span * 5;
 
   // Look from direction (x, y, z), just far enough back that the model
   // fills 85% of the frame (a few rounds of: project its points, move to fit)
   camera.aspect = stage.clientWidth / stage.clientHeight || 1.6;
-  // A sample of real vertices, not the box's corners: a site drawn at an angle has a much bigger
-  // box than silhouette
-  const corners = [];
-  model.updateMatrixWorld(true);
-  model.traverse((o) => {
-    if (!o.isMesh || scenery.has(o)) return;
-    const pos = o.geometry.attributes.position;
-    const step = Math.max(1, Math.floor(pos.count / 1500));
-    for (let i = 0; i < pos.count; i += step) {
-      corners.push(new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
-    }
-  });
   const probe = camera.clone();
   const tanHalf = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
   // `keep` narrows the points to fit, e.g. to the half a section cut leaves
@@ -70,14 +41,6 @@ export function places({ fig, stage, camera, controls, request, model, scenery, 
     return { position: dir.multiplyScalar(dist).add(target).toArray(), target: target.toArray() };
   };
   const eye = Math.min(1.5, size.y * 0.5);
-  // The building itself, not its site: where most of the detail (vertices) is. Its middle is the
-  // median point, its size the spread of the middle 80% (a street or context blocks are sparse)
-  const pct = (axis, q) => corners.map((c) => c[axis]).sort((a, b) => a - b)[Math.floor(q * (corners.length - 1))];
-  const core = {
-    x: pct("x", 0.5),
-    z: pct("z", 0.5),
-    span: Math.max(pct("x", 0.9) - pct("x", 0.1), pct("z", 0.9) - pct("z", 0.1)),
-  };
   const views = {
     outside: fitView(...(fig.dataset.from?.split(",").map(Number) ?? [0.85, 0.5, 1.1])),
     inside: {
@@ -134,7 +97,7 @@ export function places({ fig, stage, camera, controls, request, model, scenery, 
     setFov(state.tween.from.fov + (state.tween.to.fov - state.tween.from.fov) * k);
     if (t === 1) state.tween = null;
   };
-  return { fitView, core, goTo };
+  return { fitView, goTo };
 }
 
 /** The views' buttons */
@@ -277,4 +240,14 @@ export function fullScreen({ fig, stage, controls }) {
   } else if (fullBtn) {
     fullBtn.hidden = true;
   }
+}
+
+/** Paint and bean bag lean when the phone is tipped */
+export function tilt({ fig, stage, request, soft, state }) {
+  if (!state.look?.setLean) return;
+  const lean = (x, y) => {
+    state.look.setLean(x, y);
+    soft?.tip(x, y);
+  };
+  tiltPaint(fig, stage, lean, request);
 }

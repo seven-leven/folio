@@ -2,6 +2,7 @@
 import * as T from "three";
 import { reduceMotion } from "../kit/stage.js";
 import { CUT, SHEET, WHOLE } from "./measures.js";
+import { ON } from "./measures.js";
 
 /** Fits the picture to its figure */
 export function sizes({ slider, renderer, camera, pens, screen, post, place, state }) {
@@ -89,7 +90,6 @@ export function frames({
   fan,
   exhaust,
   hands,
-  ON,
   figures,
   dozing,
   string,

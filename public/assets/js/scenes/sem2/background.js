@@ -1,9 +1,10 @@
 /** Behind everything: clouds (the flat blue sky is painted by the sheet, look/pen.js). */
 import * as T from "three";
-import { M, mark } from "./look/pen.js";
+import { M, mark, handFrom } from "./look/pen.js";
 
 /** The clouds */
 export function clouds({ groups, group, parkT, treeQ }) {
+  handFrom(208, 9236);
   group("clouds");
   const clouds = [...Array(7)].map((_, i) => {
     const m = mark(M.sprite, { pic: parkT, cell: [4 + (i % 2), 0, 1 / 6, 1] });

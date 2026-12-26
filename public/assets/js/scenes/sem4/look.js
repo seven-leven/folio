@@ -14,8 +14,6 @@ import {
   penFragment,
   cutOutVertex,
   cutOutFragment,
-  printVertex,
-  printFragment,
 } from "./shaders/look.js";
 
 /** The canvas, scene and camera; the model is read */
@@ -82,7 +80,7 @@ export function light({ scene }) {
 }
 
 /** Each kind of surface: tint, cut face, pattern */
-export function materials({ clip, sliced, cutZ, shape }) {
+export function materials({ stage, clip, sliced, cutZ, shape }) {
   // ---- surfaces: paper outside; in the section each wears its own tint, and shows a cut face
   // kind: [tint outside, tint in section, cut colour, cut pattern (0 plain, 1 speckled, 2 hatched), bricks]
   const KIND = {
@@ -140,7 +138,8 @@ export function materials({ clip, sliced, cutZ, shape }) {
     };
     return m;
   }
-  return { KIND, NOISE, skin };
+  const sharp = stage.clientWidth < 700 ? 230 : 300; // dots to a metre in what is painted
+  return { sharp, KIND, NOISE, skin };
 }
 
 /** Edges as pen lines, of one width on screen */
@@ -259,33 +258,4 @@ export function cutOuts({ tex, scene, sliced, time, blue, over, flat }) {
     return m;
   }
   return { plant, life, stand };
-}
-
-/** The print: pen lines at every edge, and the heavy red outline */
-export function print({ scene, sliced, dusk, ink, teal, red }) {
-  const outer = ink(0xb32a1f, teal);
-  const post = new T.ShaderMaterial({
-    depthTest: false,
-    uniforms: {
-      c: { value: null },
-      z: { value: null },
-      mk: { value: null },
-      px: { value: new T.Vector2() },
-      lw: { value: 1 },
-      nf: { value: new T.Vector2(10, 220) },
-      e: sliced,
-      thin: { value: red },
-      thick: { value: outer },
-      ...dusk.uniforms,
-    },
-    vertexShader: printVertex,
-    fragmentShader: printFragment({ dusk }),
-  });
-  const ps = new T.Scene();
-  const pc = new T.Camera();
-  const page = new T.Mesh(new T.PlaneGeometry(2, 2), post);
-  page.frustumCulled = false;
-  ps.add(page);
-  scene.traverse((o) => o.isLight && o.layers.enable(1));
-  return { post, ps, pc };
 }

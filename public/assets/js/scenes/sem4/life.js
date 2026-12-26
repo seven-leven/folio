@@ -4,6 +4,7 @@ import { buggy } from "./life/buggy.js";
 import { bicycle, butterfly, scooter, washing } from "./look/drawn.js";
 import { CUT, SHEET } from "./measures.js";
 import { figureBreeze, figureVertex, figureFragment } from "./shaders/life.js";
+import { ON, PAIR } from "./measures.js";
 
 const FLOOR = 4.52; // the guests' floor
 const DECK = 0.47;
@@ -63,9 +64,7 @@ export function figures({ tex, time, over, put, drawn }) {
     ], // the cat's tail
   ];
   const BREEZE = figureBreeze({ MOVES });
-  const ON = SHEET.w / 1400;
   // the hand-drawn figures, cut out one by one from the sheet: [left, top, right, bottom], how deep, moved over
-  const PAIR = -1.7 - CUT;
   const figures = [
     [[390, 186, 482, 276], 0.9 - CUT, 0.12], // the cat, on the railing behind
     [[522, 732, 608, 775], 0.02, 0], // the one asleep
@@ -103,5 +102,5 @@ export function figures({ tex, time, over, put, drawn }) {
   const dozing = [0, 1, 2].map(() =>
     drawn([-0.5, 0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 0], 1.5, 0.05),
   ); // prettier-ignore
-  return { ON, PAIR, figures, dozing };
+  return { figures, dozing };
 }

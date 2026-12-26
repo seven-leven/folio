@@ -6,6 +6,7 @@ import { reduceMotion as calm } from "../kit/stage.js";
 import { VIEWS } from "./measures.js";
 import { section } from "./views/section.js";
 import { shops } from "./views/shops.js";
+import { U } from "./look/paint.js";
 
 const mixn = (a, b, t) => a + (b - a) * t;
 const NOTE = [
@@ -224,4 +225,71 @@ export function turning({ canvas, state }) {
     },
     { passive: false },
   );
+}
+
+/** Sets everything to how far the story has got */
+export function stages({
+  slider,
+  note,
+  playButton,
+  toSun,
+  groups,
+  V,
+  stone,
+  green,
+  line,
+  folk,
+  climber,
+  town,
+  earth,
+  sec,
+  aim,
+  tour,
+  where,
+  words,
+  state,
+}) {
+  function set() {
+    const u = stone.u,
+      br = ease(0.68, 0.95, state.told) * 0.0 + Math.min(1, Math.max(0, (state.told - 0.68) / 0.26));
+    u.uForm.value = ease(0.12, 0.28, state.told);
+    u.uGap.value = 0.1 + 0.1 * ease(0.26, 0.42, state.told);
+    u.uOpen.value = 0.17 * ease(0.29, 0.4, state.told) + 0.83 * ease(0.41, 0.54, state.told);
+    u.uLift.value = ease(0.54, 0.62, state.told);
+    u.uBreak.value = br * 1.02;
+    V.uCourt.value = ease(0.46, 0.54, state.told);
+    V.uJoin.value = ease(0.58, 0.68, state.told);
+    line.u.uDraw.value = ease(0.57, 0.69, state.told);
+    line.u.uGone.value = ease(0.7, 0.84, state.told);
+    V.uTint.value = ease(0.7, 0.88, state.told) * 1.6;
+    U.uDay.value = ease(0.69, 0.79, state.told);
+    U.uFront.value = state.told < 0.7 ? 0 : 30 + 900 * ease(0.7, 0.83, state.told) ** 2;
+    green.grow.value = ease(0.78, 0.97, state.told);
+    folk.u.uGrow.value = town.u.uGrow.value = ease(0.84, 0.99, state.told);
+    groups.home.visible = groups.low.visible = state.told > 0.67;
+    town.mesh.visible = state.told > 0.84;
+    groups.site.visible = groups.land.visible = state.told > 0.7;
+    groups.court.visible = state.told > 0.46;
+    groups.bridge.visible = state.told > 0.58;
+    stone.mesh.visible = br < 1;
+    line.mesh.visible = state.told > 0.56 && state.told < 0.85;
+    green.group.visible = state.told > 0.78;
+    folk.mesh.visible = state.told > 0.84;
+    climber.group.visible = state.view === "walk";
+    if ((state.view === "section") !== state.cutOn) {
+      state.cutOn = !state.cutOn;
+      toSun(...(state.cutOn ? [338, 40] : [238, 30]));
+      aim();
+    }
+    U.uCut.value.set(...(state.cutOn ? sec.plane(tour.section) : [0, 0, 0, 99]));
+    groups.inn.visible = earth.visible = state.cutOn;
+    if (state.cutOn) line.mesh.visible = false;
+    U.uHere.value = 99;
+    slider.value = where();
+    const text = words();
+    if (note.textContent !== text) note.textContent = text;
+    playButton.textContent = state.playing ? "Pause" : where() >= 1 ? "Again" : "Play";
+    state.dirty = true;
+  }
+  return { set };
 }

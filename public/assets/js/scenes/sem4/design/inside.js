@@ -14,6 +14,7 @@ import {
   dropsVertex,
   dropsFragment,
 } from "../shaders/inside.js";
+import { PAIR } from "../measures.js";
 
 /** The living room's tiles, and the buggy's charger by the stair */
 export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
@@ -209,7 +210,6 @@ export function lamps({
   put,
   onlyFlat,
   drawn,
-  PAIR,
   state,
 }) {
   const string = garland(

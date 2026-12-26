@@ -2,7 +2,8 @@
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { dress } from "../kit/controls.js";
-import { createLook } from "./look/watercolour.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { reduceMotion } from "../kit/stage.js";
 
 /** The canvas */
 export function canvas({ label }) {
@@ -31,103 +32,53 @@ export function light({ renderer }) {
   return { scene, sun };
 }
 
-/** The sun, placed by the building's size */
-export function sunlight({ sun, scenery, box, centre, span }) {
-  sun.position.set(centre.x + span, box.max.y + span * 1.4, centre.z + span * 0.6);
-  sun.target.position.copy(centre);
-  const sc = sun.shadow.camera;
-  const reach = scenery.size ? span * 1.7 : span; // far enough for a tree's shadow
-  sc.left = sc.bottom = -reach;
-  sc.right = sc.top = reach;
-  sc.far = span * 5;
-  sc.updateProjectionMatrix();
-}
-
-/** Clay, a white card model, and the watercolour: one turns the other off */
-export function styles({ fig, scene, request, model, pages, state }) {
-  // The section cut's plane list, shared by every model material (empty = no cut); see below
-  const plane = new T.Plane();
-  const planes = [];
-
-  // Clay: every surface in one warm white, like a card model (glass stays see-through).
-  // Useful for models whose colours are only Rhino layer colours; on at the start when the
-  // button starts pressed (the project's "clay" setting).
-  const clay = new T.MeshStandardMaterial({ color: 0xe2dccf, roughness: 1, side: T.DoubleSide });
-  const clayGlass = new T.MeshStandardMaterial({
-    color: 0xdde6ec,
-    roughness: 0.1,
-    transparent: true,
-    opacity: 0.25,
-    depthWrite: false,
-    side: T.DoubleSide,
+/** The camera, and turning by hand */
+export function orbit({ renderer }) {
+  const camera = new T.PerspectiveCamera(40, 1, 0.05, 500);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = !reduceMotion;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI * 0.495; // stay above the ground
+  controls.screenSpacePanning = true;
+  // The page scrolls over the model until the visitor presses on it; zoom only after that
+  controls.enableZoom = false;
+  renderer.domElement.addEventListener("pointerdown", () => (controls.enableZoom = true));
+  renderer.domElement.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") controls.enableZoom = false;
   });
-  const originals = new Map();
-  model.traverse((o) => o.isMesh && originals.set(o, o.material));
-  const toClay = (m) => (m.transparent ? clayGlass : clay);
-  // Ink lines on the creases, as on a drawing; made the first time clay is turned on
-  let edges = null;
-  const setClay = (on) => {
-    if (on) setLook(false);
-    clayBtn?.setAttribute("aria-pressed", on);
-    for (const [mesh, mat] of originals) {
-      mesh.material = on ? (Array.isArray(mat) ? mat.map(toClay) : toClay(mat)) : mat;
-    }
-    if (on && !edges) {
-      edges = [];
-      const ink = new T.LineBasicMaterial({ color: 0x34322f, transparent: true, opacity: 0.45 });
-      ink.clippingPlanes = planes;
-      for (const mesh of originals.keys()) {
-        if (originals.get(mesh).name?.toLowerCase() === fig.dataset.soft) continue; // it moves; its lines wouldn't
-        if (pages && /^Book p/.test(originals.get(mesh).name) && mesh.parent.type === "Group" && !mesh.name) continue;
-        const lines = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, 30), ink);
-        mesh.add(lines);
-        edges.push(lines);
-      }
-    }
-    for (const lines of edges ?? []) lines.visible = on;
-    scene.environmentIntensity = on ? 0.35 : 0.7; // less fill light, so the planes read
-    request();
-  };
-  const clayBtn = fig.querySelector("[data-mv-clay]");
-  clayBtn?.addEventListener("click", () => setClay(clayBtn.getAttribute("aria-pressed") !== "true"));
-
-  // The look: the model drawn like the project's killer image. On at the start when its button is
-  // pressed; clay and the look turn each other off.
-  const lookBtn = fig.querySelector("[data-mv-look]");
-  const setLook = (on) => {
-    if (!state.look || state.look.on === on) return;
-    if (on && clayBtn?.getAttribute("aria-pressed") === "true") setClay(false);
-    state.look.on = on;
-    lookBtn?.setAttribute("aria-pressed", on);
-    request();
-  };
-  lookBtn?.addEventListener("click", () => setLook(!state.look?.on));
-  return { plane, planes, clay, clayGlass, originals, setClay, clayBtn, lookBtn, setLook };
+  return { camera, controls };
 }
 
-/** The watercolour */
-export function paint({ fig, renderer, scene, sun, camera, model, box, span, ground, core, planes, state }) {
-  if (fig.dataset.look) {
-    // Pen lines need more dots than plain shading: at least 1.75 to a pixel, and up to 2.5 on a phone
-    renderer.setPixelRatio(Math.max(1.75, Math.min(devicePixelRatio, 2.5)));
-    state.look = createLook({
-      renderer,
-      scene,
-      camera,
-      model,
-      ground,
-      sun,
-      planes,
-      box,
-      span,
-      core,
-    });
-    state.look.on = false;
-  }
-}
+/** Draws only while something moves, and fits the picture to its figure */
+export function onDemand({ stage, renderer, scene, camera, controls, state }) {
+  // --- Render on demand -----------------------------------------------------------
+  let queued = false;
+  state.tween = null;
+  state.look = null; // the project's own drawing style, once the model is in
+  const frame = (now) => {
+    queued = false;
+    if (state.tween) state.stepTween(now);
+    if (controls.update() || state.tween) request();
+    if (state.look?.on) state.look.render();
+    else renderer.render(scene, camera);
+  };
+  const request = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(frame);
+    }
+  };
+  controls.addEventListener("change", request);
 
-/** The style it opens with */
-export function first({ setClay, clayBtn, lookBtn, setLook }) {
-  if (lookBtn?.getAttribute("aria-pressed") === "true") setLook(true);
-  else if (clayBtn?.getAttribute("aria-pressed") === "true") setClay(true);
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = stage;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    state.look?.resize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    request();
+  };
+  new ResizeObserver(resize).observe(stage);
+  return { request, resize };
 }

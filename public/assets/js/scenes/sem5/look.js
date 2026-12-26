@@ -6,17 +6,7 @@ import { loadPack } from "../kit/pack.js";
 import { sway } from "./background/breeze.js";
 import { OPENING } from "./design/doors.js";
 import { FAR } from "./measures.js";
-import { afterDark } from "./night/after-dark.js";
-import {
-  wave,
-  skinUniforms,
-  skinTexture,
-  skinCut,
-  pictureLight,
-  ropeTwist,
-  postcardVertex,
-  postcardFragment,
-} from "./shaders/look.js";
+import { wave, skinUniforms, skinTexture, skinCut, pictureLight, ropeTwist } from "./shaders/look.js";
 
 /** The canvas, scene and camera; the model is read */
 export async function canvas({ say, label }) {
@@ -207,59 +197,29 @@ export function tools({ tex, U, house, skin }) {
   return { solid, V, pic, rope, ring, deckGlow };
 }
 
-/** Printed on a postcard: the drawing's own paper, colour grade and grain */
-export function postcard({ tex, house, near }) {
-  const dusk = afterDark([[0, 0, 0], ...near.map((g) => [g.position.x, g.position.z, g.userData.turn])], house);
-  const post = new T.ShaderMaterial({
-    depthTest: false,
-    uniforms: {
-      c: { value: null },
-      z: { value: null },
-      card: { value: tex("card") },
-      px: { value: new T.Vector2() },
-      asp: { value: 1 },
-      mk: { value: null },
-      lw: { value: 0.004 },
-      ...dusk.uniforms,
-    },
-    vertexShader: postcardVertex,
-    fragmentShader: postcardFragment({ dusk }),
-  });
-  const ps = new T.Scene(),
-    pc = new T.Camera();
-  ps.add(new T.Mesh(new T.PlaneGeometry(2, 2), post)).children[0].frustumCulled = false;
-  return { dusk, post, ps, pc };
-}
-
-/** The drawing's thick white outline: the house alone, as one solid shape */
-export function outline({ renderer, scene, camera, controls, house, skin, rad, post, state }) {
-  const TURN = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2); // opens on the plan's own section line
-  for (const k of ["wood", "concrete", "paper", "roof", "frame"]) house.getObjectByName(k).layers.enable(1);
-  scene.traverse((o) => o.isLight && o.layers.enable(1));
-  {
-    const fill = (R, y0, y1, x = 0, z = 0) => {
-      const g = new T.CylinderGeometry(R, R, y1 - y0, 48);
-      g.translate(x, (y0 + y1) / 2, z);
-      const m = new T.Mesh(g, skin("paper"));
-      m.layers.set(1);
-      house.add(m);
-    };
-    fill(3.36, 2.9, 5.9);
-    fill(2.6, 5.9, 8.3);
-    for (const a of [90, 210, 330]) fill(2.66, 5.9, 7.16, Math.cos(rad(a)) * 4.25, Math.sin(rad(a)) * 4.25);
+/** Cuts a figure out of a drawing and stands it where the drawing has it */
+export function scissors({ pack, tex }) {
+  const sp = pack.head.sprites,
+    inside = [];
+  function cut(n, g, { z = 0, op = 1, file = n, w, h, x, y, flip = 1, order = 5, fade = false } = {}) {
+    const s = sp[n] || {};
+    const m = new T.Mesh(
+      new T.PlaneGeometry(w ?? s.w, h ?? s.h),
+      new T.MeshBasicMaterial({
+        map: tex(file, false),
+        transparent: true,
+        opacity: op,
+        depthWrite: false,
+        side: T.DoubleSide,
+      }),
+    );
+    m.position.set(x ?? s.x, y ?? s.y, z);
+    m.scale.x = flip;
+    m.renderOrder = order;
+    m.userData.op = op;
+    g.add(m);
+    if (fade) inside.push(m);
+    return m;
   }
-  const outline = () => {
-    const a = camera.layers.mask,
-      bg = renderer.getClearAlpha();
-    camera.layers.set(1);
-    renderer.setRenderTarget(state.mask);
-    renderer.setClearColor(0, 0);
-    renderer.clear();
-    renderer.render(scene, camera);
-    renderer.setClearColor(0, bg);
-    camera.layers.mask = a;
-    const px = 1 / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(controls.target));
-    post.uniforms.lw.value = Math.max(0.0028, 0.085 * px);
-  };
-  return { TURN, outline };
+  return { cut, inside };
 }
