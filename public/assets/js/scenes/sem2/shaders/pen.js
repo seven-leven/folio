@@ -240,10 +240,17 @@ void main(){
     vec4 c=projectionMatrix*viewMatrix*vec4(P,1.);
     if(uPrio>0.){
       if(P.y>vR.w+.002||P.y<vR.z-.002||P.x<vX.x-.002||P.x>vX.y+.002) discard;
-      if(vR.x+uStep<uCut&&vR.y+uStep>uCut) gl_FragDepth=clamp(c.z/c.w*.5+.5-uPrio*2e-6,0.,1.);
+      if(vR.x+uStep<uCut&&vR.y+uStep>uCut) gl_FragDepth=clamp(c.z/c.w*.5+.5-(uPrio+.9*h1(vI*3.7+uSeed*11.))*2e-6,0.,1.);
     }
     depth=c.w;
     if(uWin>.5&&window(P)) discard;
+  }
+  // Pieces that touch share a plane, and depth alone can't say which is in front: it flickers. So each piece comes up to
+  // 3 mm nearer, by its number, and the same one always wins. A cut face gets only a hair more than its own piece's
+  // whole faces: any more and it shows through at their edges
+  if(!cap||uPrio<=0.){
+    float nearer=.003*h1(vI*3.7+uSeed*11.);
+    gl_FragDepth-=nearer*.5*abs(projectionMatrix[3][2])*gl_FragCoord.w*gl_FragCoord.w+(cap?4e-7:0.);
   }
   // how many metres one screen dot covers, across the strokes: from the surface, not the coordinate, so seams don't show
   vec3 dx=dFdx(P),dy=dFdy(P);

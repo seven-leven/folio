@@ -39,8 +39,9 @@ export function ground({ group, add, join }) {
         walls.push(
           strip(a[0], a[1], b[0], b[1]),
           strip(b[0], b[1], c[0], c[1]),
-          bar([a[0], -0.24, a[1]], [b[0], -0.24, b[1]], 0.15, 0.48, [0, 1, 0]),
-          bar([b[0], -0.24, b[1]], [c[0], -0.24, c[1]], 0.15, 0.48, [0, 1, 0]),
+          // they stop a centimetre under the ground: level with it, the two would flicker
+          bar([a[0], -0.245, a[1]], [b[0], -0.245, b[1]], 0.15, 0.47, [0, 1, 0]),
+          bar([b[0], -0.245, b[1]], [c[0], -0.245, c[1]], 0.15, 0.47, [0, 1, 0]),
         );
       }
     add("under", MARK.gravel, join(feet.bed), { prio: 11, shade: false });
