@@ -3,6 +3,13 @@
 _Concept and roadmap, 25 October 2026. Model: bird_dash's
 [`docs/DESIGN.md`](https://github.com/seven-leven/bird_dash/blob/main/docs/DESIGN.md)._
 
+> **Where it stands, 27 December 2026.** This is still a plan: `DESIGN.md` is the guide in force
+> until Phase 1 replaces it, and the five decisions at the end are open. Since it was written,
+> Semester 6 has been finished, so "Semester VI in progress" below is only an example of honest
+> status; the semester pages are split into Concept, Development and Final; and the colours the
+> page styles share are named once in `main.css`, a first piece of Phase 2. The audit's numbers
+> are from 25 October: measure again before starting Phase 3.
+
 ## Why
 
 `DESIGN.md` is a good reference, but it's a reference: tables of tokens, spans and components.
@@ -184,7 +191,7 @@ Order from the Phase 0 scorecard; a likely order:
 | Semester 4 | Keep the research-book voice; move its hero, facts, chapter nav and captions onto the shared components |
 | Semester 5 | Same, for the Design V voice |
 | Engineering | Same, for the drafting-sheet voice |
-| Semester 6 | Choose the bird; decide its voice from its boards; honest "in progress" state |
+| Semester 6 | Choose the bird; decide its voice from its boards |
 | Homepage | Type onto the scale; timeline as a content collection (also back-end item); Personal band as a voice; "Coming soon" with a date |
 | Coding pages (mancala, Discord bot, wildlife, class book) | The entry-page shape, on ink, with the shared components |
 | 404 | Says where you are and how to get back |

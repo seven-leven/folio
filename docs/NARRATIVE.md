@@ -188,7 +188,7 @@ Not hobbies: the same through-line, unasked.
   point.
 - **Kitchen.** Lunch Lab, from May 2027. Its "rice experiment" is also the first statistics
   project: counting again.
-- **Journal (Tumblr).** The process behind Sem 5 and 6. Link it from the semester it belongs to,
+- **Journal (Tumblr).** The process behind Sem 5. Link it from the semester it belongs to,
   not only from the footer.
 
 ### Epilogue: about, skills, contact
@@ -228,7 +228,7 @@ The story lives in the joins as much as in the pages.
 | Where | Now | Proposed |
 |---|---|---|
 | End of each semester | Pager: "Next · Semester 2 · 2024 → Blue Canvas" | Looking back's last line hands over: one sentence on what led to the next |
-| Semester → journal | Footer link only | "The studio, week by week" link inside Sem 5 and 6 (exists) and from the homepage rows |
+| Semester → journal | Footer link only | "The studio, week by week" inside Sem 5, and a link from its homepage row (both exist) |
 | Semester → birds | Bird behind the title, unexplained | First mention on the homepage explains the one-bird-per-semester idea |
 | Engineering → semesters | Separate cards | Engineering ends with why architecture came next |
 | Coding entry → rest | "Read the full story" | Where a project fed the coursework, say so (wind data → thesis; this site → the folio book) |

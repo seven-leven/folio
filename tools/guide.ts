@@ -32,7 +32,13 @@ try {
       // One page exactly the sheet's size, so the SVG made from it has no page breaks
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       await page.emulateMediaType("screen");
-      await page.pdf({ path: out("pdf"), width: "1440px", height: `${height + 1}px`, printBackground: true, pageRanges: "1" });
+      await page.pdf({
+        path: out("pdf"),
+        width: "1440px",
+        height: `${height + 1}px`,
+        printBackground: true,
+        pageRanges: "1",
+      });
       console.log(`Wrote ${out("pdf")}`);
     }
     await page.close();

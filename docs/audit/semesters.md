@@ -8,6 +8,9 @@ This is Phase 0 of [DESIGN-PLAN.md](../DESIGN-PLAN.md) for the semester pages._
 
 [All six pages at the same scale](semester-pages.png)
 
+_The numbers are a record of that day. The pages have changed since, Semester 6 most of all
+(finished, and it now ends by looking back)._
+
 ## The short version
 
 Side by side the semester pages read as three sites: the kit (Sem 1–3, 6), the research book
