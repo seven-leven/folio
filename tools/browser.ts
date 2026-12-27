@@ -1,5 +1,5 @@
 /**
- * Shared setup for the browser-based tools (snapshot): serve dist/
+ * Shared setup for the browser-based tools (snapshot, pictures): serve dist/
  * the way GitHub Pages does and launch a headless Chrome.
  *
  * Chrome is found at CHROME_PATH, or the usual install locations on Windows,
@@ -10,7 +10,7 @@ import { readdir } from "node:fs/promises";
 import { statSync } from "node:fs";
 import { DIST, serveDist } from "./serve.ts";
 
-export { DIST };
+export { type Browser, DIST };
 
 const CANDIDATES = [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -45,15 +45,23 @@ export async function distPages(): Promise<string[]> {
   return pages.sort((a, b) => (a === "index.html" ? -1 : b === "index.html" ? 1 : a.localeCompare(b)));
 }
 
-/** Serves dist/ under /folio/ and launches Chrome; call close() when done. */
+/** Uses the real graphics card, which a headless Chrome otherwise may not. */
+const GRAPHICS = [
+  "--enable-gpu",
+  "--ignore-gpu-blocklist",
+  ...(process.platform === "win32" ? ["--use-angle=d3d11"] : []),
+];
+
+/** Serves dist/ under /folio/ and launches Chrome; call close() when done. `graphics` is for 3D pages. */
 export async function openBrowser(
   port = 8130,
+  { graphics = false } = {},
 ): Promise<{ browser: Browser; url: (page: string) => string; close: () => Promise<void> }> {
   const server = await serveDist(port);
   const browser = await puppeteer.launch({
     executablePath: chromePath(),
     headless: true,
-    args: ["--hide-scrollbars", "--force-color-profile=srgb", "--no-sandbox"],
+    args: ["--hide-scrollbars", "--force-color-profile=srgb", "--no-sandbox", ...(graphics ? GRAPHICS : [])],
   });
   return {
     browser,
