@@ -59,7 +59,6 @@ export function frames({
   dusk,
   cutZ,
   shape,
-  inks,
   paper,
   pens,
   screen,
@@ -67,9 +66,7 @@ export function frames({
   deckPen,
   innerPen,
   truss,
-  tankWet,
   TANK_AT,
-  tankSkin,
   air,
   ground,
   under,
@@ -142,7 +139,6 @@ export function frames({
     sliced.value = T.MathUtils.smoothstep(eased, 0.25, 0.9);
     const cut = WHOLE + (CUT - WHOLE) * eased;
     plane.constant = cutZ.value = eased < 0.002 ? 400 : cut;
-    for (const [c, a, b] of inks) c.lerpColors(a, b, sliced.value);
     renderer.setClearColor(paper, 1);
     earth.position.set(0, -15.01, cut);
     const ends = across(cut);
@@ -184,7 +180,6 @@ export function frames({
     fan.scale.x = Math.cos(6.2832 * 3 * (0.12 * turned + 0.88 * (1 - (1 - turned) ** 2.6)));
     tankSides.rotation.y = Math.atan2(camera.position.x - TANK_AT[0], camera.position.z - TANK_AT[2]);
     tankSides.visible = cut > TANK_AT[2];
-    tankSkin.color.set(0xf1ebbd).lerp(tankWet, sliced.value);
     if (sheet.visible) {
       for (const m of figures)
         if (!m.userData.flat)

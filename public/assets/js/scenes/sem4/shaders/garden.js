@@ -14,7 +14,7 @@ for(int i=0;i<7;i++){
   float d=step(.45,fract(u.y*5.+t*2.6+f*.37));
   a_=max(a_,(1.-smoothstep(w*.5,w*1.3,abs(u.x-x)))*d);
 }
-gl_FragColor=vec4(.36,.62,.82,a_*a);
+gl_FragColor=vec4(.45,.68,.79,a_*a);
 `;
 
 export const swingMoves = /* glsl */ `

@@ -16,6 +16,7 @@ commit.
 ## Unreleased
 
 - 2026-12-27 | Site styles: every shared colour named once
+- 2026-12-27 | Semester 4: one palette, the section's, inside and out
 - 2026-12-27 | Semester 2: stop the flicker where pieces touch
 - 2026-12-27 | Check the 3D scenes with types
 - 2026-12-27 | Pictures of the 3D scenes, to show whether a change moved anything

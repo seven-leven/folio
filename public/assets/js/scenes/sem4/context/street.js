@@ -258,7 +258,7 @@ function roof(board, { x, w, h, kind, trim }, rnd) {
 }
 
 /** The same street with some depth, for the view from outside. Returns [material, how strong] for each part. */
-export function street({ scene, flat, pen, green, blue }) {
+export function street({ scene, flat, pen, inkDark }) {
   const parts = [];
   const mesh = (corners, faces, colour) => {
     const geometry = new T.BufferGeometry();
@@ -393,7 +393,7 @@ export function street({ scene, flat, pen, green, blue }) {
         railLines.push(u + k, 0.36, z0 + 0.12, u + 0.12 - k, 0.95, z0);
       }
   }
-  const lines = [pen(edgeLines, green, 1.1), pen(fine, green, 0.5), pen(railLines, blue, 0.7)];
+  const lines = [pen(edgeLines, inkDark, 1.1), pen(fine, inkDark, 0.5), pen(railLines, inkDark, 0.7)];
   parts.push([lines[0].material, 1], [lines[1].material, 0.5], [lines[2].material, 0.9]);
   return parts;
 }
