@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- 2026-12-27 | Site styles: every shared colour named once
 - 2026-12-27 | Semester 4: one palette, the section's, inside and out
 - 2026-12-27 | Semester 2: stop the flicker where pieces touch
 - 2026-12-27 | Semester 2: steady lines, and no piece fights with its own inside
