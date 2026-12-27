@@ -7,21 +7,21 @@ import { movingVertex, movingFragment, waterMoves, swingMoves } from "../shaders
 import { cook, guest, child, hen } from "../life/courtyard.js";
 
 /** Everything in the courtyard. Returns what moves it: call with the seconds. */
-export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft: thin, blue, green }) {
+export function courtyard({ scene, skin, pen, stand, over, time, life, inkDark, inkSoft, inkPale }) {
   const timber = skin("timber", false);
   const metal = skin("metal", false);
   const plastic = skin("plastic", false);
   const stone = skin("paver", false);
   const cloth = skin("cloth", false);
-  const lines = { red: [], thin: [], blue: [], green: [] };
-  const add = (g, material, to = lines.red, parent = scene) => {
+  const lines = { dark: [], thin: [], pale: [], leaf: [] };
+  const add = (g, material, to = lines.dark, parent = scene) => {
     const mesh = new T.Mesh(g, material);
     mesh.castShadow = mesh.receiveShadow = true;
     parent.add(mesh);
     if (to) to.push(...new T.EdgesGeometry(g, 24).attributes.position.array);
     return mesh;
   };
-  const box = (w, h, d, x, y, z, material = timber, to = lines.red) =>
+  const box = (w, h, d, x, y, z, material = timber, to = lines.dark) =>
     add(new T.BoxGeometry(w, h, d).translate(x, y + h / 2, z), material, to);
   /** A drawn thing that moves by itself: always turned to the reader, like the people. */
   const moving = (w, h, at, fragment) => {
@@ -33,7 +33,7 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
         depthWrite: false,
         side: T.DoubleSide,
         ...over,
-        uniforms: { t: time, a: { value: 0 }, line: { value: blue } },
+        uniforms: { t: time, a: { value: 0 }, line: { value: inkPale } },
         vertexShader: movingVertex,
         fragmentShader: movingFragment({ fragment }),
       }),
@@ -48,9 +48,9 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
   // ---- the outdoor shower: slats, a tray with a drain, pipe and rose, a towel over the side
   {
     const [x0, x1, z0, z1, top] = [12.09, 13.29, 4.57, 5.77, 2.12];
-    const greenLines = lines.green;
+    const leafLines = lines.leaf;
     for (let k = 0.1; k < 1.15; k += 0.1) {
-      greenLines.push(
+      leafLines.push(
         x0 + k,
         0.06,
         z1 + 0.005,
@@ -64,16 +64,16 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
         top,
         z0 + k,
       );
-      greenLines.push(x0 - 0.005, 0.06, z0 + k, x0 - 0.005, top, z0 + k);
+      leafLines.push(x0 - 0.005, 0.06, z0 + k, x0 - 0.005, top, z0 + k);
     }
     for (const y of [0.3, 1.86]) {
-      greenLines.push(x0, y, z1 + 0.01, x1, y, z1 + 0.01, x1 + 0.01, y, z0, x1 + 0.01, y, z1);
+      leafLines.push(x0, y, z1 + 0.01, x1, y, z1 + 0.01, x1 + 0.01, y, z0, x1 + 0.01, y, z1);
     }
     box(1.02, 0.06, 1.02, 12.69, 0, 5.17, stone);
     for (const r of [0.07, 0.04])
       for (let i = 0; i < 12; i++)
         for (const k of [i, i + 1])
-          lines.blue.push(12.69 + r * Math.cos(k * 0.5236), 0.064, 5.17 + r * Math.sin(k * 0.5236));
+          lines.pale.push(12.69 + r * Math.cos(k * 0.5236), 0.064, 5.17 + r * Math.sin(k * 0.5236));
     const run = [
       [12.25, 0.06, 5.62],
       [12.25, 2.72, 5.62],
@@ -82,7 +82,7 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
     ]; // prettier-ignore
     add(pipe(run, 0.028), metal, null);
     add(new T.CylinderGeometry(0.06, 0.17, 0.07, 20).translate(12.69, 2.56, 5.17), metal);
-    for (let i = 1; i < run.length; i++) lines.blue.push(...run[i - 1], ...run[i]);
+    for (let i = 1; i < run.length; i++) lines.pale.push(...run[i - 1], ...run[i]);
     // a towel over the wall, sandals and a bucket by the way in
     add(
       prism(
@@ -95,11 +95,11 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
         [0, 0, 0.03],
       ),
       stone,
-      lines.blue,
+      lines.pale,
     ); // prettier-ignore
-    for (const y of [1.44, 1.48, 1.9]) lines.blue.push(12.5, y, 5.825, 12.98, y, 5.825);
-    for (const x of [13.5, 13.64]) box(0.09, 0.03, 0.24, x, 0, 4.9, plastic, lines.blue);
-    add(new T.CylinderGeometry(0.15, 0.11, 0.27, 18).translate(13.62, 0.135, 5.4), metal, lines.blue);
+    for (const y of [1.44, 1.48, 1.9]) lines.pale.push(12.5, y, 5.825, 12.98, y, 5.825);
+    for (const x of [13.5, 13.64]) box(0.09, 0.03, 0.24, x, 0, 4.9, plastic, lines.pale);
+    add(new T.CylinderGeometry(0.15, 0.11, 0.27, 18).translate(13.62, 0.135, 5.4), metal, lines.pale);
     moving(0.42, 2.5, [12.69, 0.06, 5.17], waterMoves); // prettier-ignore
   }
 
@@ -124,7 +124,7 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
           null,
         ); // prettier-ignore
     for (const a of [-0.36, 0.36])
-      for (const b of [-0.2, 0.2]) lines.red.push(x + a, 0.68, z + b, x + a * 1.15, 0, z + b * 1.4);
+      for (const b of [-0.2, 0.2]) lines.dark.push(x + a, 0.68, z + b, x + a * 1.15, 0, z + b * 1.4);
     for (let k = -0.42; k <= 0.43; k += 0.07) lines.thin.push(x + k, 0.88, z - 0.27, x + k, 0.88, z + 0.27);
     // three fish on the bars
     for (const k of [-0.28, 0, 0.28]) {
@@ -133,9 +133,9 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
         const q = (i / 14) * 6.2832;
         o.push([x + k + 0.055 * Math.sin(q) * (1 + 0.2 * Math.cos(q)), 0.9, z + 0.15 * Math.cos(q)]);
       }
-      for (let i = 1; i < o.length; i++) lines.blue.push(...o[i - 1], ...o[i]);
-      lines.blue.push(x + k, 0.9, z - 0.15, x + k - 0.05, 0.9, z - 0.23, x + k - 0.05, 0.9, z - 0.23);
-      lines.blue.push(x + k + 0.05, 0.9, z - 0.23, x + k + 0.05, 0.9, z - 0.23, x + k, 0.9, z - 0.15);
+      for (let i = 1; i < o.length; i++) lines.pale.push(...o[i - 1], ...o[i]);
+      lines.pale.push(x + k, 0.9, z - 0.15, x + k - 0.05, 0.9, z - 0.23, x + k - 0.05, 0.9, z - 0.23);
+      lines.pale.push(x + k + 0.05, 0.9, z - 0.23, x + k + 0.05, 0.9, z - 0.23, x + k, 0.9, z - 0.15);
     }
     moving(1.5, 2.6, [x, 0.9, z], swingMoves); // prettier-ignore
     stand(cook(), x - 0.75, z + 0.25, 1.72, { lo: 0.45, hi: 0.9 });
@@ -152,13 +152,13 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
       [0.1, -0.14, 0.12],
       [0.55, 0.14, 0.12],
     ])
-      add(new T.CylinderGeometry(r, r * 0.7, 0.02, 18).translate(tableX + a, 0.767, tableZ + b), stone, lines.blue); // prettier-ignore
+      add(new T.CylinderGeometry(r, r * 0.7, 0.02, 18).translate(tableX + a, 0.767, tableZ + b), stone, lines.pale); // prettier-ignore
     for (const [a, b] of [
       [-0.2, 0.1],
       [0.32, -0.05],
       [-0.62, -0.16],
     ])
-      add(new T.CylinderGeometry(0.035, 0.03, 0.13, 10).translate(tableX + a, 0.82, tableZ + b), metal, lines.blue); // prettier-ignore
+      add(new T.CylinderGeometry(0.035, 0.03, 0.13, 10).translate(tableX + a, 0.82, tableZ + b), metal, lines.pale); // prettier-ignore
     stand(guest(), x + 1.1, z + 0.75, 1.25, { lo: 0.45, hi: 0.9 });
     // a stack of firewood and a few coconuts
     for (const [i, j] of [
@@ -213,7 +213,7 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
     geometry.computeVertexNormals();
     cloth.side = T.DoubleSide;
     add(geometry, cloth, null, hammock);
-    pen(lines, blue, 1, { parent: hammock });
+    pen(lines, inkPale, 1, { parent: hammock });
   }
 
   // ---- stepping stones from the gate to the deck, and raised beds along the side wall
@@ -242,10 +242,10 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
     [12.4, 3.2],
   ].map(([x, z], i) => stand(i % 2 ? down : up, x, z, 0.46, { lo: 0.45, hi: 0.9, flip: i % 3 ? 1 : -1 })); // prettier-ignore
 
-  pen(lines.red, red, 0.9);
-  pen(lines.thin, thin, 0.7);
-  pen(lines.blue, blue, 0.8);
-  pen(lines.green, green, 0.7);
+  pen(lines.dark, inkDark, 0.9);
+  pen(lines.thin, inkSoft, 0.7);
+  pen(lines.pale, inkPale, 0.8);
+  pen(lines.leaf, inkDark, 0.7);
   return (t) => {
     hammock.rotation.x = 0.13 * Math.sin(t * 1.15);
     kid.position.y = 0.05 * Math.abs(Math.sin(t * 5));

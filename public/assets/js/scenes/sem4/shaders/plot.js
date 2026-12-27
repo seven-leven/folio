@@ -122,8 +122,8 @@ void main(){
   #endif
   low+=more;
   if(-p.y>low)discard;
-  c=mix(c,mix(c,vec3(1.,.965,.92),.30),1.-e)*mix(1.,lit,1.-e);
-  c=mix(c,mix(vec3(.62,.20,.15),ink,e),1.-smoothstep(.035,.035+px*1.5,low+p.y));
+  c=mix(c,mix(c,vec3(.98),.30),1.-e)*mix(1.,lit,1.-e);
+  c=mix(c,ink,1.-smoothstep(.035,.035+px*1.5,low+p.y));
   gl_FragColor=vec4(c,1.);
 }
 `;

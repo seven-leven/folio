@@ -44,7 +44,7 @@ void main(){
 export const screenDoorFragment = /* glsl */ `
 varying vec2 p;
 uniform vec2 size;
-uniform float e,leaf;
+uniform float leaf;
 uniform vec3 line;
 float h(vec2 a){
   return fract(sin(dot(a,vec2(127.1,311.7)))*43758.5453);
@@ -64,7 +64,7 @@ void main(){
   float hole=length(f)-r;
   float in_=smoothstep(.012,.012+w,frame);
   float open=in_*(1.-smoothstep(-w*.6,w*.6,hole));
-  vec3 c=mix(mix(vec3(.975,.955,.91),vec3(.62,.755,.815),e),mix(vec3(.93,.90,.85),vec3(.55,.69,.755),e),leaf/3.);
+  vec3 c=mix(vec3(.62,.755,.815),vec3(.55,.69,.755),leaf/3.);
   c+=.03*(h(floor(p*vec2(3.,40.)))-.5);
   float pen=max(1.-smoothstep(.006,.006+w,edge),1.-smoothstep(.003,.003+w,abs(frame)));
   pen=max(pen,.8*in_*(1.-smoothstep(.0025,.0025+w,abs(hole)))*(1.-smoothstep(.008,.02,w)));

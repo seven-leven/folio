@@ -1,7 +1,8 @@
 /** A picture drawn in metres, in the project's pale colours. */
 import * as T from "three";
+import { LINE } from "../palette.js";
 
-const INK = "#4f6765";
+const INK = `#${LINE.toString(16)}`;
 
 export const WHITE = "#fbfbfa";
 

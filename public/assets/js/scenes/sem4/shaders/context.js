@@ -27,7 +27,7 @@ if(in_){
     d=min(d,length(h+u*s));
   }
   float w=fwidth(g.x)+fwidth(g.y);
-  c=mix(c*vec3(.985,.975,.95),vec3(.64,.60,.52),smoothstep(.075+w*.5,.075-w*.2,d)*.62*(1.-.8*e));
+  c=mix(c*vec3(.985,.975,.95),vec3(.55,.62,.61),smoothstep(.075+w*.5,.075-w*.2,d)*.62*(1.-.8*e));
 }
 float sh=smoothstep(.55,1.,l);
 if(in_){
@@ -94,13 +94,10 @@ export const houseFragment = /* glsl */ `
 varying vec2 u;
 varying float x;
 uniform sampler2D map;
-uniform float e,grow,above;
-uniform vec3 line;
+uniform float grow,above;
 void main(){
   vec4 c=texture2D(map,u);
   if(c.a<.25||(above>.5&&grow<.02)||((x<-13.35||x>20.6)&&grow<.3))discard;
-  float l=dot(c.rgb,vec3(.3,.59,.11));
-  vec3 o=mix(line,mix(vec3(.995,.985,.96),c.rgb,.8),smoothstep(.46,.76,l));
-  gl_FragColor=vec4(mix(o,c.rgb,e),c.a*mix(1.,.62,grow)*(above>.5?smoothstep(0.,.6,grow):1.));
+  gl_FragColor=vec4(c.rgb,c.a*mix(1.,.62,grow)*(above>.5?smoothstep(0.,.6,grow):1.));
 }
 `;

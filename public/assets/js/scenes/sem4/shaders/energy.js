@@ -7,7 +7,7 @@ export const panelSunlight = /* glsl */ `
   float p=fract(t*.22-(c.x+c.y)/13.-which*.17);
   float on=smoothstep(0.,.10,p)*(1.-smoothstep(.12,.75,p)),day=1.-night,top=step(.5,vTop);
   float shine=1.-smoothstep(.0,.9,length(f-vec2(.35,.65)));
-  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.78,.86,.97),vec3(1.,.76,.33),on*(.72+.28*shine)),day*(top*.95+(1.-top)*.6*(.5+.5*sin(t*1.6-which))));
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.77,.895,.905),vec3(1.,.76,.33),on*(.72+.28*shine)),day*(top*.95+(1.-top)*.6*(.5+.5*sin(t*1.6-which))));
 }
 `;
 

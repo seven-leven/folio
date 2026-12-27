@@ -1,14 +1,13 @@
-/** The finish of Semester 4: pen lines at every edge, and the heavy red outline. */
+/** The finish of Semester 4: pen lines at every edge, and the heavy outline. */
 /** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { printVertex, printFragment } from "./shaders/look.js";
 
 /**
- * The print: pen lines at every edge, and the heavy red outline
+ * The print: pen lines at every edge, and the heavy outline
  * @param {Made} made
  */
-export function print({ scene, sliced, dusk, ink, teal, red }) {
-  const outer = ink(0xb32a1f, teal);
+export function print({ scene, sliced, dusk, inkDark }) {
   const post = new T.ShaderMaterial({
     depthTest: false,
     uniforms: {
@@ -19,8 +18,8 @@ export function print({ scene, sliced, dusk, ink, teal, red }) {
       lw: { value: 1 },
       nf: { value: new T.Vector2(10, 220) },
       e: sliced,
-      thin: { value: red },
-      thick: { value: outer },
+      thin: { value: inkDark },
+      thick: { value: inkDark },
       ...dusk.uniforms,
     },
     vertexShader: printVertex,
