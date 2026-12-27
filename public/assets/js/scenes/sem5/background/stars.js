@@ -7,6 +7,7 @@ import * as T from "three";
 import { starVertex, starFragment } from "../shaders/stars.js";
 
 // name: [stars: [RA, dec, magnitude]], [lines: runs of star numbers]
+/** @type {Record<string, [stars: [ascension: number, declination: number, magnitude: number][], lines: number[][]]>} */
 const CHARTS = {
   orion: [
     [
@@ -169,7 +170,7 @@ const CHARTS = {
 };
 
 // where each hangs, in degrees: round from the front view, up from the horizon, size against life, lean
-const HUNG = [
+const HUNG = /** @type {[name: string, azimuth: number, elevation: number, size: number, lean: number][]} */ ([
   ["orion", -20.3, 10.2, 0.31, 14],
   ["crux", 2.6, 13.1, 0.3, -8],
   ["scorpius", 18.8, 9.8, 0.27, 6],
@@ -184,7 +185,7 @@ const HUNG = [
   ["orion", -144, 13, 0.6, -18],
   ["scorpius", -108, 13, 0.55, -10],
   ["cygnus", -74, 14, 0.55, -24],
-];
+]);
 const FAR = 290;
 const RAD = Math.PI / 180;
 

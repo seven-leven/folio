@@ -1,4 +1,5 @@
 /** Around the design: ground, garden, next door, the street. */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { courtyard } from "./context/garden.js";
 import { planting } from "./context/hedge.js";
@@ -7,7 +8,10 @@ import { palm } from "./context/palm.js";
 import { plotOutline, plotSides, soil } from "./context/plot.js";
 import { gardenNoise, gardenStipple, houseVertex, houseFragment } from "./shaders/context.js";
 
-/** The ground: the garden's stipple, the earth below, and where the block ends */
+/**
+ * The ground: the garden's stipple, the earth below, and where the block ends
+ * @param {Made} made
+ */
 export function ground({ scene, clip, sliced, time, cutZ, paper, NOISE, pen, red }) {
   // ---- the ground: the garden's stipple inside the coral wall, plain paper beyond it
   const garden = new T.MeshLambertMaterial({ color: 0xffffff, clippingPlanes: clip, transparent: true });
@@ -66,7 +70,10 @@ export function ground({ scene, clip, sliced, time, cutZ, paper, NOISE, pen, red
   return { ground, under, range, grow, earth, flanks, rim, across };
 }
 
-/** The neighbour, dashed */
+/**
+ * The neighbour, dashed
+ * @param {Made} made
+ */
 export function nextDoor({ pen, green }) {
   const next = (() => {
     const [x0, x1, z0, z1] = [-2.8, 15.7, 8.9, 11.45];
@@ -82,7 +89,10 @@ export function nextDoor({ pen, green }) {
   return { next };
 }
 
-/** The trees, where the plan has them, and the hedge */
+/**
+ * The trees, where the plan has them, and the hedge
+ * @param {Made} made
+ */
 export function trees({ plant, stand }) {
   const plan = (px, py) => [15.9 - (1560 - px) / 48.5, -7.5 + (py - 650) / 48.5];
   [
@@ -100,7 +110,10 @@ export function trees({ plant, stand }) {
   stand("hedge", 12.2, 1.6, 1.8, { lo: 0.42, hi: 0.86 });
 }
 
-/** Palms behind the wall */
+/**
+ * Palms behind the wall
+ * @param {Made} made
+ */
 export function palms({ plant, stand }) {
   // beyond the drawing: palms behind the wall, washing out, a bicycle by the gate, butterflies
   const palms = [palm(0), palm(1)];
@@ -116,14 +129,20 @@ export function palms({ plant, stand }) {
   });
 }
 
-/** The hedge, the beds and the courtyard */
+/**
+ * The hedge, the beds and the courtyard
+ * @param {Made} made
+ */
 export function gardenBeds({ scene, sliced, time, cutZ, skin, pen, red, redSoft, green, blue, over, life, stand }) {
   planting({ scene, over, time, cutZ, sliced });
   const lively = courtyard({ scene, skin, pen, stand, over, time, life, red, soft: redSoft, blue, green });
   return { lively };
 }
 
-/** The houses across the road, the street and its lamp posts */
+/**
+ * The houses across the road, the street and its lamp posts
+ * @param {Made} made
+ */
 export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over, flat, grow }) {
   // ---- across the road: the same houses the section shows behind the wall, with some depth
   const [fronts, roofs] = neighbours(sharp * 0.55);

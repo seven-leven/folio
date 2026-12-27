@@ -1,4 +1,5 @@
 /** The look of Semester 5: canvas, light, textures, tools, the postcard and its white outline. */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { dress } from "../kit/controls.js";
@@ -8,7 +9,10 @@ import { OPENING } from "./design/doors.js";
 import { FAR } from "./measures.js";
 import { wave, skinUniforms, skinTexture, skinCut, pictureLight, ropeTwist } from "./shaders/look.js";
 
-/** The canvas, scene and camera; the model is read */
+/**
+ * The canvas, scene and camera; the model is read
+ * @param {Made} made
+ */
 export async function canvas({ say, label }) {
   const pack = await loadPack("sem5", say),
     { tex } = pack;
@@ -29,7 +33,10 @@ export async function canvas({ say, label }) {
   return { pack, tex, renderer, scene, camera, controls };
 }
 
-/** What every material shares, the sun, and the groups things go in */
+/**
+ * What every material shares, the sun, and the groups things go in
+ * @param {Made} made
+ */
 export function light({ nightButton, tex, scene }) {
   const SHARED = {
     t: { value: 0 },
@@ -60,7 +67,10 @@ export function light({ nightButton, tex, scene }) {
   return { SHARED, night, sun, house, card, sea, far, WAVE };
 }
 
-/** Each part wears a texture from the drawing, and is sliced by one plane */
+/**
+ * Each part wears a texture from the drawing, and is sliced by one plane
+ * @param {Made} made
+ */
 export function materials({ tex, SHARED, night }) {
   const look = {
     wood: ["wood", 0.42, 0xffffff, 0xd9b98f],
@@ -110,7 +120,10 @@ export function materials({ tex, SHARED, night }) {
   return { look, solo, skin };
 }
 
-/** The tools for extras: solids, pictures, ropes, rings */
+/**
+ * The tools for extras: solids, pictures, ropes, rings
+ * @param {Made} made
+ */
 export function tools({ tex, SHARED, house, skin }) {
   // ---- extras, from the details and the cluster plan
   const solid = (g, k, at = house) => {
@@ -198,10 +211,18 @@ export function tools({ tex, SHARED, house, skin }) {
   return { solid, vec, pic, rope, ring, deckGlow };
 }
 
-/** Cuts a figure out of a drawing and stands it where the drawing has it */
+/**
+ * Cuts a figure out of a drawing and stands it where the drawing has it
+ * @param {Made} made
+ */
 export function scissors({ pack, tex }) {
   const sprites = pack.head.sprites,
     inside = [];
+  /**
+   * @param {string} name
+   * @param {T.Object3D} parent
+   * @param {{ x?: number, y?: number, z?: number, w?: number, h?: number, op?: number, file?: string, flip?: number, order?: number, fade?: boolean }} [how]
+   */
   function cut(name, parent, { z = 0, op = 1, file = name, w, h, x, y, flip = 1, order = 5, fade = false } = {}) {
     const sprite = sprites[name] || {};
     const mesh = new T.Mesh(

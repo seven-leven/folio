@@ -25,7 +25,7 @@ export async function download(name, say) {
 export const unzip = (blob) => new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 
 const settled = (img) =>
-  new Promise((done, failed) => {
+  new Promise((/** @type {(value?: any) => void} */ done, failed) => {
     const look = () => (img.naturalWidth ? done() : failed(new Error("A picture in the scene didn't open")));
     if (img.complete) look();
     else img.onload = img.onerror = look;

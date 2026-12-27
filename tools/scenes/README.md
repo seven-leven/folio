@@ -45,7 +45,10 @@ short names of their own.
 A part is a function. It asks by name for what it needs of what was made before it, and returns what it adds:
 
 ```js
-/** The tree at the entrance */
+/**
+ * The tree at the entrance
+ * @param {Made} made
+ */
 export function tree({ scene, wood }) {
   const trunk = new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 4), wood);
   scene.add(trunk);
@@ -53,7 +56,7 @@ export function tree({ scene, wood }) {
 }
 ```
 
-Then add it to `index.js`: `["context", context.tree],`. Values that change while the scene runs are in `state`, which every
+Then add it to `index.js`: `["context", context.tree],`, and what it returns to `tools/scenes/types/sem3.ts` (see Types). Values that change while the scene runs are in `state`, which every
 part can ask for. A part can only use what is above it, and where
 two surfaces lie on each other, the later one is drawn over the earlier.
 
@@ -63,6 +66,25 @@ it (`seaVertex({ WAVE, WATERLINE })`); what changes while it runs comes in throu
 To see one layer alone, add `only` to the address: `sem4.html?3d&only=design#model`, or several, `only=design,context`. The
 layers are `background`, `context`, `design` and `life`. In Semester 1 the garden and the book's pages are inside the model,
 so they stay with `design`.
+
+## Types
+
+    npm run types
+
+checks every scene in two seconds, and on every pull request. It stops on a part that asks for something nobody makes, a
+misspelt name, a piece of three.js used wrongly, or a part that no longer makes what others ask for. An editor such as VS Code
+shows the same as you type, and what each thing is when you point at it.
+
+The scenes stay plain JavaScript: the types are in comments, and in `tools/scenes/types/`, which never reaches the site.
+
+- `semN.ts` lists what each part of a semester makes, under the part's own name. A new part's things get a line each:
+  `trunk: From<typeof context.tree, "trunk">;`. What `state` holds is listed at the end.
+- `kit.ts` has what they share: the pieces of the page, a point, a layer.
+- `/** @param {Made} made */` over a part is what turns the check on for it. Without it, the part isn't checked.
+- A table of mixed things (`["stand", 1.72, 1.3]`) says what its columns are: `/** @type {[string, number, number][]} */ ([ … ])`.
+
+Not checked: whether a thing is made before the part that asks for it (the scene stops with an error when it opens), small
+helpers that leave their arguments untyped, the shaders, and how any of it looks (see the pictures below).
 
 ## Did it change anything else?
 

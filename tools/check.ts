@@ -145,7 +145,8 @@ for (const [page, html] of pageText) {
 
 // JS module imports and module-relative URLs (new URL("…", import.meta.url))
 for (const js of files.filter((f) => f.endsWith(".js"))) {
-  const text = await readFile(new URL(js, SITE), "utf8");
+  // The 3D scenes name their types in comments (@import), which the browser never reads
+  const text = (await readFile(new URL(js, SITE), "utf8")).replace(/\/\*\* @import .*?\*\//g, "");
   // Vendored libraries mention paths in their docs; only their top-level imports count
   const specs = js.startsWith("assets/vendor/")
     ? [...text.matchAll(/^(?:import|export)\b[^;]*?\bfrom\s*["']([^"']+)["']/gm)].map((m) => m[1])

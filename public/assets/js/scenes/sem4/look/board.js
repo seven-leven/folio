@@ -18,6 +18,9 @@ export const WOOD = "#ecd3c3";
 export const SAGE = "#bcd0c2";
 
 /** A picture of part of the section, drawn in metres with y up: [left, bottom, right, top]. */
+/**
+ * @returns {[T.PlaneGeometry, T.CanvasTexture]}
+ */
 export function board([x0, y0, x1, y1], fine, draw) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round((x1 - x0) * fine);
@@ -54,7 +57,7 @@ export function board([x0, y0, x1, y1], fine, draw) {
     },
     line(pts, w_ = 0.011, fill = null) {
       brush.beginPath();
-      pts.forEach((q, i) => brush[i ? "lineTo" : "moveTo"](...q));
+      pts.forEach((q, i) => brush[i ? "lineTo" : "moveTo"](.../** @type {[x: number, y: number]} */ (q)));
       if (fill) {
         brush.closePath();
         brush.fillStyle = fill;
@@ -65,7 +68,7 @@ export function board([x0, y0, x1, y1], fine, draw) {
     // a soft line through points
     curve(pts, w_ = 0.011, fill = null, close = false) {
       brush.beginPath();
-      brush.moveTo(...pts[0]);
+      brush.moveTo(.../** @type {[x: number, y: number]} */ (pts[0]));
       for (let i = 1; i < pts.length - 1; i++) {
         const [a, b] = [pts[i], pts[i + 1]];
         const last = i === pts.length - 2;

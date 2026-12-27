@@ -1,10 +1,14 @@
 /** What happens on every frame, and at each size: story, tours, shadows, draw. */
+/** @import { Made } from "types/sem6.ts" */
 import { ease } from "../kit/ease.js";
 import { reduceMotion as calm } from "../kit/stage.js";
 import { SHARED } from "./look/paint.js";
 import { VIEWS } from "./measures.js";
 
-/** Moves people, camera and light, and draws */
+/**
+ * Moves people, camera and light, and draws
+ * @param {Made} made
+ */
 export function draws({
   renderer,
   scene,
@@ -79,7 +83,10 @@ export function draws({
   return { draw };
 }
 
-/** Everything is prepared and drawn once first, so nothing stops the story later */
+/**
+ * Everything is prepared and drawn once first, so nothing stops the story later
+ * @param {Made} made
+ */
 export async function ready({
   stage,
   renderer,
@@ -102,14 +109,14 @@ export async function ready({
   SHARED.uTime.value = 3;
   {
     const toldBefore = state.told;
-    for (const [k, v] of [
+    for (const [k, v] of /** @type {[string, number][]} */ ([
       ["whole", 0.5],
       ["whole", 0.66],
       ["whole", 0.8],
       ["walk", 1],
       ["shops", 1],
       ["section", 1],
-    ]) {
+    ])) {
       state.view = k;
       state.told = v;
       if (k === "section") tour.section = sec.hero;
@@ -129,10 +136,13 @@ export async function ready({
   state.court = state.view === "court" ? 1 : 0;
   if (asked === "night") state.night = 1;
   stage.prepend(canvas);
-  over.style.opacity = 1;
+  over.style.opacity = "1";
 }
 
-/** Fits the picture to its figure */
+/**
+ * Fits the picture to its figure
+ * @param {Made} made
+ */
 export function sizes({ renderer, camera, sunT, renderTarget, post, draw, state }) {
   let small = 1,
     width = 1,

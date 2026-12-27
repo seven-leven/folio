@@ -1,10 +1,15 @@
 /** The homestay's outside: solar panels, decks, rain covers, railings, and what stands on the roof. */
+/** @import { Point } from "types/kit.ts" */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { bunting, kite, vane } from "./rooftop.js";
 import { pipe, prism } from "../look/sheet.js";
 import { PANELS, TURN as SLANT, onRoof, sunlit } from "./energy.js";
 
-/** Solar panels, two rows of five along the roof */
+/**
+ * Solar panels, two rows of five along the roof
+ * @param {Made} made
+ */
 export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
   {
     const cellLines = [];
@@ -15,7 +20,7 @@ export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
     for (const [number, { u: along, v: down, w, d: deep }] of PANELS.entries()) {
       const geometry = new T.BoxGeometry(w, 0.07, deep);
       geometry.rotateY(SLANT);
-      geometry.translate(...on(along + w / 2, down + deep / 2, y - 0.04));
+      geometry.translate(.../** @type {Point} */ (on(along + w / 2, down + deep / 2, y - 0.04)));
       const panel = new T.Mesh(
         geometry,
         sunlit(
@@ -50,7 +55,10 @@ export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
   }
 }
 
-/** The two ground decks: plastic blocks, bearers, joists, boards */
+/**
+ * The two ground decks: plastic blocks, bearers, joists, boards
+ * @param {Made} made
+ */
 export function decks({ scene, skin, pen, red, redSoft }) {
   {
     const timber = skin("timber", false);
@@ -186,7 +194,10 @@ export function decks({ scene, skin, pen, red, redSoft }) {
   }
 }
 
-/** Keeping the rain out of the old house, the tank's outline, and the stair's railing */
+/**
+ * Keeping the rain out of the old house, the tank's outline, and the stair's railing
+ * @param {Made} made
+ */
 export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, outer_ }) {
   {
     const metal = skin("metal", false);
@@ -321,7 +332,7 @@ export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, 
     0.9,
   );
   const tankSides = new T.Group();
-  tankSides.position.set(...TANK_AT);
+  tankSides.position.set(.../** @type {Point} */ (TANK_AT));
   scene.add(tankSides);
   pen(outer_, blue, 1.3, { clipped: false, parent: tankSides });
   {
@@ -395,7 +406,10 @@ export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, 
   return { tankSides };
 }
 
-/** On the roof: spinning vents, a weathervane, flags and a kite */
+/**
+ * On the roof: spinning vents, a weathervane, flags and a kite
+ * @param {Made} made
+ */
 export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
   const ROOF = 8.06;
   const roofAt = (u, v, h = ROOF) => {
@@ -413,7 +427,7 @@ export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
     [-0.45, 2.2],
   ].map(([along, down]) => {
     const vent = new T.Group();
-    vent.position.set(...roofAt(along, down));
+    vent.position.set(.../** @type {Point} */ (roofAt(along, down)));
     const base = new T.CylinderGeometry(0.15, 0.2, 0.2, 20).translate(0, 0.1, 0);
     const ball = new T.SphereGeometry(1, 20, 14).scale(0.25, 0.2, 0.25).translate(0, 0.38, 0);
     const solid = { transparent: false, depthWrite: true };
@@ -456,7 +470,7 @@ export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
     const [x, y, z] = [5 + 0.35 * Math.sin(time * 0.5), 8.6 + 0.22 * Math.sin(time * 0.83 + 1), -2.4];
     kiteUp.position.set(x, y - 0.35, z);
     const from = roofAt(5.35, 4.9, ROOF + 0.55);
-    const line = thread.geometry.attributes.from.data;
+    const line = /** @type {T.InterleavedBufferAttribute} */ (thread.geometry.attributes.from).data;
     for (let i = 0; i < 10; i++)
       for (const k of [0, 1]) {
         const s = (i + k) / 10;

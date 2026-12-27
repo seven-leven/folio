@@ -1,9 +1,13 @@
 /** Where it is seen from: the axonometric and the section. */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { leaning } from "../kit/stage.js";
 import { CUT } from "./measures.js";
 
-/** Two views: the axonometric's, and square on to the section */
+/**
+ * Two views: the axonometric's, and square on to the section
+ * @param {Made} made
+ */
 export function twoViews({ stage, slider, tiltButton, note, renderer, camera, controls, state }) {
   const HOME = { th: 0.86, ph: 1.0, at: new T.Vector3(3.6, -0.5, -2.2) };
   const FRONT = { th: 0, ph: 1.567, at: new T.Vector3(-1.45, 3.25, CUT) };

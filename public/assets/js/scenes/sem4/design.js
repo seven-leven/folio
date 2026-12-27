@@ -1,9 +1,14 @@
 /** The design itself: the homestay outside and in (pieces in design/). */
+/** @import { Point } from "types/kit.ts" */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { houseRoof } from "./design/roof.js";
 import { screenDoor } from "./design/cloth.js";
 
-/** The house: walls, floors, ceilings and roof timbers */
+/**
+ * The house: walls, floors, ceilings and roof timbers
+ * @param {Made} made
+ */
 export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
   // the toilet's walls stop under the roof's ties, like the walls around them
   const lowered = (list, of) => {
@@ -49,10 +54,10 @@ export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
     } else pen(p, fine.has(k) ? redSoft : red, fine.has(k) ? 0.75 : 1.1);
   }
   const { frame: timber, ceiling } = houseRoof();
-  for (const [kind, { solids }] of [
+  for (const [kind, { solids }] of /** @type {[string, { solids: any[] }][]} */ ([
     ["extruss", timber],
     ["ceiling", ceiling],
-  ]) {
+  ])) {
     const geometry = new T.BufferGeometry();
     for (const name of ["position", "normal"])
       geometry.setAttribute(
@@ -72,7 +77,10 @@ export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
   return { oldParts, deckPen, innerPen, truss };
 }
 
-/** Glass, and the rain water tank */
+/**
+ * Glass, and the rain water tank
+ * @param {Made} made
+ */
 export function glassAndTank({ pack, scene, over, flat }) {
   const glass = new T.Mesh(pack.parts.glass, flat(0xbfd4d6, 0.22));
   glass.renderOrder = 2;
@@ -80,7 +88,7 @@ export function glassAndTank({ pack, scene, over, flat }) {
   const tankWet = new T.Color(0xd3e3e4);
   const TANK_AT = [-0.93, 0, 6.43];
   const tank = new T.Group();
-  tank.position.set(...TANK_AT);
+  tank.position.set(.../** @type {Point} */ (TANK_AT));
   scene.add(tank);
   const tankSkin = flat(0xf1ebbd, 1, { transparent: false, depthWrite: true, ...over });
   const tankLines = [];
@@ -181,7 +189,10 @@ export function glassAndTank({ pack, scene, over, flat }) {
   return { tankWet, TANK_AT, tankSkin, tankLines, outer_ };
 }
 
-/** The perforated screen that can part the guests from the family */
+/**
+ * The perforated screen that can part the guests from the family
+ * @param {Made} made
+ */
 export function partingScreen({ scene, sliced, skin, pen, red }) {
   const parting = screenDoor({ x: -2.18, to: 1.3, y: 0.48, z: 0.945 }, { e: sliced, line: { value: red } });
   scene.add(parting.group);

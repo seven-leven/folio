@@ -30,6 +30,12 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["tools/scenes/types/**"],
+      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+    }
+  ],
   "assist": {
     "enabled": false
   }

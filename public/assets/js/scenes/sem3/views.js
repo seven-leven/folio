@@ -1,11 +1,15 @@
 /** Where it is seen from: turning, the story (views/story.js), the camera, the buttons. */
+/** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { ease } from "../kit/ease.js";
 import { reduceMotion } from "../kit/stage.js";
 import { DONE, MAUVE } from "./measures.js";
 import { story } from "./views/story.js";
 
-/** Turning it by hand */
+/**
+ * Turning it by hand
+ * @param {Made} made
+ */
 export function turning({ slider, canvas, state }) {
   Object.assign(state, { yaw: 0, pitch: 0 });
   let drag = null;
@@ -24,13 +28,19 @@ export function turning({ slider, canvas, state }) {
   };
 }
 
-/** The story, from grey blocks to the drain below the street */
+/**
+ * The story, from grey blocks to the drain below the street
+ * @param {Made} made
+ */
 export function parti({ scene, DAY, steel, skeleton, storeys, needles, wet, slabs, tree, folk }) {
   const act = story({ S: scene, F: skeleton, G: storeys, steel, needles, DAY, tree, folk, wet, slabs, MAUVE });
   return { act };
 }
 
-/** Where the camera stands along the story, and how far it is cut */
+/**
+ * Where the camera stands along the story, and how far it is cut
+ * @param {Made} made
+ */
 export function camera({ scene, camera, cut, CUT, cable, needles, siteLeft, folk, fill, state }) {
   const eye = camera.clone(),
     target = new T.Vector3(),
@@ -47,8 +57,9 @@ export function camera({ scene, camera, cut, CUT, cable, needles, siteLeft, folk
         (31 + 15 * w + 4 * ease(0.4, 0.55, all) * (tall ? 0 : 1) - turned) *
         (tall ? 1.36 : 1) *
         (1 - (tall ? 0.33 : 0.54) * dig);
-    scene.fog.near = distance + 8;
-    scene.fog.far = distance + 95;
+    const fog = /** @type {T.Fog} */ (scene.fog);
+    fog.near = distance + 8;
+    fog.far = distance + 95;
     target.set(
       turned * 0.2,
       3.4 + w * (tall ? 2.6 : 2.7) + ease(0.4, 0.55, all) * (tall ? 0 : 1.7) + turned * (tall ? 0 : 0.4),
@@ -83,9 +94,12 @@ export function camera({ scene, camera, cut, CUT, cable, needles, siteLeft, folk
   return { eye, target, size, place };
 }
 
-/** The steps in words, Play, and the section's own button */
+/**
+ * The steps in words, Play, and the section's own button
+ * @param {Made} made
+ */
 export function controls({ slider, note, playButton, wholeButton, state }) {
-  const STEPS = [
+  const STEPS = /** @type {[from: number, words: string][]} */ ([
     [0, "Mapping overwhelming urban stress"],
     [0.1, "Pinpointing pressure"],
     [0.21, "Containing urban stress"],
@@ -93,7 +107,7 @@ export function controls({ slider, note, playButton, wholeButton, state }) {
     [0.6, "Releasing pressure"],
     [0.75, "Section X-X"],
     [0.885, "Infiltrating flood water using french drain"],
-  ];
+  ]);
   const caption = (s) => {
     const k = STEPS.findLast(([a]) => s >= a)[1];
     if (note.textContent !== k) note.textContent = k;

@@ -13,7 +13,7 @@ import { COMMON, PAINT, infoVertex, infoFragment, paintVertex } from "../shaders
 
 // What each surface is painted with, by the model's material names: [name, colour, opacity].
 // The first match wins; anything else, or a null colour, keeps its own. A fourth value is a fixed material number, for the shader.
-const PALETTE = [
+const PALETTE = /** @type {[name: RegExp, colour: string, opacity?: number, order?: number][]} */ ([
   [/led strip/i, "#fff0cf", 1, 95], // lit at night
   [/^air$/i, "#ffffff", 0.62], // the fan's breeze, in white
   [/blade|petal|flower eye/i, null, 1, 92], // the garden: paint only, no pen
@@ -29,7 +29,7 @@ const PALETTE = [
   [/quartz/i, "#e9e6df"],
   [/aluminum/i, "#aab2b9"],
   [/material_10/i, "#4a4744"],
-];
+]);
 
 export function createLook({ renderer, scene, camera, model, ground, planes, box, span, core }) {
   const meshes = [];
@@ -199,13 +199,13 @@ export function createLook({ renderer, scene, camera, model, ground, planes, box
     const ratio = renderer.getPixelRatio();
     // Washes are soft, so the watercolour's can be painted small; only the pen's texture needs every dot
     const wash = Math.min(1, Math.max(0.55, 1000 / (width * ratio)));
-    for (const [t, scale] of [
+    for (const [t, scale] of /** @type {[T.WebGLRenderTarget, number][]} */ ([
       [info, 1],
       [paint, wash],
       [second, wash],
       [mirror, wash],
       [mirrorInfo, Math.max(wash, 0.75)],
-    ])
+    ]))
       t.setSize(Math.round(width * ratio * scale), Math.round(height * ratio * scale));
     // The pen and brush are sized for a sheet about 950 wide; a smaller picture is the same drawing, shrunk
     const shrink = Math.min(2.4, Math.max(1, 950 / width));

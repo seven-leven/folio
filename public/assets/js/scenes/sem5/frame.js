@@ -1,9 +1,13 @@
 /** What happens on every frame, and at each size: slice, float, draw. */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { LEVEL, swell } from "./context/pontoon.js";
 import { FAR, WATERLINE } from "./measures.js";
 
-/** Fits the picture to its figure */
+/**
+ * Fits the picture to its figure
+ * @param {Made} made
+ */
 export function sizes({ renderer, camera, controls, post, state }) {
   function resize(w, h, dots) {
     renderer.setPixelRatio(dots);
@@ -34,7 +38,10 @@ export function sizes({ renderer, camera, controls, post, state }) {
   return { resize };
 }
 
-/** Slices, floats and draws */
+/**
+ * Slices, floats and draws
+ * @param {Made} made
+ */
 export function frames({
   slider,
   nightButton,
@@ -197,7 +204,10 @@ export function frames({
   return { frame };
 }
 
-/** Once every picture is in */
+/**
+ * Once every picture is in
+ * @param {Made} made
+ */
 export async function ready({ stage, slider, pack, renderer, near, state }) {
   await pack.ready();
   slider.addEventListener("input", () => stage.classList.toggle("is-sliced", slider.value > 0.5));

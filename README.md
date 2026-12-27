@@ -66,6 +66,8 @@ tasks need Chrome (or set `CHROME_PATH`). Arguments go after `--`, as in `npm ru
 npm 11 warns that it didn't run install scripts for `sharp` and `esbuild`; that's
 fine, both work from their prebuilt packages, so there's nothing to approve.
 
+`npm run types` checks the 3D scenes against their types (see `tools/scenes/README.md`).
+
 `npm run lint` and `npm run fmt` (Biome) cover `tools/`, `src/**/*.ts`, `astro.config.ts` and
 `public/assets/js/`. A few of Biome's recommended rules are off in
 `biome.json` (`useTemplate`, `useIterableCallbackReturn`, `noNonNullAssertion` and four

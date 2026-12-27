@@ -131,10 +131,10 @@ export function bench() {
       add(plates, new T.CylinderGeometry(r, r, long, 16).rotateZ(Math.PI / 2).translate(x, y, z));
     // a washer and a hexagon head, facing out or, with `flat`, up (1), down (-1) or in (2)
     const bolt = (x, y, z, flat = 0) => {
-      for (const [r, h, n, list] of [
+      for (const [r, h, n, list] of /** @type {[number, number, number, any[]][]} */ ([
         [0.036, 0.008, 14, plates],
         [0.025, 0.03, 6, bolts],
-      ]) {
+      ])) {
         const geometry = new T.CylinderGeometry(r, r, h, n).translate(0, h / 2, 0);
         if (!flat) geometry.rotateX(Math.PI / 2);
         else if (flat < 0) geometry.rotateX(Math.PI);

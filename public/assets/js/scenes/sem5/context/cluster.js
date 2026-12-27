@@ -150,10 +150,10 @@ export function cluster({ scene, solid, skin, pic, look, SHARED, night, rnd, dis
       m.position.set(x, 0.55, -2);
       m.rotation.y = (q * Math.PI) / 2;
     }
-  const people = [
+  const people = /** @type {[string, number, number, number, number][]} */ ([
     ["p-living", 0.4, 0.6, 1.03, 1.54],
     ["p-deck", 1.9, 0.2, 0.75, 1.48],
-  ].map(([f, x, z, w, h]) => {
+  ]).map(([f, x, z, w, h]) => {
     const m = pic(f, w * 1.08, h * 1.08, deck, { dist: stand, gone: worn.gone, mist: 0.06 });
     m.position.set(x, -0.42 + h * 0.54, z);
     return m;

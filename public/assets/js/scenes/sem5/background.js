@@ -1,4 +1,5 @@
 /** Behind everything: sky, stars, sea and breeze. */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { stars } from "./background/stars.js";
 import { WATERLINE } from "./measures.js";
@@ -11,13 +12,19 @@ import {
   waterSheetFragment,
 } from "./shaders/background.js";
 
-/** The island far off */
+/**
+ * The island far off
+ * @param {Made} made
+ */
 export function island({ scene, cut }) {
   const isle = cut("bed", scene, { file: "v31_island", x: -30, y: WATERLINE + 3.1, z: -95, w: 34, h: 7.8, order: 1 });
   return { isle };
 }
 
-/** The sky, the sea's surface, and the sheet of water the section cuts through */
+/**
+ * The sky, the sea's surface, and the sheet of water the section cuts through
+ * @param {Made} made
+ */
 export function skyAndSea({ tex, scene, SHARED, sea, WAVE, near }) {
   scene.add(
     new T.Mesh(

@@ -1,9 +1,13 @@
 /** Where it is seen from: orbit, named views, section cut, full screen. */
+/** @import { Made } from "types/sem1.ts" */
 import * as T from "three";
 import { reduceMotion } from "../kit/stage.js";
 import { tiltPaint } from "./views/tilt.js";
 
-/** Outside, Inside and Above, and moving between them */
+/**
+ * Outside, Inside and Above, and moving between them
+ * @param {Made} made
+ */
 export function places({ fig, stage, camera, controls, request, box, size, centre, span, corners, core, state }) {
   controls.minDistance = 0.3;
   controls.maxDistance = span * 5;
@@ -71,7 +75,8 @@ export function places({ fig, stage, camera, controls, request, box, size, centr
     controls.rotateSpeed = view.head ? -0.35 : 1;
     camera.userData.head = Boolean(view.head);
     const to = { position: new T.Vector3(...view.position), target: new T.Vector3(...view.target) };
-    for (const b of fig.querySelectorAll("[data-mv-view]")) b.setAttribute("aria-pressed", b.dataset.mvView === name);
+    for (const b of fig.querySelectorAll("[data-mv-view]"))
+      b.setAttribute("aria-pressed", String(b.dataset.mvView === name));
     if (reduceMotion || (!state.tween && !camera.userData.placed)) {
       camera.position.copy(to.position);
       controls.target.copy(to.target);
@@ -100,7 +105,10 @@ export function places({ fig, stage, camera, controls, request, box, size, centr
   return { fitView, goTo };
 }
 
-/** The views' buttons */
+/**
+ * The views' buttons
+ * @param {Made} made
+ */
 export function buttons({ fig, controls, goTo, state }) {
   // --- Controls bar -----------------------------------------------------------------
   for (const b of fig.querySelectorAll("[data-mv-view]")) b.addEventListener("click", () => goTo(b.dataset.mvView));
@@ -108,7 +116,10 @@ export function buttons({ fig, controls, goTo, state }) {
   controls.addEventListener("start", () => (state.tween = null));
 }
 
-/** One plane that cuts the model, and its outline */
+/**
+ * One plane that cuts the model, and its outline
+ * @param {Made} made
+ */
 export function cutPlane({ fig, renderer, scene, camera, size, planes, clay, clayGlass, originals }) {
   // --- Section cut --------------------------------------------------------------------
   // One plane through the model only (the ground and its shadow stay whole): horizontal for a
@@ -140,7 +151,10 @@ export function cutPlane({ fig, renderer, scene, camera, size, planes, clay, cla
   return { cut, outline };
 }
 
-/** The section cut's direction, slider and flip */
+/**
+ * The section cut's direction, slider and flip
+ * @param {Made} made
+ */
 export function cutControls({ fig, request, box, size, span, fitView, goTo, plane, planes, cut, outline }) {
   const cutRow = fig.querySelector(".model-viewer__cut");
   const slider = fig.querySelector("[data-mv-cut-at]");
@@ -188,7 +202,7 @@ export function cutControls({ fig, request, box, size, span, fitView, goTo, plan
   }
 
   function showCutControls() {
-    for (const b of axisBtns) b.setAttribute("aria-pressed", b.dataset.mvAxis === cut.axis);
+    for (const b of axisBtns) b.setAttribute("aria-pressed", String(b.dataset.mvAxis === cut.axis));
     if (slider) {
       slider.value = String(Math.round(cut.at[cut.axis] * 1000));
       slider.setAttribute("aria-valuetext", `${(cut.at[cut.axis] * size[cut.axis]).toFixed(1)} m in`);
@@ -198,7 +212,7 @@ export function cutControls({ fig, request, box, size, span, fitView, goTo, plan
   const cutBtn = fig.querySelector("[data-mv-cut]");
   cutBtn?.addEventListener("click", () => {
     cut.on = cutBtn.getAttribute("aria-pressed") !== "true";
-    cutBtn.setAttribute("aria-pressed", cut.on);
+    cutBtn.setAttribute("aria-pressed", String(cut.on));
     if (cutRow) cutRow.hidden = !cut.on;
     showCutControls();
     applyCut();
@@ -224,7 +238,10 @@ export function cutControls({ fig, request, box, size, span, fitView, goTo, plan
   });
 }
 
-/** Full screen, and back */
+/**
+ * Full screen, and back
+ * @param {Made} made
+ */
 export function fullScreen({ fig, stage, controls }) {
   const fullBtn = fig.querySelector("[data-mv-full]");
   if (fullBtn && stage.requestFullscreen) {
@@ -234,7 +251,7 @@ export function fullScreen({ fig, stage, controls }) {
       else stage.requestFullscreen();
     });
     document.addEventListener("fullscreenchange", () => {
-      fullBtn.setAttribute("aria-pressed", document.fullscreenElement === stage);
+      fullBtn.setAttribute("aria-pressed", String(document.fullscreenElement === stage));
       controls.enableZoom = document.fullscreenElement === stage || controls.enableZoom;
     });
   } else if (fullBtn) {
@@ -242,7 +259,10 @@ export function fullScreen({ fig, stage, controls }) {
   }
 }
 
-/** Paint and bean bag lean when the phone is tipped */
+/**
+ * Paint and bean bag lean when the phone is tipped
+ * @param {Made} made
+ */
 export function tilt({ fig, stage, request, soft, state }) {
   if (!state.look?.setLean) return;
   const lean = (x, y) => {

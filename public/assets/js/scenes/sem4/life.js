@@ -1,4 +1,5 @@
 /** What lives in it: people, the buggy, the hand-drawn figures. */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { buggy } from "./life/buggy.js";
 import { bicycle, butterfly, scooter, washing } from "./life/things.js";
@@ -9,7 +10,10 @@ import { SHEET_UNIT, PAIR } from "./measures.js";
 const FLOOR = 4.52; // the guests' floor
 const DECK = 0.47;
 
-/** The people the drawing shows */
+/**
+ * The people the drawing shows
+ * @param {Made} made
+ */
 export function people({ stand }) {
   stand("fish", 10.9, -3.1, 1.15);
   stand("cards", -0.6, -3.7, 1.4, { y: DECK });
@@ -17,7 +21,10 @@ export function people({ stand }) {
   stand("balcony", 2.1, 0.1, 1.72, { y: FLOOR, lo: 0.5, hi: 0.77 });
 }
 
-/** Washing out, a bicycle by the gate, scooters, butterflies */
+/**
+ * Washing out, a bicycle by the gate, scooters, butterflies
+ * @param {Made} made
+ */
 export function things({ stand }) {
   stand(washing(), 6.2, -5.9, 1.9, { sway: 0.02, low: true, lo: 0.45, hi: 0.9 });
   stand(bicycle(), 17.2, -2.2, 1.15, { lo: 0.45, hi: 0.9 });
@@ -36,7 +43,10 @@ export function things({ stand }) {
   }
 }
 
-/** The buggy, and the butterflies */
+/**
+ * The buggy, and the butterflies
+ * @param {Made} made
+ */
 export function comingAndGoing({ scene, time, ink, pen, blue, over, flat }) {
   const [cart, drive] = buggy({ scene, flat, ink, over, pen, blue });
   const flutter = (m) => {
@@ -52,7 +62,10 @@ export function comingAndGoing({ scene, time, ink, pen, blue, over, flat }) {
   return { cart, drive, flutter };
 }
 
-/** The hand-drawn figures, cut out one by one, and how each moves */
+/**
+ * The hand-drawn figures, cut out one by one, and how each moves
+ * @param {Made} made
+ */
 export function figures({ tex, time, over, put, drawn }) {
   // what the breeze moves on it, in 1/1400 of the sheet's width: [left, top, right, bottom], [hinge, reach,
   // how far, ripple], [speed, phase, 1 if held at both ends, lean]. The lines are the drawing's, only bent.
@@ -65,14 +78,14 @@ export function figures({ tex, time, over, put, drawn }) {
   ];
   const BREEZE = figureBreeze({ MOVES });
   // the hand-drawn figures, cut out one by one from the sheet: [left, top, right, bottom], how deep, moved over
-  const figures = [
+  const figures = /** @type {[box: number[], deep: number, over: number][]} */ ([
     [[390, 186, 482, 276], 0.9 - CUT, 0.12], // the cat, on the railing behind
     [[522, 732, 608, 775], 0.02, 0], // the one asleep
     [[1025, 203, 1098, 399], 0.02, 0], // on the balcony
     [[783, 644, 1004, 818], PAIR, -0.2], // the two at the table, on the far deck
     [[1036, 664, 1236, 868], 0.02, 0], // hedge
     [[1236, 652, 1356, 868], 0.03, 0], // watering
-  ].map(([[x0, y0, x1, y1], z, over_]) => {
+  ]).map(([[x0, y0, x1, y1], z, over_]) => {
     const geometry = new T.PlaneGeometry((x1 - x0) * SHEET_UNIT, (y1 - y0) * SHEET_UNIT);
     const tall = (1400 * SHEET.h) / SHEET.w;
     const uv = geometry.attributes.uv;

@@ -1,9 +1,13 @@
 /** Day and night: lamps, moon and sun, and every colour that differs. */
+/** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { ease } from "../kit/ease.js";
 import { FRONT, LINE, NAVY, WARM } from "./measures.js";
 
-/** Blue dark outside, a lamp on every floor */
+/**
+ * Blue dark outside, a lamp on every floor
+ * @param {Made} made
+ */
 export function lights({ scene }) {
   const sky = new T.HemisphereLight(0x8d96bd, 0x3a4060, 1.15);
   scene.add(sky);
@@ -52,7 +56,10 @@ export function lights({ scene }) {
   return { sky, lamps, sun, fill, moon, wash };
 }
 
-/** Every colour that differs by day, and the button between them */
+/**
+ * Every colour that differs by day, and the button between them
+ * @param {Made} made
+ */
 export function dayAndNight({
   nightButton,
   scene,

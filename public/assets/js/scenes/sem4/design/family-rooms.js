@@ -305,14 +305,14 @@ export const family = (fine) =>
     // outside it: shoe rack, broom, and two cardboard boxes the cat sleeps on
     for (const x of [-3.47, -3.15]) box(x, FAMILY_FLOOR, 0.022, 1.02, WOOD, 0.003, 0.009);
     for (const y of [0.05, 0.36, 0.67, 0.98]) box(-3.48, FAMILY_FLOOR + y, 0.36, 0.026, WOOD, 0.004);
-    for (const [x, y, fill] of [
+    for (const [x, y, fill] of /** @type {[number, number, string][]} */ ([
       [-3.44, 0.076, ROSE],
       [-3.29, 0.076, ROSE],
       [-3.44, 0.386, WHITE],
       [-3.29, 0.386, WHITE],
       [-3.44, 0.696, AQUA],
       [-3.29, 0.696, AQUA],
-    ]) {
+    ])) {
       // prettier-ignore
       curve(
         [

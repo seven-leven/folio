@@ -1,5 +1,6 @@
 // Everything the Rhino model doesn't have: footings, the opened joint, the floor build-up and the skylight.
 // Sizes marked (new) are assumptions: the boards draw these parts without dimensions.
+/** @import { Point } from "types/kit.ts" */
 import * as T from "three";
 import { nextPiece } from "../look/pen.js";
 const vector = (a) => new T.Vector3(...a);
@@ -77,7 +78,7 @@ export function hexa(r, y0, y1, turn = 0, r2 = 0) {
 export const bolt = (p, dir, r = 0.018, h = 0.02) => {
   const matrix = new T.Matrix4()
     .makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), vector(dir).normalize()))
-    .setPosition(...p);
+    .setPosition(.../** @type {Point} */ (p));
   return dress(new T.CylinderGeometry(r, r, h, 6).applyMatrix4(matrix));
 };
 export const COLS = [...Array(6)].map((_, i) => {
@@ -195,13 +196,13 @@ export function joint([x, y, z]) {
     duct.push(bar([x + s2, y - 1, z + 0.035], [x + s2, y - 0.43, z + 0.035], 0.036, 0.036));
   return { steel, plate, duct };
 }
-export const LAYERS = [
+export const LAYERS = /** @type {[kind: string, thick: number, name: string, note?: string][]} */ ([
   ["terrazzo", 0.1, "Epoxy terrazzo", "slip resistant, easy to clean"],
   ["screed", 0.12, "Screeding"],
   ["membrane", 0.012, "Waterproofing membrane"],
   ["gravel", 0.24, "Subgrade"],
   ["soil", 0.24, "Compacted soil"],
-];
+]);
 /** The hexagon opening is in the Rhino roof; its trimmers, curb, bars, glass and fixings are new */
 export function skylight() {
   const RADIUS = 1.62,

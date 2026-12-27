@@ -27,6 +27,12 @@ const soup = (list) => {
 };
 
 // a length of board from x0 to x1, its ends cut to z at each edge
+/**
+ * @param {number} x0
+ * @param {number} x1
+ * @param {number[]} from
+ * @param {number[]} to
+ */
 function board(x0, x1, [a0, a1], [b0, b1]) {
   const geometry = new T.BoxGeometry(1, THICK, 1);
   const positions = geometry.attributes.position;

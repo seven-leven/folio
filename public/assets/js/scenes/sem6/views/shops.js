@@ -1,4 +1,5 @@
 // The Shops view: along the street, one stop for every shop and the room above it. Names and uses are the student's plans'.
+/** @import { Point } from "types/kit.ts" */
 import * as T from "three";
 import { ease } from "../../kit/ease.js";
 const SIDE = { W: "the beach side", S: "the bus-route road", E: "the school side", N: "the commercial street" },
@@ -44,7 +45,7 @@ export function shops(stops, box) {
           Math.min(1, Math.abs(turnBy) * 2.4) * 6 * Math.sin(share * Math.PI) * (Math.abs(turnBy) > 0.3 ? 1 : 0) +
           (stop.lv !== next.lv ? 1.6 * Math.sin(share * Math.PI) : 0);
       at.set(Math.cos(angle) * radius, eyeA.z + (eyeB.z - eyeA.z) * share, Math.sin(angle) * radius);
-      look.set(...stop.at).lerp(spot.set(...next.at), share);
+      look.set(.../** @type {Point} */ (stop.at)).lerp(spot.set(.../** @type {Point} */ (next.at)), share);
       const h = (-turn * Math.PI) / 180,
         x = at.x - look.x,
         z = at.z - look.z,
@@ -68,8 +69,8 @@ export function shops(stops, box) {
         tag.append(e);
         tag.style.background = HUE[stop.kind];
       }
-      spot.set(...stop.p).project(cam);
-      tag.style.opacity = along < 0 ? 0 : Math.max(0, 1 - Math.min(share, 1 - share) * 5);
+      spot.set(.../** @type {Point} */ (stop.p)).project(cam);
+      tag.style.opacity = String(along < 0 ? 0 : Math.max(0, 1 - Math.min(share, 1 - share) * 5));
       tag.style.transform = `translate(${((spot.x + 1) / 2) * box.clientWidth}px,${((1 - spot.y) / 2) * box.clientHeight}px) translate(-50%,-50%)`;
     },
   };

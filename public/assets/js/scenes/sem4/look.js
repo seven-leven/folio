@@ -1,4 +1,5 @@
 /** The look of Semester 4: canvas, inks, light, surfaces, pens, the print (sheets to draw on: look/sheet.js). */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { dress } from "../kit/controls.js";
@@ -16,7 +17,10 @@ import {
   cutOutFragment,
 } from "./shaders/look.js";
 
-/** The canvas, scene and camera; the model is read */
+/**
+ * The canvas, scene and camera; the model is read
+ * @param {Made} made
+ */
 export async function canvas({ say, label }) {
   T.ColorManagement.enabled = false; // flat printed colours, mixed as they are written
   const pack = await loadPack("sem4", say);
@@ -43,7 +47,10 @@ export async function canvas({ say, label }) {
   return { pack, tex, renderer, scene, camera, controls };
 }
 
-/** The cut, the hour, and inks that change from the axonometric to the section */
+/**
+ * The cut, the hour, and inks that change from the axonometric to the section
+ * @param {Made} made
+ */
 export function inks({ nightButton }) {
   const plane = new T.Plane(new T.Vector3(0, 0, -1), WHOLE);
   const clip = [plane];
@@ -64,7 +71,10 @@ export function inks({ nightButton }) {
   return { plane, clip, sliced, time, night, dusk, cutZ, shape, inks, ink, paper, teal };
 }
 
-/** One soft sun */
+/**
+ * One soft sun
+ * @param {Made} made
+ */
 export function light({ scene }) {
   scene.add(new T.HemisphereLight(0xffffff, 0xd8d8d8, 2.15));
   const sun = new T.DirectionalLight(0xffffff, 1.5);
@@ -79,7 +89,10 @@ export function light({ scene }) {
   scene.add(sun, sun.target);
 }
 
-/** Each kind of surface: tint, cut face, pattern */
+/**
+ * Each kind of surface: tint, cut face, pattern
+ * @param {Made} made
+ */
 export function materials({ stage, clip, sliced, cutZ, shape }) {
   // ---- surfaces: paper outside; in the section each wears its own tint, and shows a cut face
   // kind: [tint outside, tint in section, cut colour, cut pattern (0 plain, 1 speckled, 2 hatched), bricks]
@@ -142,13 +155,22 @@ export function materials({ stage, clip, sliced, cutZ, shape }) {
   return { sharp, KIND, NOISE, skin };
 }
 
-/** Edges as pen lines, of one width on screen */
+/**
+ * Edges as pen lines, of one width on screen
+ * @param {Made} made
+ */
 export function pens({ scene, cutZ, ink, teal }) {
   // ---- the model, and its edges as pen lines
   const pens = [];
   const screen = { value: new T.Vector2(1, 1) };
   const strip = new T.PlaneGeometry(1, 2); // x from one end to the other, y across the line
-  /** Segments (x y z x y z …) as lines of one width on screen, dashed in metres. */
+  /**
+   * Segments (x y z x y z …) as lines of one width on screen, dashed in metres.
+   * @param {number[] | T.TypedArray} points
+   * @param {T.Color} colour
+   * @param {number} width
+   * @param {{ dash?: number, clipped?: boolean, parent?: T.Object3D }} [how]
+   */
   function pen(points, colour, width, { dash = 0, clipped = true, parent = scene } = {}) {
     const geometry = new T.InstancedBufferGeometry();
     geometry.setIndex(strip.index);
@@ -187,7 +209,10 @@ export function pens({ scene, cutZ, ink, teal }) {
   return { pens, screen, strip, pen, red, redSoft, green, blue, blueDark };
 }
 
-/** Flat washes, and what is drawn over the model */
+/**
+ * Flat washes, and what is drawn over the model
+ * @param {Made} made
+ */
 export function washes({ clip }) {
   // the print reads the picture's alpha as "may be outlined": what is drawn over the model clears it
   const over = { blending: T.CustomBlending, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor };
@@ -204,7 +229,10 @@ export function washes({ clip }) {
   return { over, flat };
 }
 
-/** Stands one of the drawing's cut-outs in the scene, inked blue, with its shadow */
+/**
+ * Stands one of the drawing's cut-outs in the scene, inked blue, with its shadow
+ * @param {Made} made
+ */
 export function cutOuts({ tex, scene, sliced, time, blue, over, flat }) {
   // ---- people, trees and the buggy: the drawing's cut-outs, inked blue, standing where the plan has them
   const plant = { lo: 0.42, hi: 0.88, fill: 0xe3eedf }; // drawn finer than the people, and a little green

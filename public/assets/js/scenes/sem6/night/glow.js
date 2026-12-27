@@ -54,10 +54,10 @@ export function glow(head, way, bounds) {
     lamp(way.pts[i][0] * 0.94, 0, way.pts[i][2] * 0.94, 0.34, 3.6, 1.6);
     lamp(way.pts[i][0], way.pts[i][1] - 3.1, way.pts[i][2], 0.4, 3.6, 2.6);
   }
-  for (const [n, base] of [
+  for (const [n, base] of /** @type {[string, number][]} */ ([
     ["A", 0],
     ["B", 1.55],
-  ]) {
+  ])) {
     const c = head.cores[n],
       d = [c.along[0] - c.foot[0], c.along[1] - c.foot[1]],
       w = [c.across[0] - c.foot[0], c.across[1] - c.foot[1]];

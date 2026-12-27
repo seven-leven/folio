@@ -1,7 +1,11 @@
 /** Where it is seen from: floating, and leaning with the pointer or phone. */
+/** @import { Made } from "types/sem5.ts" */
 import { leaning, reduceMotion } from "../kit/stage.js";
 
-/** A slow spring that gives way when pressed or tilted */
+/**
+ * A slow spring that gives way when pressed or tilted
+ * @param {Made} made
+ */
 export function floating({ stage, tiltButton, note, renderer }) {
   const bob = { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0 },
     push = leaning(stage, tiltButton, note);
