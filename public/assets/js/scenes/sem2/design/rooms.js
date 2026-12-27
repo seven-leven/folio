@@ -291,7 +291,7 @@ export function furnish() {
           normal = [(-0.93 * sign) / long, -1.71 / long];
         for (const side of [0, 1]) {
           if (side && (i === 0 || (row + i) % 3 === 0)) continue;
-          const off = side ? -0.17 : 0.06,
+          const off = side ? -0.17 : 0.075, // clear of the wall all along: any nearer and one edge sinks in
             [x, z] = at(i, across + normal[0] * off, depth + normal[1] * off),
             [frontX, frontZ] = at(i, across + normal[0] * (off + 1), depth + normal[1] * (off + 1)),
             facing = side ? -1 : 1;
