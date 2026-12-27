@@ -1,4 +1,6 @@
 /** What happens on every frame, and at each size: the form grows, the camera moves. */
+/** @import { AnyMesh, Point } from "types/kit.ts" */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { ease } from "../kit/ease.js";
 import { LAYERS } from "./design/parts.js";
@@ -7,7 +9,10 @@ import { FRAMES } from "./life/drawings.js";
 import { KIDS } from "./life/poses.js";
 import { SHEET, PEN } from "./look/pen.js";
 
-/** Fits the drawing to its figure */
+/**
+ * Fits the drawing to its figure
+ * @param {Made} made
+ */
 export function sizes({ renderer, camera, size, tgt, over, legend, state }) {
   Object.assign(state, { dots: 1, most: 2, width: 16, height: 10 });
   const resize = (w, h, want) => {
@@ -27,21 +32,18 @@ export function sizes({ renderer, camera, size, tgt, over, legend, state }) {
     tan = new T.Vector3(),
     right = new T.Vector3(),
     eye = new T.Vector3(),
-    INKS = [new T.Color(0x1d1d1f), new T.Color(0x24489e)].map((c) =>
-      new T.Color().setRGB(
-        ...(c.getRGB({}, T.SRGBColorSpace) && [
-          c.getRGB({}, T.SRGBColorSpace).r,
-          c.getRGB({}, T.SRGBColorSpace).g,
-          c.getRGB({}, T.SRGBColorSpace).b,
-        ]),
-        T.LinearSRGBColorSpace,
-      ),
-    );
+    INKS = [new T.Color(0x1d1d1f), new T.Color(0x24489e)].map((c) => {
+      const shown = c.getRGB(new T.Color(), T.SRGBColorSpace);
+      return new T.Color().setRGB(shown.r, shown.g, shown.b, T.LinearSRGBColorSpace);
+    });
   renderer.outputColorSpace = T.LinearSRGBColorSpace;
   return { resize, pos, tan, right, eye, INKS };
 }
 
-/** Grows the form, moves the camera and draws */
+/**
+ * Grows the form, moves the camera and draws
+ * @param {Made} made
+ */
 export function frames({
   slider,
   note,
@@ -160,7 +162,7 @@ export function frames({
     ])
       cur[q] +=
         ((view[q] ?? d) - cur[q]) * (q === "cut" || q === "top" ? (snap ? 1 : 1 - Math.exp(-dt * 2.6)) : follow);
-    cur.t.lerp(pos.set(...view.t), follow);
+    cur.t.lerp(pos.set(.../** @type {Point} */ (view.t)), follow);
     if (!state.drag && state.view === "whole" && !calm) state.spin += dt * 0.05;
     const cut = cur.cut > 14 ? 99 : cur.cut,
       top = cur.top > 11 ? 99 : cur.top;
@@ -382,7 +384,10 @@ export function frames({
   return { frame };
 }
 
-/** The first view; everything is prepared and drawn once, so nothing stops later */
+/**
+ * The first view; everything is prepared and drawn once, so nothing stops later
+ * @param {Made} made
+ */
 export async function ready({
   stage,
   slider,
@@ -415,7 +420,7 @@ export async function ready({
   {
     const seen = new Set(),
       list = [];
-    scene.traverse((child) => {
+    scene.traverse((/** @type {AnyMesh} */ child) => {
       const k = child.material?.defines?.uMat;
       if (k !== undefined && !seen.has(k)) {
         seen.add(k);
@@ -423,7 +428,7 @@ export async function ready({
       }
     });
     const one = new T.Scene(),
-      gl = renderer.getContext();
+      gl = /** @type {WebGL2RenderingContext} */ (renderer.getContext());
     tgt.setSize(4, 4);
     for (const [i, o] of list.entries()) {
       say(`Sharpening the pencils: ${i + 1} of ${list.length}`);

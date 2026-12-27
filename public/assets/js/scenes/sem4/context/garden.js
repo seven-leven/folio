@@ -1,4 +1,5 @@
 /** Semester 4's courtyard: the outdoor shower, a barbecue, a hammock, stepping stones, beds and hens. */
+/** @import { Point } from "types/kit.ts" */
 import * as T from "three";
 import { pipe, prism } from "../look/sheet.js";
 import { BEDS } from "./hedge.js";
@@ -37,7 +38,7 @@ export function courtyard({ scene, skin, pen, stand, over, time, life, red, soft
         fragmentShader: movingFragment({ fragment }),
       }),
     );
-    mesh.position.set(...at);
+    mesh.position.set(.../** @type {Point} */ (at));
     mesh.renderOrder = 5;
     mesh.userData = { h, flip: 1, op: 1, keep: 0.1, map: { image: { width: w, height: h } } };
     scene.add(mesh);

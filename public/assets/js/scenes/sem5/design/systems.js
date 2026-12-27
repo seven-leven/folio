@@ -20,14 +20,14 @@ const LIVE = 0x8dbb4e;
 const POWER = 0xf2a53c;
 const SEA = 0x3f7fae;
 // round the hull from the right, going behind: a chamber every sixty degrees
-const ROUND = [
+const ROUND = /** @type {[name: string, colour: number][]} */ ([
   ["BALLAST", 0x2f5f86],
   ["GREY", 0x6f9586],
   ["BALLAST", 0x2f5f86],
   ["RAIN", 0x4a9cc4],
   ["BALLAST", 0x2f5f86],
   ["BLACK", 0x5a4256],
-];
+]);
 const lit = (hex) => new T.Color(hex);
 
 /** A stencilled plate for a chamber's wall. */
@@ -65,7 +65,7 @@ export function systems({ house, card, room, pic, SHARED, night, look }) {
   // ---- pipes and wires: a paper edge, the colour, and what moves along it
   const flows = [];
   function run(points, colour, { way = { value: 1 }, r: radius = 0.034, wire = false } = {}) {
-    const path = new T.CurvePath();
+    const path = /** @type {T.CurvePath<T.Vector3>} */ (new T.CurvePath());
     const corners = points.map((p) => new T.Vector3(...p));
     let from = corners[0];
     for (let i = 1; i < corners.length; i++) {

@@ -1,5 +1,6 @@
 // Stairs, glass railings, top-floor windows and solar panels. Windows, louvres, fan units and the panels on posts follow the
 // student's elevations; railing and stair construction is worked out here, sizes indicative.
+/** @import { Point } from "types/kit.ts" */
 import * as T from "three";
 import { bar, bolt, box, dress } from "./parts.js";
 const RAD = Math.PI / 180,
@@ -63,10 +64,10 @@ export function stairs() {
       );
       for (const q of [angle + 2.5, angle + STEP - 2.5])
         steel.push(bar(onFlight(q, flight.in, y - 0.065), onFlight(q, flight.out, y - 0.065), 0.04, 0.04, UP)); // angles the tread is screwed to
-      for (const [r, qs] of [
+      for (const [r, qs] of /** @type {[number, number[]][]} */ ([
         [flight.out + 0.03, [angle + STEP * 0.25, angle + STEP * 0.75]],
         [flight.in - 0.03, [angle + STEP * 0.5]],
-      ])
+      ]))
         for (const q of qs)
           rail.push(bar(onFlight(q, r, rise(q) - 0.05), onFlight(q, r, rise(q) + 0.93), 0.016, 0.016));
     }
@@ -298,12 +299,20 @@ export function windows() {
         [0.31, 0.1],
       ])
         steel.push(
-          dress(new T.CylinderGeometry(0.075, 0.075, 0.02, 14).translate(...onWall(a, counterDepth + b, 7.24))),
+          dress(
+            new T.CylinderGeometry(0.075, 0.075, 0.02, 14).translate(
+              .../** @type {Point} */ (onWall(a, counterDepth + b, 7.24)),
+            ),
+          ),
         );
       wood.push(box(0.26, 0.035, counterLong, ...onWall(mid, 2.53, 7.95), turn));
       for (let i = 0; i < 6; i++)
         bath.push(
-          dress(new T.CylinderGeometry(0.05, 0.045, 0.13, 10).translate(...onWall(-0.9 + i * 0.25, 2.53, 8.035))),
+          dress(
+            new T.CylinderGeometry(0.05, 0.045, 0.13, 10).translate(
+              .../** @type {Point} */ (onWall(-0.9 + i * 0.25, 2.53, 8.035)),
+            ),
+          ),
         );
     }
     {
@@ -361,9 +370,9 @@ export function windows() {
           new T.TorusGeometry(0.17, 0.012, 6, 20)
             .rotateX(Math.PI / 2)
             .applyQuaternion(n)
-            .translate(...c),
+            .translate(.../** @type {Point} */ (c)),
         ),
-        dress(new T.CylinderGeometry(0.05, 0.05, 0.02, 10).applyQuaternion(n).translate(...c)),
+        dress(new T.CylinderGeometry(0.05, 0.05, 0.02, 10).applyQuaternion(n).translate(.../** @type {Point} */ (c))),
       );
     }
   }

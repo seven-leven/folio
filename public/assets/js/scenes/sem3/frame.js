@@ -1,10 +1,14 @@
 /** What happens on every frame, and at each size: story, light, mirror. */
+/** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { ease } from "../kit/ease.js";
 import { PIXEL } from "./background/sky.js";
 import { DONE, ROAD } from "./measures.js";
 
-/** Fits the picture to its figure */
+/**
+ * Fits the picture to its figure
+ * @param {Made} made
+ */
 export function sizes({ renderer, camera, wet, size }) {
   const resize = (w, h, dots) => {
     PIXEL.value = dots;
@@ -18,7 +22,10 @@ export function sizes({ renderer, camera, wet, size }) {
   return { resize };
 }
 
-/** Moves the story, the light and the mirror, and draws */
+/**
+ * Moves the story, the light and the mirror, and draws
+ * @param {Made} made
+ */
 export function frames({
   slider,
   wholeButton,
@@ -109,7 +116,10 @@ export function frames({
   return { frame };
 }
 
-/** Onto the page */
+/**
+ * Onto the page
+ * @param {Made} made
+ */
 export function ready({ stage, canvas, mirror, state }) {
   stage.append(canvas);
   const lighter = (step) => {

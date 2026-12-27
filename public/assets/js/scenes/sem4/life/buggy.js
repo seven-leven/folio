@@ -215,10 +215,10 @@ function build({ flat, ink, over, pen, blue }) {
   ); // prettier-ignore
 
   // whoever drives, and a guest beside them
-  for (const [z, drives] of [
+  for (const [z, drives] of /** @type {[number, boolean][]} */ ([
     [-0.2, true],
     [0.21, false],
-  ]) {
+  ])) {
     round(new T.CapsuleGeometry(0.135, 0.3, 6, 16).rotateZ(0.12).translate(-0.62, 1.12, z), shell);
     round(new T.SphereGeometry(0.115, 18, 14).translate(-0.6, 1.53, z), shell);
     if (drives) {
@@ -296,14 +296,17 @@ function build({ flat, ink, over, pen, blue }) {
   };
 }
 
-/** Puts the buggy on the road and returns it with what drives it: call with the seconds. Traffic keeps left. */
+/**
+ * Puts the buggy on the road and returns it with what drives it: call with the seconds. Traffic keeps left.
+ * @returns {[T.Group, (time: number) => void]}
+ */
 export function buggy(kit) {
   const { group, roll } = build(kit);
   kit.scene.add(group);
   // out along the far lane, round the corner, back in the near one, turning at either end of the road
   const [cornerX, cornerZ, west, south] = [12.35, -4, -11.4, 8.6];
   const [far, near] = [7.2, 5.45];
-  const path = new T.CurvePath();
+  const path = /** @type {T.CurvePath<T.Vector3>} */ (new T.CurvePath());
   const onGround = (x, z) => new T.Vector3(x, 0, z);
   const arc = (x, z, r, from, to, n = 20) => {
     const at = (k) => onGround(x + r * Math.cos(from + (to - from) * k), z + r * Math.sin(from + (to - from) * k));

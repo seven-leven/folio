@@ -104,7 +104,7 @@ export function park() {
             [0, 1].map((q) => (1 - t) ** 2 * [0.02, 0.74][q] + 2 * (1 - t) * t * bend[q] + t * t * tip[q]);
         x.lineWidth = 0.008;
         x.beginPath();
-        for (let t = 0; t <= 1.001; t += 0.1) x.lineTo(...onBranch(t));
+        for (let t = 0; t <= 1.001; t += 0.1) x.lineTo(.../** @type {[x: number, y: number]} */ (onBranch(t)));
         x.stroke();
         x.lineWidth = 0.004;
         for (let t = 0.12; t < 1; t += 0.085) {
@@ -112,7 +112,7 @@ export function park() {
             g = 0.075 * Math.sin(Math.PI * Math.min(1, t * 0.9 + 0.12));
           for (const s of [-1, 1]) {
             x.beginPath();
-            x.moveTo(...p);
+            x.moveTo(p[0], p[1]);
             x.lineTo(p[0] + dx * 0.025 + s * 0.02, p[1] - g);
             x.stroke();
           }

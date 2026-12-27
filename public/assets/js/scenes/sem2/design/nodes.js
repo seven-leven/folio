@@ -1,5 +1,6 @@
 // The connection at every joint, after the student's frame connection detail: each timber ends in a steel shoe, and a pair of
 // plates cut to the shape of the joint clamps the shoes together. Floor beams meet on bolted end plates. Sizes indicative.
+/** @import { Point } from "types/kit.ts" */
 import * as T from "three";
 import { bolt, box, dress } from "./parts.js";
 const RAD = Math.PI / 180,
@@ -69,7 +70,7 @@ export function nodes() {
         list.push(
           dress(
             new T.ExtrudeGeometry(plateShape, { depth: 0.018, bevelEnabled: false }).applyMatrix4(
-              new T.Matrix4().makeTranslation(...onFace(centreX, centreY, d)).multiply(turned),
+              new T.Matrix4().makeTranslation(.../** @type {Point} */ (onFace(centreX, centreY, d))).multiply(turned),
             ),
           ),
         );

@@ -6,7 +6,7 @@
  */
 const asked = new URLSearchParams(location.search).get("3d");
 for (const fig of document.querySelectorAll("[data-scene]")) {
-  const button = fig.querySelector("[data-mv-load]");
+  const button = /** @type {HTMLButtonElement} */ (fig.querySelector("[data-mv-load]"));
   button.addEventListener("click", () => start(fig), { once: true });
   if (asked !== null) button.click();
 }

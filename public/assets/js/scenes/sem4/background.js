@@ -1,10 +1,14 @@
 /** Behind everything: the sky and the wind. */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { sky } from "./background/sky.js";
 import { at19 } from "./measures.js";
 import { windVertex, windFragment } from "./shaders/background.js";
 
-/** The sky: the drawing's sun by day, the moon at night */
+/**
+ * The sky: the drawing's sun by day, the moon at night
+ * @param {Made} made
+ */
 export function skies({ scene, sliced, time, night, ink, paper }) {
   const air = {
     half_: { value: new T.Vector2() },
@@ -17,7 +21,10 @@ export function skies({ scene, sliced, time, night, ink, paper }) {
   return { air };
 }
 
-/** The wind through it: cool from the garden, warm as it leaves */
+/**
+ * The wind through it: cool from the garden, warm as it leaves
+ * @param {Made} made
+ */
 export function wind({ time, night, over, put, hub }) {
   const TURN = 1.8; // how fast the fan's pushes come round, radians a second
   const winds = [

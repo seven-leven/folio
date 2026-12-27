@@ -1,11 +1,15 @@
 /** The look of Semester 1: canvas, light, clay, the watercolour (look/watercolour.js). */
+/** @import { Made } from "types/sem1.ts" */
 import * as T from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { dress } from "../kit/controls.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { reduceMotion } from "../kit/stage.js";
 
-/** The canvas */
+/**
+ * The canvas
+ * @param {Made} made
+ */
 export function canvas({ label }) {
   // --- Renderer, scene, camera ------------------------------------------------
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -17,7 +21,10 @@ export function canvas({ label }) {
   return { renderer };
 }
 
-/** The scene, its soft room light and the sun */
+/**
+ * The scene, its soft room light and the sun
+ * @param {Made} made
+ */
 export function light({ renderer }) {
   const scene = new T.Scene();
   const pmrem = new T.PMREMGenerator(renderer);
@@ -32,7 +39,10 @@ export function light({ renderer }) {
   return { scene, sun };
 }
 
-/** The camera, and turning by hand */
+/**
+ * The camera, and turning by hand
+ * @param {Made} made
+ */
 export function orbit({ renderer }) {
   const camera = new T.PerspectiveCamera(40, 1, 0.05, 500);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -49,7 +59,10 @@ export function orbit({ renderer }) {
   return { camera, controls };
 }
 
-/** Draws only while something moves, and fits the picture to its figure */
+/**
+ * Draws only while something moves, and fits the picture to its figure
+ * @param {Made} made
+ */
 export function onDemand({ stage, renderer, scene, camera, controls, state }) {
   // --- Render on demand -----------------------------------------------------------
   let queued = false;

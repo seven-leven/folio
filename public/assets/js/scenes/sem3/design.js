@@ -1,9 +1,13 @@
 /** The design itself: the narrow building, frame and six storeys (rooms in design/rooms.js). */
+/** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { contents } from "./design/rooms.js";
 import { storey } from "./views/story.js";
 
-/** The building: the frame and six storeys, sorted and merged by material */
+/**
+ * The building: the frame and six storeys, sorted and merged by material
+ * @param {Made} made
+ */
 export function building({ pack, scene, solid, steel, pale, timber, furn, glass, cable, MATS }) {
   const home = new T.Group(),
     skeleton = new T.Group(),

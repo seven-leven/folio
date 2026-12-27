@@ -9,6 +9,7 @@ import {
   constellationVertex,
   constellationFragment,
 } from "../shaders/sky.js";
+/** @type {Record<string, [stars: [ascension: number, declination: number, magnitude: number][], lines: number[][]]>} */
 const CHARTS = {
   orion: [
     [
@@ -93,11 +94,11 @@ export function sky(scene, DAY) {
   const starPoints = [],
     size = [],
     linePoints = [];
-  for (const [name, azimuth, elevation, scale, lean] of [
+  for (const [name, azimuth, elevation, scale, lean] of /** @type {[string, number, number, number, number][]} */ ([
     ["crux", 0.57, 0.1, 0.42, 0.1],
     ["scorpius", 0.93, 0.105, 0.26, 0.5],
     ["orion", 1.545, 0.095, 0.42, -0.25],
-  ]) {
+  ])) {
     const [stars, lines] = CHARTS[name],
       mid = stars.reduce((s, [r, d]) => [s[0] + r / stars.length, s[1] + d / stars.length], [0, 0]);
     const at = stars.map(([r, d]) => {

@@ -8,12 +8,15 @@
  *
  * To work on one layer, open the page with ?3d&only=design (or background, context, life; several with commas).
  */
+/** @import { Page, Part } from "types/kit.ts" */
 import { run } from "./stage.js";
 
 const ORDER = ["look", "design", "context", "background", "life", "finish", "night", "views", "frame"];
 const LAYERS = ["design", "context", "background", "life"]; // the ones that can be shown alone
 
-export const build = (parts) => async (page) => {
+/** @param {Part[]} parts */
+export const build = (parts) => async (/** @type {Page} */ page) => {
+  /** @type {any} */
   const all = { ...page, state: {} };
   const only = new URLSearchParams(location.search).get("only")?.split(",");
   const owner = new Map(); // each thing in the scene, and the layer it belongs to

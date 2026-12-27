@@ -1,9 +1,13 @@
 /** The finish of Semester 6: the sun's shadows, the picture, then the ink. */
+/** @import { Made } from "types/sem6.ts" */
 import * as T from "three";
 import { ink } from "./look/ink.js";
 import { SHARED } from "./look/paint.js";
 
-/** The sun's shadows, the picture, then the ink */
+/**
+ * The sun's shadows, the picture, then the ink
+ * @param {Made} made
+ */
 export function passes({ camera }) {
   const sunT = new T.WebGLRenderTarget(3072, 3072, { depthTexture: new T.DepthTexture(3072, 3072, T.UnsignedIntType) }),
     blank = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);

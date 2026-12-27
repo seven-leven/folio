@@ -1,7 +1,12 @@
 /** The rooms' furniture, from the measured plans. */
+/** @import { AnyMesh } from "types/kit.ts" */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 
-/** The rooms, furnished from the measured plans */
+/**
+ * The rooms, furnished from the measured plans
+ * @param {Made} made
+ */
 export function rooms({ house, look, solid, vec, pic, rope }) {
   // ---- the rooms, furnished from the measured plans: positions are plan metres (x right, z down), each floor turned to match the model
   Object.assign(look, {
@@ -91,7 +96,7 @@ export function rooms({ house, look, solid, vec, pic, rope }) {
             }
         geometry.setAttribute("position", new T.Float32BufferAttribute(points, 3));
         geometry.setAttribute("uv", new T.Float32BufferAttribute(uvs, 2));
-        picture.geometry = geometry;
+        /** @type {AnyMesh} */ (picture).geometry = geometry;
         picture.castShadow = false;
         return picture;
       },
@@ -376,11 +381,11 @@ export function rooms({ house, look, solid, vec, pic, rope }) {
     bedrooms.chair(1.52, 5.62, rad(160), "oak");
     for (const x of [-5.72, -4.95]) bedrooms.box("steel", x, 0, 1.72, 0.02, 0.95, 0.5, rad(-20));
     for (let i = 0; i < 4; i++) bedrooms.box("steel", -5.33, 0.92, 1.54 + i * 0.12, 0.8, 0.012, 0.012, rad(-20));
-    for (const [x, k] of [
+    for (const [x, k] of /** @type {[number, string][]} */ ([
       [-5.6, "navy"],
       [-5.35, "linen"],
       [-5.1, "moss"],
-    ])
+    ]))
       bedrooms.box(k, x, 0.5, 1.72 + (x + 5.33) * 0.36, 0.2, 0.43, 0.02, rad(-20));
     bedrooms.done();
   }

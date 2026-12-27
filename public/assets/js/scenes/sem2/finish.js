@@ -1,10 +1,15 @@
 /** The finish of Semester 2: the sheet of paper everything is printed on, and the shadows. */
+/** @import { AnyMesh } from "types/kit.ts" */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { SHEET, PEN } from "./look/pen.js";
 import { sheetFrag } from "./shaders/pen.js";
 import { sheetVertex } from "./shaders/look.js";
 
-/** The sheet of paper everything is printed on, and the shadows */
+/**
+ * The sheet of paper everything is printed on, and the shadows
+ * @param {Made} made
+ */
 export function sheet({ renderer, scene }) {
   // targets: three pictures at once, then the sheet of paper
   const size = new T.Vector2(),
@@ -54,7 +59,7 @@ export function sheet({ renderer, scene }) {
     cutY = new T.Plane(new T.Vector3(0, -1, 0), 99);
   const castShade = () => {
     const hid = [];
-    scene.traverse((child) => {
+    scene.traverse((/** @type {AnyMesh} */ child) => {
       if (child.isMesh && !child.userData.shade && child.visible) {
         child.visible = false;
         hid.push(child);

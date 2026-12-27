@@ -1,8 +1,12 @@
 /** Every view: target, distance, turn, height of eye, cut, top, tags. */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { ZONES, at } from "../design/rooms.js";
 
-/** Where to look: every view, with its tags */
+/**
+ * Where to look: every view, with its tags
+ * @param {Made} made
+ */
 export function places({ state }) {
   // where to look: target, distance, turn, height of eye, cut, top, tags
   const pol3 = (d, r, y) => [Math.cos((d * Math.PI) / 180) * r, y, Math.sin((d * Math.PI) / 180) * r];

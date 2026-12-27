@@ -126,10 +126,10 @@ export function floors({ house, solid, timber }) {
   }
 
   const geometry = new T.BufferGeometry();
-  for (const [name, size] of [
+  for (const [name, size] of /** @type {[string, number][]} */ ([
     ["position", 3],
     ["normal", 3],
-  ])
+  ]))
     geometry.setAttribute(
       name,
       new T.Float32BufferAttribute(

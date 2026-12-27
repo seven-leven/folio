@@ -1,4 +1,5 @@
 /** What lives in it: cut-outs, people, birds, fish (pieces in life/). */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { breeze } from "./background/breeze.js";
 import { RIM } from "./design/hull.js";
@@ -8,7 +9,10 @@ import { shark } from "./life/shark.js";
 import { WATERLINE } from "./measures.js";
 import { steady } from "../kit/chance.js";
 
-/** Cut-outs, where the drawing has them */
+/**
+ * Cut-outs, where the drawing has them
+ * @param {Made} made
+ */
 export function cutOuts({ card, far, cut, inside }) {
   ["shirt", "clothes", "box1", "box2", "bollards", "heron"].forEach((n, i) =>
     cut(n, card, { z: -0.12 + i * 0.004, fade: true }),
@@ -40,12 +44,15 @@ export function cutOuts({ card, far, cut, inside }) {
   return { fixed, plane, boat };
 }
 
-/** People, always turned to you, and the child flying the kite */
+/**
+ * People, always turned to you, and the child flying the kite
+ * @param {Made} made
+ */
 export function people({ house, pic, faces, state }) {
-  for (const [f, w, h, x, z] of [
+  for (const [f, w, h, x, z] of /** @type {[string, number, number, number, number][]} */ ([
     ["v32_person", 1.05, 1.05, 4.5, -3.1],
     ["v34_layer-1", 1.25, 1.34, 5.0, 0.5],
-  ]) {
+  ])) {
     const m = pic(f, w, h, house);
     m.position.set(x, h / 2, z);
     faces.push(m);
@@ -65,7 +72,10 @@ export function people({ house, pic, faces, state }) {
   return { flyers, grip };
 }
 
-/** The kite, the cranes, the fish, the shark and the painted strokes */
+/**
+ * The kite, the cranes, the fish, the shark and the painted strokes
+ * @param {Made} made
+ */
 export function seaAndAir({
   tex,
   scene,
@@ -99,11 +109,11 @@ export function seaAndAir({
   );
   far.add(line);
   line.frustumCulled = false;
-  const reefFish = [
+  const reefFish = /** @type {[string, number, number, number, number][]} */ ([
     ["d111_fish-1", 0.95, 0.43, 3.6, -4.1],
     ["d19_fish-3", 0.95, 0.53, -4.6, -3.9],
     ["d110_fish-2", 1.05, 0.64, 6.6, -4.7],
-  ].map(([f, w, h, x, y], _i) => cut("fish", sea, { file: f, x, y, z: 0.05, w, h, op: 0.95, order: 11 }));
+  ]).map(([f, w, h, x, y], _i) => cut("fish", sea, { file: f, x, y, z: 0.05, w, h, op: 0.95, order: 11 }));
   const wake = { value: vec(0, 0, 99) }; // where the shark is
   const hunt = shark({ sea, SHARED, wake, fish: reefFish });
   const plan = new T.Group();

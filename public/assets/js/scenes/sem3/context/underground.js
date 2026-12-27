@@ -151,11 +151,11 @@ export function under(scene, DAY) {
   drops.frustumCulled = false;
   group.add(drops);
   const chances = Array.from({ length: DROPS * 2 }, () => [random(), random(), random(), random()]);
-  const words = [
+  const words = /** @type {[string, number, number][]} */ ([
     ["French drain", 7.62, -1.1],
     ["Soak tank", 3.75, -2.52],
     ["Rain water tank, 5 cbm", 0.25, -2.52],
-  ].map(([label, z, y]) => {
+  ]).map(([label, z, y]) => {
     const canvas = document.createElement("canvas");
     canvas.width = 640;
     canvas.height = 80;

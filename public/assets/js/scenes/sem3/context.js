@@ -1,11 +1,15 @@
 /** Around the design: neighbours, wet street, tree, bikes, what is under the street. */
+/** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { under } from "./context/underground.js";
 import { FRONT, KERB, LINE, NAVY, ROAD } from "./measures.js";
 import { town } from "./views/story.js";
 import { roadNoise, roadStones, roadMirror } from "./shaders/context.js";
 
-/** The neighbours: dark, drawn in pale line, with lit windows */
+/**
+ * The neighbours: dark, drawn in pale line, with lit windows
+ * @param {Made} made
+ */
 export function neighbours({ scene, rnd, DAY, box }) {
   const dark = town(
       new T.MeshLambertMaterial({
@@ -129,7 +133,10 @@ export function neighbours({ scene, rnd, DAY, box }) {
   return { dark, ink, faint, siteLeft, glowM };
 }
 
-/** The street: broken paving that holds water */
+/**
+ * The street: broken paving that holds water
+ * @param {Made} made
+ */
 export function street({ scene, rnd, DAY }) {
   const mirror = new T.WebGLRenderTarget(768, 768, { samples: 2, type: T.HalfFloatType }),
     wet = {
@@ -193,7 +200,10 @@ export function street({ scene, rnd, DAY }) {
   return { mirror, wet, road, street, paveM, kerbM, slabs, land };
 }
 
-/** The tree at the entrance, up through the first floor */
+/**
+ * The tree at the entrance, up through the first floor
+ * @param {Made} made
+ */
 export function entranceTree({ scene, rnd, timber }) {
   const tree = new T.Group();
   tree.position.set(1.85, 0, 3.75);
@@ -223,7 +233,10 @@ export function entranceTree({ scene, rnd, timber }) {
   return { tree };
 }
 
-/** Parked bikes */
+/**
+ * Parked bikes
+ * @param {Made} made
+ */
 export function bikes({ scene, solid }) {
   // parked bikes, drawn in the same dark
   const bikeM = solid(0x2a3250, { roughness: 0.5, metalness: 0.3 });
@@ -252,7 +265,10 @@ export function bikes({ scene, solid }) {
   return { bikeM };
 }
 
-/** The drain and tanks under the street */
+/**
+ * The drain and tanks under the street
+ * @param {Made} made
+ */
 export function underground({ scene, DAY }) {
   const below = under(scene, DAY);
   return { below };

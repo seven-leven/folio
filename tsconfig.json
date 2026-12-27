@@ -1,0 +1,26 @@
+{
+  // Checks the 3D scenes (npm run types): plain JavaScript, with types from tools/scenes/types. Nothing is built from this.
+  // Not on: noImplicitAny (small helpers may leave their arguments untyped) and strictNullChecks (the page's own pieces are known to be there).
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "strictNullChecks": false,
+    "strictFunctionTypes": false,
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": true,
+    "paths": {
+      "three/addons/*": ["./node_modules/@types/three/examples/jsm/*"],
+      "scenes/*": ["./public/assets/js/scenes/*"],
+      "types/*": ["./tools/scenes/types/*"]
+    }
+  },
+  "include": ["public/assets/js/scene.js", "public/assets/js/scenes/**/*.js", "tools/scenes/types/*.ts"]
+}

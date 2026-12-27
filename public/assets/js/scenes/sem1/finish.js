@@ -1,14 +1,19 @@
 /** The finish of Semester 1: the sun placed, clay, and the watercolour over everything (look/watercolour.js). */
+/** @import { AnyMesh } from "types/kit.ts" */
+/** @import { Made } from "types/sem1.ts" */
 import * as T from "three";
 import { createLook } from "./look/watercolour.js";
 
-/** Where the middle of the detail is, once everything is in */
+/**
+ * Where the middle of the detail is, once everything is in
+ * @param {Made} made
+ */
 export function middle({ model, scenery }) {
   model.updateMatrixWorld(true);
   // A sample of real vertices, not the box's corners: a site drawn at an angle has a much bigger
   // box than silhouette
   const corners = [];
-  model.traverse((child) => {
+  model.traverse((/** @type {AnyMesh} */ child) => {
     if (!child.isMesh || scenery.has(child)) return;
     const pos = child.geometry.attributes.position;
     const step = Math.max(1, Math.floor(pos.count / 1500));
@@ -27,7 +32,10 @@ export function middle({ model, scenery }) {
   return { corners, core };
 }
 
-/** The sun, placed by the building's size */
+/**
+ * The sun, placed by the building's size
+ * @param {Made} made
+ */
 export function sunlight({ sun, scenery, box, centre, span }) {
   sun.position.set(centre.x + span, box.max.y + span * 1.4, centre.z + span * 0.6);
   sun.target.position.copy(centre);
@@ -39,7 +47,10 @@ export function sunlight({ sun, scenery, box, centre, span }) {
   sc.updateProjectionMatrix();
 }
 
-/** Clay, a white card model, and the watercolour: one turns the other off */
+/**
+ * Clay, a white card model, and the watercolour: one turns the other off
+ * @param {Made} made
+ */
 export function styles({ fig, scene, request, model, pages, state }) {
   // The section cut's plane list, shared by every model material (empty = no cut); see below
   const plane = new T.Plane();
@@ -58,7 +69,7 @@ export function styles({ fig, scene, request, model, pages, state }) {
     side: T.DoubleSide,
   });
   const originals = new Map();
-  model.traverse((child) => child.isMesh && originals.set(child, child.material));
+  model.traverse((/** @type {AnyMesh} */ child) => child.isMesh && originals.set(child, child.material));
   const toClay = (m) => (m.transparent ? clayGlass : clay);
   // Ink lines on the creases, as on a drawing; made the first time clay is turned on
   let edges = null;
@@ -101,8 +112,11 @@ export function styles({ fig, scene, request, model, pages, state }) {
   return { plane, planes, clay, clayGlass, originals, setClay, clayBtn, lookBtn, setLook };
 }
 
-/** The watercolour */
-export function paint({ fig, renderer, scene, sun, camera, model, box, span, ground, core, planes, state }) {
+/**
+ * The watercolour
+ * @param {Made} made
+ */
+export function paint({ fig, renderer, scene, camera, model, box, span, ground, core, planes, state }) {
   if (fig.dataset.look) {
     // Pen lines need more dots than plain shading: at least 1.75 to a pixel, and up to 2.5 on a phone
     renderer.setPixelRatio(Math.max(1.75, Math.min(devicePixelRatio, 2.5)));
@@ -112,7 +126,6 @@ export function paint({ fig, renderer, scene, sun, camera, model, box, span, gro
       camera,
       model,
       ground,
-      sun,
       planes,
       box,
       span,
@@ -122,7 +135,10 @@ export function paint({ fig, renderer, scene, sun, camera, model, box, span, gro
   }
 }
 
-/** The style it opens with */
+/**
+ * The style it opens with
+ * @param {Made} made
+ */
 export function first({ setClay, clayBtn, lookBtn, setLook }) {
   if (lookBtn?.getAttribute("aria-pressed") === "true") setLook(true);
   else if (clayBtn?.getAttribute("aria-pressed") === "true") setClay(true);

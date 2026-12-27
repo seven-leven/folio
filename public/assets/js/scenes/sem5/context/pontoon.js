@@ -14,10 +14,10 @@ export const swell = (x, z, t) =>
 function merged(list) {
   const geometry = new T.BufferGeometry();
   const flat = list.map((b) => b.toNonIndexed());
-  for (const [name, size] of [
+  for (const [name, size] of /** @type {[string, number][]} */ ([
     ["position", 3],
     ["normal", 3],
-  ])
+  ]))
     geometry.setAttribute(
       name,
       new T.Float32BufferAttribute(

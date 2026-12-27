@@ -1,4 +1,5 @@
 /** The look of Semester 2: canvas, drawing tools, the sheet of paper (pens and hatches: look/pen.js). */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { dress as dressCanvas } from "../kit/controls.js";
 import { reduceMotion } from "../kit/stage.js";
@@ -7,7 +8,10 @@ import { loadModel } from "./design/model.js";
 import { PATH } from "./design/rooms.js";
 import { PEN, mark } from "./look/pen.js";
 
-/** The drawing's canvas, scene and camera; the model is read */
+/**
+ * The drawing's canvas, scene and camera; the model is read
+ * @param {Made} made
+ */
 export async function canvas({ say, label }) {
   const calm = reduceMotion,
     asked = new URLSearchParams(location.search).get("3d");
@@ -21,7 +25,10 @@ export async function canvas({ say, label }) {
   return { calm, asked, rhino, renderer, scene, camera, canvas };
 }
 
-/** The tools every part draws with: groups, marks and joined meshes */
+/**
+ * The tools every part draws with: groups, marks and joined meshes
+ * @param {Made} made
+ */
 export function tools({ scene }) {
   PEN.uHole.value = FLIGHTS.map((f) => new T.Vector4(...f.c, f.r, f.from));
   PEN.uWinA.value = new T.Vector4(WIN.s0, WIN.s1, WIN.y0, WIN.y1);
@@ -53,7 +60,7 @@ export function tools({ scene }) {
   // one mesh out of many small ones
   const join = (list) => {
     const geometry = new T.BufferGeometry();
-    for (const [name, itemSize] of [
+    for (const [name, itemSize] of /** @type {[string, number][]} */ ([
       ["position", 3],
       ["normal", 3],
       ["q", 2],
@@ -61,7 +68,7 @@ export function tools({ scene }) {
       ["id", 1],
       ["rng", 4],
       ["rnx", 2],
-    ]) {
+    ])) {
       const a = new Float32Array(list.reduce((s, x) => s + x.attributes[name].array.length, 0));
       let i = 0;
       for (const x of list) {

@@ -1,4 +1,5 @@
 /** The design itself: the hexagon from first block to furnished studio (pieces in design/). */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { rails, solar, stairs, windows } from "./design/envelope.js";
 import { first } from "./design/first-floor.js";
@@ -10,7 +11,10 @@ import { CRAYON, art, scroll } from "./design/art.js";
 import { FRAMES } from "./life/drawings.js";
 import { MARK, PEN, mark, handFrom } from "./look/pen.js";
 
-/** The three blocks the form grows from */
+/**
+ * The three blocks the form grows from
+ * @param {Made} made
+ */
 export function massing({ groups, group, add }) {
   handFrom(9, 5222);
   const mass = [
@@ -26,7 +30,10 @@ export function massing({ groups, group, add }) {
   return { mass };
 }
 
-/** The building: floors, walls, timber frame, stair, roof */
+/**
+ * The building: floors, walls, timber frame, stair, roof
+ * @param {Made} made
+ */
 export function building({ rhino, group, add, join }) {
   handFrom(12, 5225);
   group("floors");
@@ -127,7 +134,10 @@ export function building({ rhino, group, add, join }) {
   return { starM, spokeM, ringM };
 }
 
-/** A piece of floor, lifted out in front and pulled apart */
+/**
+ * A piece of floor, lifted out in front and pulled apart
+ * @param {Made} made
+ */
 export function floorSample({ groups, group }) {
   handFrom(51, 8558);
   const SAMPLE = [0.7, 8.9];
@@ -147,7 +157,10 @@ export function floorSample({ groups, group }) {
   return { SAMPLE, lifts };
 }
 
-/** Furniture, pots and pictures */
+/**
+ * Furniture, pots and pictures
+ * @param {Made} made
+ */
 export function insides({ groups, group, add, join, tex }) {
   handFrom(56, 8563);
   const furniture = furnish(),
@@ -168,7 +181,8 @@ export function insides({ groups, group, add, join, tex }) {
       const geometry = new T.PlaneGeometry(w, h).toNonIndexed();
       if (uvf) {
         const u = geometry.attributes.uv;
-        for (let i = 0; i < u.count; i++) u.setXY(i, ...uvf(u.getX(i), u.getY(i)));
+        for (let i = 0; i < u.count; i++)
+          u.setXY(i, .../** @type {[u: number, v: number]} */ (uvf(u.getX(i), u.getY(i))));
       }
       return dress(geometry.applyMatrix4(m4));
     },
@@ -259,7 +273,10 @@ export function insides({ groups, group, add, join, tex }) {
   return { furniture, artRows, live, floorArt, mobile, mob, firstFloor };
 }
 
-/** Arrows that carry the weight down to the ground */
+/**
+ * Arrows that carry the weight down to the ground
+ * @param {Made} made
+ */
 export function loads({ groups, group }) {
   handFrom(218, 9241);
   group("loads");

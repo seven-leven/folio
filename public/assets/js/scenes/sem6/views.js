@@ -1,4 +1,5 @@
 /** Where it is seen from: the camera along the story, tours, buttons, turning by hand. */
+/** @import { Made } from "types/sem6.ts" */
 import * as T from "three";
 import { buttonRow } from "../kit/controls.js";
 import { ease } from "../kit/ease.js";
@@ -9,7 +10,7 @@ import { shops } from "./views/shops.js";
 import { SHARED } from "./look/paint.js";
 
 const mixn = (a, b, t) => a + (b - a) * t;
-const NOTE = [
+const NOTE = /** @type {[from: number, words: string][]} */ ([
   [0, "The City that Forgets: one grey over everything"],
   [0.15, "Covers: the grey becomes the block"],
   [0.3, "Cracks: along the wind line"],
@@ -17,9 +18,9 @@ const NOTE = [
   [0.54, "Lifts: one half goes up half a storey, and one walk climbs all the way round"],
   [0.68, "Breaks free: the colour was there all along"],
   [0.95, "Known Again"],
-];
+]);
 const vec = (...a) => new T.Vector3(...a),
-  CAM = [
+  CAM = /** @type {[told: number, turn: number, tip: number, away: number, at: T.Vector3, wide: number][]} */ ([
     [0, 214, 44, 100, vec(0, -3, 0), 34],
     [0.12, 220, 52, 104, vec(0, -3, 0), 34],
     [0.28, 226, 34, 132, vec(0, 13, 0), 34],
@@ -28,21 +29,30 @@ const vec = (...a) => new T.Vector3(...a),
     [0.68, 224, 32, 126, vec(0, 15, 0), 34],
     [0.86, 214, 30, 130, vec(0, 14, 0), 34],
     [1, 156, 21, 138, vec(0, 15, 0), 34],
-  ]; // [when, compass, up, far, at, lens]
+  ]); // [when, compass, up, far, at, lens]
 
-/** The tour along the shops */
+/**
+ * The tour along the shops
+ * @param {Made} made
+ */
 export function shopTour({ head, over }) {
   const street = shops(head.stops, over);
   return { street };
 }
 
-/** The section that slides through */
+/**
+ * The section that slides through
+ * @param {Made} made
+ */
 export function sectionTour({ head, over }) {
   const sec = section(head, over);
   return { sec };
 }
 
-/** Where the camera stands, along the story and in each tour */
+/**
+ * Where the camera stands, along the story and in each tour
+ * @param {Made} made
+ */
 export function camera({ camera, climber, street, sec, state }) {
   const asked = new URLSearchParams(location.search).get("3d");
   Object.assign(state, {
@@ -98,7 +108,10 @@ export function camera({ camera, climber, street, sec, state }) {
   return { asked, tour, pose };
 }
 
-/** How far each view has got, and what it says */
+/**
+ * How far each view has got, and what it says
+ * @param {Made} made
+ */
 export function words({ climber, street, sec, tour, state }) {
   const where = () => tour[state.view] ?? state.told;
   const words = () =>
@@ -114,7 +127,10 @@ export function words({ climber, street, sec, tour, state }) {
   return { where, words };
 }
 
-/** The views' buttons, Play, the slider and Night */
+/**
+ * The views' buttons, Play, the slider and Night
+ * @param {Made} made
+ */
 export function controls({ slider, nightButton, playButton, buttons, over, sec, tour, where, set, state }) {
   const row = buttonRow("Views", buttons);
   const pick = (name, on) => {
@@ -129,7 +145,8 @@ export function controls({ slider, nightButton, playButton, buttons, over, sec, 
       if (!on) tour.section = sec.hero;
     }
     state.playing = on && name !== "court";
-    for (const b of row.children) b.setAttribute("aria-pressed", String(b.dataset.k === name));
+    for (const b of /** @type {HTMLCollectionOf<HTMLElement>} */ (row.children))
+      b.setAttribute("aria-pressed", String(b.dataset.k === name));
     slider.previousElementSibling.textContent = VIEWS[name][1];
     slider.nextElementSibling.textContent = VIEWS[name][2];
     set();
@@ -183,7 +200,10 @@ export function controls({ slider, nightButton, playButton, buttons, over, sec, 
   return { pick, dark };
 }
 
-/** Turning and zooming by hand */
+/**
+ * Turning and zooming by hand
+ * @param {Made} made
+ */
 export function turning({ canvas, state }) {
   let close = false,
     pinch = 0; // the wheel scrolls the page until the drawing is pressed
@@ -193,7 +213,7 @@ export function turning({ canvas, state }) {
     down.set(event.pointerId, [event.clientX, event.clientY]);
     canvas.setPointerCapture(event.pointerId);
   });
-  for (const k of ["pointerup", "pointercancel"])
+  for (const k of /** @type {const} */ (["pointerup", "pointercancel"]))
     canvas.addEventListener(k, (event) => {
       down.delete(event.pointerId);
       pinch = 0;
@@ -227,7 +247,10 @@ export function turning({ canvas, state }) {
   );
 }
 
-/** Sets everything to how far the story has got */
+/**
+ * Sets everything to how far the story has got
+ * @param {Made} made
+ */
 export function stages({
   slider,
   note,
@@ -281,7 +304,11 @@ export function stages({
       toSun(...(state.cutOn ? [338, 40] : [238, 30]));
       aim();
     }
-    SHARED.uCut.value.set(...(state.cutOn ? sec.plane(tour.section) : [0, 0, 0, 99]));
+    SHARED.uCut.value.set(
+      .../** @type {[x: number, y: number, z: number, d: number]} */ (
+        state.cutOn ? sec.plane(tour.section) : [0, 0, 0, 99]
+      ),
+    );
     groups.inn.visible = earth.visible = state.cutOn;
     if (state.cutOn) line.mesh.visible = false;
     SHARED.uHere.value = 99;

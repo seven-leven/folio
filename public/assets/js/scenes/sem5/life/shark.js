@@ -141,10 +141,10 @@ export function shark({ sea, SHARED, wake, fish }) {
   const black = new T.MeshBasicMaterial({ color: 0x15181a });
   const pale = new T.MeshBasicMaterial({ color: 0xb9beb4 });
   for (const s of [1, -1]) {
-    for (const [r, out, paint] of [
+    for (const [r, out, paint] of /** @type {[number, number, T.Material][]} */ ([
       [0.03, 0, pale],
       [0.02, 0.013, black],
-    ]) {
+    ])) {
       const eye = new T.Mesh(new T.SphereGeometry(r, 14, 10), paint);
       eye.position.set((0.5 - 0.085) * LONG, 0.012 * LONG, s * (0.0415 * LONG + out));
       body.add(eye);

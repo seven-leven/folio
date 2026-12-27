@@ -1,4 +1,5 @@
 /** The homestay's inside: tiles, the charger, the section's rooms, and every lamp. */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { curtain } from "./cloth.js";
 import { floorAndFootings } from "./footings.js";
@@ -19,7 +20,10 @@ import {
 } from "../shaders/inside.js";
 import { PAIR } from "../measures.js";
 
-/** The living room's tiles, and the buggy's charger by the stair */
+/**
+ * The living room's tiles, and the buggy's charger by the stair
+ * @param {Made} made
+ */
 export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
   {
     const L = [];
@@ -82,7 +86,10 @@ export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
   return { charging };
 }
 
-/** What only the section shows: rooms, fans, clock, footings, curtains */
+/**
+ * What only the section shows: rooms, fans, clock, footings, curtains
+ * @param {Made} made
+ */
 export function sectionRooms({ scene, time, ink, teal, pen, over, flat, sharp }) {
   const sheet = new T.Group();
   scene.add(sheet);
@@ -142,7 +149,7 @@ export function sectionRooms({ scene, time, ink, teal, pen, over, flat, sharp })
         [0.02, 0],
       ]; // prettier-ignore
       const [c, d] = [Math.cos(n * 1.5708), Math.sin(n * 1.5708)];
-      const at = ([x, y]) => [x * c - y * d, x * d + y * c, 0];
+      const at = (/** @type {number[]} */ [x, y]) => [x * c - y * d, x * d + y * c, 0];
       return petal.slice(1).flatMap((q, i) => [...at(petal[i]), ...at(q)]);
     }),
     0.8,
@@ -198,7 +205,10 @@ export function sectionRooms({ scene, time, ink, teal, pen, over, flat, sharp })
   return { sheet, shown, put, onlyFlat, drawn, hub, fan, exhaust, hands };
 }
 
-/** String lights, planters, the lamps, and the power behind them */
+/**
+ * String lights, planters, the lamps, and the power behind them
+ * @param {Made} made
+ */
 export function lamps({
   scene,
   time,
@@ -270,7 +280,10 @@ export function lamps({
   {
     const unit = SHEET.w / 1400;
     const on = (x, y) => [SHEET.x + x * unit, SHEET.y - y * unit];
-    for (const [i, [[x, y], w, h, cone]] of [
+    for (const [
+      i,
+      [[x, y], w, h, cone],
+    ] of /** @type {[at: [number, number], w: number, h: number, cone: number][]} */ ([
       [[-1.57, 5.72], 1.4, 1.4, 0],
       [[-0.2, 5.72], 1.4, 1.4, 0],
       [[-3.95, 6.82], 1.3, 1.6, 0],
@@ -282,7 +295,7 @@ export function lamps({
       [[-6.9, 2.86], 1.7, 2.6, 1],
       [[-4.24, 2.22], 1.15, 2, 1],
       [[-8.82, 1.25], 1.2, 1.2, 0],
-    ].entries()) {
+    ]).entries()) {
       const geometry = new T.PlaneGeometry(w, h);
       geometry.translate(x, cone ? y - h / 2 : y, 0);
       const material = new T.ShaderMaterial({
