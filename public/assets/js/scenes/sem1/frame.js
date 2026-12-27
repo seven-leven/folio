@@ -1,7 +1,11 @@
 /** What happens on every frame, and at each size: it draws on demand. */
+/** @import { Made } from "types/sem1.ts" */
 import { reduceMotion } from "../kit/stage.js";
 
-/** Redraws what drifts, about 30 times a second, while it is on screen */
+/**
+ * Redraws what drifts, about 30 times a second, while it is on screen
+ * @param {Made} made
+ */
 export function keepMoving({ stage, renderer, request, resize, model, pages, fan, soft, state }) {
   // A look that drifts, or a soft part, is redrawn about 30 times a second, but only while it's on the screen
   if ((state.look?.drift || soft || pages || fan) && !reduceMotion) {
@@ -54,7 +58,10 @@ export function keepMoving({ stage, renderer, request, resize, model, pages, fan
   }
 }
 
-/** Onto the page, at the view the link asks for */
+/**
+ * Onto the page, at the view the link asks for
+ * @param {Made} made
+ */
 export function ready({ fig, stage, renderer, resize, goTo }) {
   stage.append(renderer.domElement);
   goTo("outside");

@@ -307,7 +307,7 @@ export function scroll() {
   );
   const mixd = parts
     .map((p, i) => [p, (i * 0.37) % 1])
-    .sort((a, b) => a[1] - b[1])
+    .sort((a, b) => +a[1] - +b[1])
     .map((p) => p[0]);
   for (let f = 0; f < FRAMES; f++) {
     x.save();

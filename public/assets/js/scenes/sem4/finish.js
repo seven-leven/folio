@@ -1,8 +1,12 @@
 /** The finish of Semester 4: pen lines at every edge, and the heavy red outline. */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { printVertex, printFragment } from "./shaders/look.js";
 
-/** The print: pen lines at every edge, and the heavy red outline */
+/**
+ * The print: pen lines at every edge, and the heavy red outline
+ * @param {Made} made
+ */
 export function print({ scene, sliced, dusk, ink, teal, red }) {
   const outer = ink(0xb32a1f, teal);
   const post = new T.ShaderMaterial({
@@ -27,6 +31,6 @@ export function print({ scene, sliced, dusk, ink, teal, red }) {
   const page = new T.Mesh(new T.PlaneGeometry(2, 2), post);
   page.frustumCulled = false;
   postScene.add(page);
-  scene.traverse((child) => child.isLight && child.layers.enable(1));
+  scene.traverse((/** @type {T.Light} */ child) => child.isLight && child.layers.enable(1));
   return { post, postScene, postCamera };
 }

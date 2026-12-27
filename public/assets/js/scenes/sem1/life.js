@@ -1,16 +1,21 @@
 /** What lives in it: wind, pages, fan, bean bag (life/soft.js). */
+/** @import { AnyMesh } from "types/kit.ts" */
+/** @import { Made } from "types/sem1.ts" */
 import * as T from "three";
 import { reduceMotion } from "../kit/stage.js";
 import { createFan, createPages, createSoft } from "./life/soft.js";
 
-/** The open book's pages, and the fan that turns them */
+/**
+ * The open book's pages, and the fan that turns them
+ * @param {Made} made
+ */
 export function wind({ camera, model }) {
   // An open book's loose page, if the model has one, turns in the wind
-  const loose = model.getObjectByName("Page");
+  const loose = /** @type {AnyMesh} */ (model.getObjectByName("Page"));
   let pages = null;
   if (loose) {
     let print = null;
-    model.traverse((child) => {
+    model.traverse((/** @type {AnyMesh} */ child) => {
       if (child.isMesh && child.material.name === "Book print") print = child.material;
     });
     pages = createPages({ page: loose, print: print ?? loose.material });
@@ -25,13 +30,16 @@ export function wind({ camera, model }) {
   return { pages, fan };
 }
 
-/** The bean bag to press */
+/**
+ * The bean bag to press
+ * @param {Made} made
+ */
 export function beanBag({ fig, renderer, camera, model }) {
   let soft = null; // the bean bag
   // One soft part, such as a bean bag, to press
   if (fig.dataset.soft && !reduceMotion) {
     let mesh = null;
-    model.traverse((child) => {
+    model.traverse((/** @type {AnyMesh} */ child) => {
       if (child.isMesh && child.material.name?.toLowerCase() === fig.dataset.soft) mesh = child;
     });
     if (mesh) {

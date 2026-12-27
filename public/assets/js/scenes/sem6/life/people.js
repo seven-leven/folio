@@ -172,9 +172,9 @@ export function troop(kind, list, shared) {
     hair = perPerson("hair", 3);
   geometry.instanceCount = count;
   list.forEach((p, i) => {
-    tint.setXYZ(i, ...p.tint.toArray());
-    skin.setXYZ(i, ...p.skin.toArray());
-    hair.setXYZ(i, ...p.hair.toArray());
+    tint.setXYZ(i, p.tint.r, p.tint.g, p.tint.b);
+    skin.setXYZ(i, p.skin.r, p.skin.g, p.skin.b);
+    hair.setXYZ(i, p.hair.r, p.hair.g, p.hair.b);
     look.setXYZW(i, 1, p.size, 0, 0);
   });
   // mv: stride phase, stride size, wave 0-1, sitting 0-1.   look: colour 0-1, size, head turn

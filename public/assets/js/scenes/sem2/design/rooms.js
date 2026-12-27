@@ -17,23 +17,23 @@ export const at = (i, s, d) => {
   return [cos * d - sin * s, sin * d + cos * s];
 }; // s along the bay, d out from the middle
 
-export const ZONES = [
+export const ZONES = /** @type {[name: string, side: number, along: number, out: number][]} */ ([
   ["Lobby and stair", 0, 0, 4.4],
   ["Store", 1, 0, 5],
   ["Exhibition", 2, 0, 5],
   ["Paper and drawing", 3, 0, 5],
   ["Clay", 4, 0, 5],
   ["Painting", 5, 0, 5],
-];
+]);
 
 export const BOARD = [-3.3, -2.25],
   AXIS = Math.atan2(0.565, 0.825);
 
-export const CLASS = [
+export const CLASS = /** @type {[radius: number, turns: number[]][]} */ ([
   [1.7, [-30, -7, 16]],
   [2.6, [-27, -11, 5, 21]],
   [3.5, [-19, -7, 5, 17]],
-].flatMap(([r, list], i) =>
+]).flatMap(([r, list], i) =>
   list.map((d, j) => {
     const a = AXIS + (d * Math.PI) / 180;
     return { x: BOARD[0] + Math.cos(a) * r, z: BOARD[1] + Math.sin(a) * r, a, kid: (i * 4 + j) % 5 !== 3 };

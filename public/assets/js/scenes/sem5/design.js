@@ -1,4 +1,6 @@
 /** The design itself: the floating house and everything built in it (pieces in design/). */
+/** @import { AnyMesh } from "types/kit.ts" */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { deck } from "./design/deck.js";
 import { doors } from "./design/doors.js";
@@ -9,7 +11,10 @@ import { joints, plantStems, trueUp } from "./design/steel.js";
 import { systems } from "./design/systems.js";
 import { steady } from "../kit/chance.js";
 
-/** The house, from the Rhino model */
+/**
+ * The house, from the Rhino model
+ * @param {Made} made
+ */
 export function house({ pack, SHARED, house, skin }) {
   SHARED.prof.value = pack.head.hull.map((v) => v || 6.49);
   const main = [];
@@ -28,7 +33,10 @@ export function house({ pack, SHARED, house, skin }) {
   return { main };
 }
 
-/** Solar strips that fan out over the green roof */
+/**
+ * Solar strips that fan out over the green roof
+ * @param {Made} made
+ */
 export function solarStrips({ house, look, solid, vec, pic }) {
   const rnd = steady(921637489);
   {
@@ -150,7 +158,7 @@ export function solarStrips({ house, look, solid, vec, pic }) {
     leafGeometry.setAttribute("position", new T.Float32BufferAttribute(leafPoints, 3));
     leafGeometry.setAttribute("uv", new T.Float32BufferAttribute(leafUvs, 2));
     const leaves = pic("vine", 1, 1, house, { lit: 0.92, give: 0.07 });
-    leaves.geometry = leafGeometry;
+    /** @type {AnyMesh} */ (leaves).geometry = leafGeometry;
     leaves.castShadow = true;
     leaves.material.alphaTest = 0.4;
     leaves.customDepthMaterial = new T.MeshDepthMaterial({
@@ -165,7 +173,10 @@ export function solarStrips({ house, look, solid, vec, pic }) {
   }
 }
 
-/** Ivy up the core, and pots */
+/**
+ * Ivy up the core, and pots
+ * @param {Made} made
+ */
 export function plants({ house, solid, pic }) {
   const rnd = steady(1744791423);
   // ivy climbs the core; pots stand about
@@ -200,7 +211,10 @@ export function plants({ house, solid, pic }) {
   return { faces };
 }
 
-/** Floors, steel joints, roof frame, deck, hull and sliding doors */
+/**
+ * Floors, steel joints, roof frame, deck, hull and sliding doors
+ * @param {Made} made
+ */
 export function details({ scene, SHARED, house, skin, main, solid }) {
   floors({ house, solid, timber: main.find((m) => m.name === "wood").material }).layers.enable(1);
   const made = (k) => main.find((m) => m.name === k).material;
@@ -213,8 +227,11 @@ export function details({ scene, SHARED, house, skin, main, solid }) {
   return { gangway, slide };
 }
 
-/** Water, air and power through the house */
-export function services({ SHARED, night, house, card, look, solid, pic, room }) {
-  const flow = systems({ house, card, solid, room, pic, SHARED, night, look });
+/**
+ * Water, air and power through the house
+ * @param {Made} made
+ */
+export function services({ SHARED, night, house, card, look, pic, room }) {
+  const flow = systems({ house, card, room, pic, SHARED, night, look });
   return { flow };
 }

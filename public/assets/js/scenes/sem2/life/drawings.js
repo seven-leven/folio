@@ -5,6 +5,7 @@ import { knee, POSES, KIDS } from "./poses.js";
 export const FRAMES = 12,
   CELL = 176;
 
+/** @returns {[HTMLCanvasElement, CanvasRenderingContext2D]} */
 export const canvas = (w, h) => {
   const c = document.createElement("canvas");
   c.width = w;

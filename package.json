@@ -24,6 +24,7 @@
     "model": "node tools/models/model.ts",
     "links": "npm run build && node tools/links.ts",
     "release": "node tools/release.ts",
+    "types": "tsc",
     "lint": "biome lint",
     "fmt": "biome format --write",
     "fmt:check": "biome format"
@@ -36,6 +37,8 @@
   "devDependencies": {
     "@biomejs/biome": "2.5.15",
     "@types/node": "24.19.2",
-    "parse5": "8.0.1"
+    "@types/three": "0.186.0",
+    "parse5": "8.0.1",
+    "typescript": "7.1.2"
   }
 }

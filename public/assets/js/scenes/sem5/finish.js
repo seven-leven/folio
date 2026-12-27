@@ -1,9 +1,13 @@
 /** The finish of Semester 5: printed on a postcard, with the drawing's thick white outline. */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { afterDark } from "./night/after-dark.js";
 import { postcardVertex, postcardFragment } from "./shaders/look.js";
 
-/** Printed on a postcard: the drawing's own paper, colour grade and grain */
+/**
+ * Printed on a postcard: the drawing's own paper, colour grade and grain
+ * @param {Made} made
+ */
 export function postcard({ tex, house, near }) {
   const dusk = afterDark([[0, 0, 0], ...near.map((g) => [g.position.x, g.position.z, g.userData.turn])], house);
   const post = new T.ShaderMaterial({
@@ -27,11 +31,14 @@ export function postcard({ tex, house, near }) {
   return { dusk, post, postScene, postCamera };
 }
 
-/** The drawing's thick white outline: the house alone, as one solid shape */
+/**
+ * The drawing's thick white outline: the house alone, as one solid shape
+ * @param {Made} made
+ */
 export function outline({ renderer, scene, camera, controls, house, skin, rad, post, state }) {
   const TURN = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), -Math.PI / 2); // opens on the plan's own section line
   for (const k of ["wood", "concrete", "paper", "roof", "frame"]) house.getObjectByName(k).layers.enable(1);
-  scene.traverse((child) => child.isLight && child.layers.enable(1));
+  scene.traverse((/** @type {T.Light} */ child) => child.isLight && child.layers.enable(1));
   {
     const fill = (R, y0, y1, x = 0, z = 0) => {
       const geometry = new T.CylinderGeometry(R, R, y1 - y0, 48);

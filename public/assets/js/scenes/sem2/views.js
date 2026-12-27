@@ -1,9 +1,13 @@
 /** Where it is seen from: named places, buttons, story, tags. */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { buttonRow } from "../kit/controls.js";
 import { LAYERS } from "./design/parts.js";
 
-/** The views' buttons, the story, night, and turning by hand */
+/**
+ * The views' buttons, the story, night, and turning by hand
+ * @param {Made} made
+ */
 export function controls({ slider, note, nightButton, playButton, buttons, canvas, VIEWS, state }) {
   // the views' two rows of buttons go above the page's own bar
   const viewRow = buttonRow("Views", buttons),
@@ -27,14 +31,16 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
     state.yaw = state.pitch = 0;
     state.zoom = 1;
     const top = VIEWS[pick].in ?? pick;
-    for (const b of viewRow.children) b.setAttribute("aria-pressed", String(b.dataset.k === top));
+    for (const b of /** @type {HTMLCollectionOf<HTMLElement>} */ (viewRow.children))
+      b.setAttribute("aria-pressed", String(b.dataset.k === top));
     const subs = VIEWS[top].sub ? Object.entries(VIEWS).filter(([q, v]) => q === top || v.in === top) : [];
     if (subRow.dataset.of !== top) {
       subRow.dataset.of = top;
       subRow.replaceChildren(...subs.map(([q, v]) => button(v.sub, q)));
     }
     subRow.hidden = !subs.length;
-    for (const b of subRow.children) b.setAttribute("aria-pressed", String(b.dataset.k === pick));
+    for (const b of /** @type {HTMLCollectionOf<HTMLElement>} */ (subRow.children))
+      b.setAttribute("aria-pressed", String(b.dataset.k === pick));
     if (pick !== "whole" && +slider.value < 0.98) {
       play(false);
       slider.value = 1;
@@ -70,7 +76,7 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
       return { ...tag, b: label, i };
     });
   };
-  const STEPS = [
+  const STEPS = /** @type {[from: number, words: string][]} */ ([
     [0, "A hexagon on paper"],
     [0.06, "Extrude it"],
     [0.16, "Divide it into 3 parts"],
@@ -81,7 +87,7 @@ export function controls({ slider, note, nightButton, playButton, buttons, canva
     [0.7, "Fill it in"],
     [0.84, "Let the children in"],
     [0.93, null],
-  ];
+  ]);
   Object.assign(state, { playing: false, playedTo: 0 });
   const play = (on) => {
     state.playing = on;

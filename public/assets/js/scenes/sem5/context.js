@@ -1,4 +1,5 @@
 /** Around the design: moorings, walkway, the neighbours. */
+/** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { cluster } from "./context/cluster.js";
 import { pontoons } from "./context/pontoon.js";
@@ -6,7 +7,10 @@ import { RIM, turned } from "./design/hull.js";
 import { WATERLINE } from "./measures.js";
 import { steady } from "../kit/chance.js";
 
-/** Bollards, ropes to the lagoon bed, the fender, and coral on its cage */
+/**
+ * Bollards, ropes to the lagoon bed, the fender, and coral on its cage
+ * @param {Made} made
+ */
 export function moorings({ SHARED, house, solid, vec, pic, rope, ring, deckGlow }) {
   // iron bollards with a rope round each; every line runs over the edge to the lagoon bed and grows oysters
   for (let i = 0; i < 8; i++) {
@@ -84,11 +88,11 @@ export function moorings({ SHARED, house, solid, vec, pic, rope, ring, deckGlow 
     solid(new T.TubeGeometry(new T.CatmullRomCurve3(P), 14, 0.022, 6), "frame");
   }
   const rnd = steady(7);
-  const kinds = [
+  const kinds = /** @type {[file: string, wide: number][]} */ ([
     ["d112_coral-3", 1],
     ["d113_coral-2", 1.02],
     ["d114_coral-1", 0.95],
-  ];
+  ]);
   for (let i = 0; i < 66; i++) {
     const angle = i * 2.39996,
       y = -1.65 - 1.3 * Math.sqrt(rnd()),
@@ -109,7 +113,10 @@ export function moorings({ SHARED, house, solid, vec, pic, rope, ring, deckGlow 
   return { hullR };
 }
 
-/** The timber walkway and the neighbours */
+/**
+ * The timber walkway and the neighbours
+ * @param {Made} made
+ */
 export function neighbours({ scene, SHARED, night, look, solo, skin, main, solid, pic }) {
   const rnd = steady(2084806829);
   const { walk, walks, lights, ride } = pontoons({ scene, skin, dist: solo });

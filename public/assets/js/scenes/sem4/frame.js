@@ -1,10 +1,14 @@
 /** What happens on every frame, and at each size: slice, move, draw. */
+/** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
 import { reduceMotion } from "../kit/stage.js";
 import { CUT, SHEET, WHOLE } from "./measures.js";
 import { SHEET_UNIT } from "./measures.js";
 
-/** Fits the picture to its figure */
+/**
+ * Fits the picture to its figure
+ * @param {Made} made
+ */
 export function sizes({ slider, renderer, camera, pens, screen, post, place, state }) {
   state.cutAt = Number(slider.value);
   const ease = (v) => v * v * (3 - 2 * v);
@@ -37,7 +41,10 @@ export function sizes({ slider, renderer, camera, pens, screen, post, place, sta
   return { ease, resize };
 }
 
-/** Slices, moves and draws */
+/**
+ * Slices, moves and draws
+ * @param {Made} made
+ */
 export function frames({
   slider,
   nightButton,
@@ -140,7 +147,7 @@ export function frames({
     earth.position.set(0, -15.01, cut);
     const ends = across(cut);
     earth.visible = eased >= 0.002 && Boolean(ends);
-    if (ends) range.value.set(...ends);
+    if (ends) range.value.set(.../** @type {[number, number]} */ (ends));
     const aside = Math.abs(sph.theta) + Math.abs(sph.phi - FRONT.ph);
     grow.value = T.MathUtils.smoothstep(sliced.value, 0.55, 1) * (1 - T.MathUtils.smoothstep(aside, 0.12, 0.6));
     ground.scale.x = under.scale.x = 1 + 4 * grow.value; // square on, the section runs on past the block
@@ -201,7 +208,7 @@ export function frames({
         p.rotation.z =
           -0.025 - 0.045 * (0.7 + 0.3 * Math.sin(clock * 0.43 + i)) * Math.sin(clock * (1.75 - i * 0.2) + i * 1.7);
       });
-      const threads = cord.geometry.attributes.from.data;
+      const threads = /** @type {T.InterleavedBufferAttribute} */ (cord.geometry.attributes.from).data;
       string.cord(clock, threads.array);
       threads.needsUpdate = true;
       string.bulbs(clock, bulbs.attributes.position.array);
@@ -271,7 +278,10 @@ export function frames({
   return { frame };
 }
 
-/** The first view, once every picture is in */
+/**
+ * The first view, once every picture is in
+ * @param {Made} made
+ */
 export async function ready({ stage, pack, renderer, camera, winds, HOME, state }) {
   camera.position.copy(HOME.at).add(new T.Vector3(1, 1, 1));
   await pack.ready();

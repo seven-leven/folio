@@ -35,10 +35,10 @@ export function section(head, box) {
     put = (x, y, d, o) => o.set(NORMAL[0] * d + ACROSS[0] * x, y, NORMAL[2] * d + ACROSS[2] * x),
     spot = new T.Vector3();
   const levels = [];
-  for (const [x, b, _name] of [
+  for (const [x, b, _name] of /** @type {[number, number, string][]} */ ([
     [-29.4, 0, "A"],
     [31.2, 1.55, "B"],
-  ])
+  ]))
     for (let i = 0; i < 10; i++) {
       const y = i ? 3.1 * i + b : 0;
       levels.push([label("model-viewer__level", `${i === 9 ? "Roof " : ""}${y ? "+" : "±"}${y.toFixed(2)}`), x, y]);
@@ -50,13 +50,13 @@ export function section(head, box) {
       e.style.background = HUE[s.kind];
       return [e, () => spot.set(s.p[0] * 0.5 + s.at[0] * 0.5, s.p[1] - 0.05, s.p[2] * 0.5 + s.at[2] * 0.5)];
     });
-  for (const [n, x, y, c] of [
+  for (const [n, x, y, c] of /** @type {[string, number, number, string][]} */ ([
     ["Building A", -22, 30.6, "#4a4642"],
     ["Building B, half a storey higher", 23.5, 32.2, "#4a4642"],
     ["Homes", -19.8, 16.9, "#b0563f"],
     ["The one walk", 13.4, 15.4, "#a63d40"],
     ["Courtyard", 5.4, 1.1, "#4f7a3e"],
-  ]) {
+  ])) {
     const e = label("model-viewer__sign", n);
     e.style.background = c;
     tag.push([e, () => put(x, y, STOP, spot)]);

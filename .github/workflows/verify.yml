@@ -32,5 +32,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Types in the 3D scenes
+        run: npm run types
+
       - name: Build and check links, images, anchors and page metadata
         run: npm run check

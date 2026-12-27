@@ -1,11 +1,15 @@
 /** The look of Semester 3: canvas, cuts, materials, paper. */
+/** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { dress as dressCanvas } from "../kit/controls.js";
 import { loadPack } from "../kit/pack.js";
 import { cutFace, solidNoise, solidGrain, frostCracks, frostPanes } from "./shaders/look.js";
 import { steady } from "../kit/chance.js";
 
-/** The canvas, scene and camera; the model is read */
+/**
+ * The canvas, scene and camera; the model is read
+ * @param {Made} made
+ */
 export async function canvas({ say, label }) {
   const pack = await loadPack("sem3", say);
   const people = Object.fromEntries(["stand", "sofa", "yoga", "look"].map((n) => [n, pack.tex(n, false)]));
@@ -24,7 +28,10 @@ export async function canvas({ say, label }) {
   return { pack, people, renderer, canvas, scene, camera };
 }
 
-/** The planes that slice the picture, and a steady chance */
+/**
+ * The planes that slice the picture, and a steady chance
+ * @param {Made} made
+ */
 export function cuts({ renderer }) {
   // one plane eats the scene from the right; one keeps the mirror picture above the street
   const cut = new T.Plane(new T.Vector3(1, 0, 0), 60),

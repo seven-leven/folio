@@ -1,4 +1,5 @@
 /** What lives in it: people and the kite (drawn in life/drawings.js, poses in life/poses.js). */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { box, dress } from "./design/parts.js";
 import { folk } from "./life/crowd.js";
@@ -6,7 +7,10 @@ import { KIDS, ROW } from "./life/poses.js";
 import { people } from "./life/drawings.js";
 import { MARK, mark, handFrom } from "./look/pen.js";
 
-/** The people: flat drawings that turn to face you */
+/**
+ * The people: flat drawings that turn to face you
+ * @param {Made} made
+ */
 export function visitors({ groups, group, tex, furniture }) {
   handFrom(109, 9234);
   const manT = tex(people()),
@@ -31,7 +35,10 @@ export function visitors({ groups, group, tex, furniture }) {
   return { ROW_SHARE, men };
 }
 
-/** The kite, and its string */
+/**
+ * The kite, and its string
+ * @param {Made} made
+ */
 export function kite({ groups }) {
   handFrom(215, 9236);
   const kite = new T.Group();

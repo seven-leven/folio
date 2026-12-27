@@ -1,10 +1,14 @@
 /** The look of Semester 6: canvas, sun and shadows, the ink pass (paints in look/paint.js). */
+/** @import { Made } from "types/sem6.ts" */
 import * as T from "three";
 import { dress as dressCanvas } from "../kit/controls.js";
 import { loadHouse } from "./design/model.js";
 import { SHARED } from "./look/paint.js";
 
-/** The canvas, scene and camera; the model is read */
+/**
+ * The canvas, scene and camera; the model is read
+ * @param {Made} made
+ */
 export async function canvas({ stage, say, label }) {
   const { head, walk: way, part } = await loadHouse("sem6", say);
   say("Drawing the building…");
@@ -16,7 +20,7 @@ export async function canvas({ stage, say, label }) {
   canvas.style.touchAction = "pan-y";
   over.className = "model-viewer__tags";
   over.setAttribute("aria-hidden", "true");
-  over.style.opacity = 0;
+  over.style.opacity = "0";
   stage.append(over);
   renderer.autoClear = false;
   renderer.outputColorSpace = T.LinearSRGBColorSpace;

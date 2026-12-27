@@ -1,12 +1,16 @@
 /** What lives in it: the board's white cut-out people. */
+/** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { FRONT, KERB, ROAD } from "./measures.js";
 import { storey } from "./views/story.js";
 
-/** The white cut-out people from the board's own interior views */
+/**
+ * The white cut-out people from the board's own interior views
+ * @param {Made} made
+ */
 export function people({ people, scene, storeys }) {
   const folk = [];
-  for (const [name, h, x, y, z] of [
+  for (const [name, h, x, y, z] of /** @type {[string, number, number, number, number][]} */ ([
     ["stand", 1.72, 1.3, 11.85, 1.9],
     ["sofa", 1.32, 2.55, 8.87, 4.3],
     ["yoga", 0.98, 2.05, 5.92, -1.2],
@@ -17,7 +21,7 @@ export function people({ people, scene, storeys }) {
     ["stand", 1.7, -0.9, 0, -2.1],
     ["sofa", 1.3, 1.45, 3.05, -1.35],
     ["look", 1.7, 1.2, 14.9, -4.1],
-  ]) {
+  ])) {
     const t = people[name];
     const mesh = new T.Mesh(
       new T.PlaneGeometry((h * t.image.width) / t.image.height, h),

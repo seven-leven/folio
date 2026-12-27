@@ -19,17 +19,18 @@ const ZINC = "#ccd5d7";
 const LEAF = "#a9c8ae";
 
 // left, width, eaves (or the wall's top), kind, wall, roof or trim, openings (door, window or gate, from the left)
-const PLOTS = [
-  [-18.6, 5.1, 2.6, "eaves", LEMON, TEAL, "wdw"],
-  [-13.2, 4.7, 2.6, "gable", SEA, RUST, "wdw"],
-  [-8.5, 3.2, 1.6, "yard", CORAL, WHITE, "g"],
-  [-5.2, 5, 2.55, "eaves", ROSE, ZINC, "wwd"],
-  [-0.2, 2.8, 1.65, "yard", GREY, WHITE, "  g"],
-  [2.7, 4.8, 2.65, "gable", LEMON, TEAL, "dww"],
-  [7.6, 3.1, 1.6, "yard", CORAL, WHITE, "g  "],
-  [10.8, 4.8, 2.6, "eaves", MINT, RUST, "wdw"],
-  [15.7, 4.7, 2.6, "gable", ROSE, ZINC, "wdw"],
-].map(([x, w, h, kind, wall, trim, open]) => ({ x, w, h, kind, wall, trim, open }));
+const PLOTS =
+  /** @type {[x: number, w: number, h: number, kind: string, wall: string, trim: string, openings: string][]} */ ([
+    [-18.6, 5.1, 2.6, "eaves", LEMON, TEAL, "wdw"],
+    [-13.2, 4.7, 2.6, "gable", SEA, RUST, "wdw"],
+    [-8.5, 3.2, 1.6, "yard", CORAL, WHITE, "g"],
+    [-5.2, 5, 2.55, "eaves", ROSE, ZINC, "wwd"],
+    [-0.2, 2.8, 1.65, "yard", GREY, WHITE, "  g"],
+    [2.7, 4.8, 2.65, "gable", LEMON, TEAL, "dww"],
+    [7.6, 3.1, 1.6, "yard", CORAL, WHITE, "g  "],
+    [10.8, 4.8, 2.6, "eaves", MINT, RUST, "wdw"],
+    [15.7, 4.7, 2.6, "gable", ROSE, ZINC, "wdw"],
+  ]).map(([x, w, h, kind, wall, trim, open]) => ({ x, w, h, kind, wall, trim, open }));
 const FRONT = -12.93;
 const BACK = -17.9;
 const RISE = 1.2;

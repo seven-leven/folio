@@ -88,7 +88,7 @@ export function leaning(stage, button, note) {
   };
   const begin = async (asked) => {
     try {
-      const answer = (await DeviceOrientationEvent.requestPermission?.()) ?? "granted";
+      const answer = (await /** @type {any} */ (DeviceOrientationEvent).requestPermission?.()) ?? "granted";
       if (answer !== "granted") throw new Error(answer);
     } catch {
       if (asked) say("Tilt is blocked: allow motion for this site in the browser's settings, then press Tilt again.");

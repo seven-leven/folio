@@ -81,11 +81,11 @@ export function tiltPaint(fig, stage, setLean, request) {
     tell("");
     tip(0, 0);
   };
-  const mustAsk = typeof DeviceOrientationEvent.requestPermission === "function";
+  const mustAsk = typeof (/** @type {any} */ (DeviceOrientationEvent).requestPermission) === "function";
   button.addEventListener("click", async () => {
     if (button.getAttribute("aria-pressed") === "true") return turnOff();
     if (mustAsk) {
-      const answer = await DeviceOrientationEvent.requestPermission().catch(() => "denied");
+      const answer = await /** @type {any} */ (DeviceOrientationEvent).requestPermission().catch(() => "denied");
       if (answer !== "granted") {
         tell("Motion access was refused. Close this tab, open the link again, tap Tilt and choose Allow.");
         return;
@@ -95,7 +95,9 @@ export function tiltPaint(fig, stage, setLean, request) {
   });
   if (reduceMotion) return;
   // Where asking isn't needed, or was answered before, this is granted without a tap
-  const ready = mustAsk ? DeviceOrientationEvent.requestPermission().catch(() => "ask") : Promise.resolve("granted");
+  const ready = mustAsk
+    ? /** @type {any} */ (DeviceOrientationEvent).requestPermission().catch(() => "ask")
+    : Promise.resolve("granted");
   ready.then((answer) => {
     if (button.getAttribute("aria-pressed") === "true") return;
     if (answer === "granted") turnOn();

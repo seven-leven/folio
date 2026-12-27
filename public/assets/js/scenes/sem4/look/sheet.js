@@ -54,7 +54,7 @@ export function prism(corners, shift) {
 
 /** A round pipe or rail through points, with elbows. */
 export function pipe(points, r) {
-  const path = new T.CurvePath();
+  const path = /** @type {T.CurvePath<T.Vector3>} */ (new T.CurvePath());
   const v = points.map((p) => new T.Vector3(...p));
   for (let i = 1; i < v.length; i++) path.add(new T.LineCurve3(v[i - 1], v[i]));
   return new T.TubeGeometry(path, Math.max(12, points.length * 14), r, 10, false);

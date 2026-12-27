@@ -1,11 +1,16 @@
 /** Around the design: ground, soil, park. */
+/** @import { Point } from "types/kit.ts" */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { COLS, bar, box, dress, footings, hexa, strip } from "./design/parts.js";
 import { at } from "./design/rooms.js";
 import { park as drawPark } from "./context/trees.js";
 import { MARK, mark, handFrom } from "./look/pen.js";
 
-/** The ground, and what is under it */
+/**
+ * The ground, and what is under it
+ * @param {Made} made
+ */
 export function ground({ group, add, join }) {
   handFrom(0, 5000);
   // the Rhino model, turned so the stair is at the back of the cut
@@ -48,7 +53,10 @@ export function ground({ group, add, join }) {
   }
 }
 
-/** Trees and bushes */
+/**
+ * Trees and bushes
+ * @param {Made} made
+ */
 export function park({ groups, group, tex, firstFloor }) {
   handFrom(187, 9235);
   const parkT = tex(drawPark());
@@ -86,7 +94,7 @@ export function park({ groups, group, tex, firstFloor }) {
     const paint = mark(MARK.sprite, { pic: parkT, cell: [i % 3, 0, 1 / 6, 1] });
     groups.things.userData.m.push(paint);
     const mesh = new T.Mesh(treeQ, paint);
-    mesh.position.set(...p);
+    mesh.position.set(.../** @type {Point} */ (p));
     mesh.scale.set(1.25 * (i % 2 ? -1 : 1), 1.25, 1);
     mesh.frustumCulled = false;
     groups.things.add(mesh);

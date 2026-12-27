@@ -1,8 +1,12 @@
 /** Behind everything: clouds (the flat blue sky is painted by the sheet, look/pen.js). */
+/** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { MARK, mark, handFrom } from "./look/pen.js";
 
-/** The clouds */
+/**
+ * The clouds
+ * @param {Made} made
+ */
 export function clouds({ groups, group, parkT, treeQ }) {
   handFrom(208, 9236);
   group("clouds");
