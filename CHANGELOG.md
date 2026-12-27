@@ -19,6 +19,7 @@ commit.
 - 2026-12-27 | Semester 4: one palette, the section's, inside and out
 - 2026-12-27 | Semester 2: stop the flicker where pieces touch
 - 2026-12-27 | Semester 2: steady lines, and no piece fights with its own inside
+- 2026-12-27 | Plan: design manifesto, story of the site and audit of the semester pages (documents only)
 - 2026-12-27 | Check the 3D scenes with types
 - 2026-12-27 | Pictures of the 3D scenes, to show whether a change moved anything
 - 2026-12-26 | 3D scenes: the same nine steps in the same order, and each part its own chance
