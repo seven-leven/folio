@@ -4,7 +4,7 @@
 /* Board identity: white paper, lagoon blue-grey, italic Myriad-style
    text and Georgia italic quotes, as on the Design V boards. */
 .project-yield {
-  background: #fff;
+  background: var(--white);
   color: var(--yr-text);
   font-family: var(--yr-sans);
 }
@@ -48,7 +48,7 @@
   padding: clamp(2.5rem, 6vw, 5rem) 0;
   background:
     radial-gradient(ellipse 60% 70% at 85% 30%, rgba(114, 139, 151, 0.18), transparent 70%),
-    linear-gradient(180deg, #fff 0%, var(--yr-foam) 100%);
+    linear-gradient(180deg, var(--white) 0%, var(--yr-foam) 100%);
   border-bottom: 1px solid var(--yr-line);
 }
 .yr-hero__grid {
@@ -98,7 +98,7 @@
   padding: 0.85rem 0.9rem;
   border: 1px solid var(--yr-ink);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--white);
 }
 .yr-facts dt {
   font-size: 0.8rem;
@@ -147,7 +147,7 @@
   height: var(--subnav-h);
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.94);
+  background: color-mix(in srgb, var(--white) 94%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--yr-line);
@@ -175,7 +175,7 @@
   background: var(--yr-foam);
 }
 .yr-subnav a.is-active {
-  color: #fff;
+  color: var(--white);
   background: var(--yr-deep);
 }
 
@@ -242,7 +242,7 @@
 .project-yield .yr-fig--board img {
   border: 1px solid var(--yr-line);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--white);
 }
 /* Source photos are small; don't stretch them far past native size. */
 .yr-fig--small {
@@ -334,10 +334,10 @@
 .yr-principles > div {
   padding: 1.1rem 1.2rem;
   background: var(--yr-lagoon);
-  color: #fff;
+  color: var(--white);
 }
 .yr-principles--problem > div {
-  background: #5d717b;
+  background: var(--yr-slate);
 }
 .yr-principles small {
   display: block;
@@ -354,7 +354,7 @@
 .project-yield .yr-principles p {
   font-size: 0.95rem;
   line-height: 1.5;
-  color: #f4f7f8;
+  color: var(--yr-on-colour);
 }
 .yr-principles-label {
   margin: 1.5rem 0 0;
@@ -417,10 +417,10 @@
   color: var(--yr-mist) !important;
 }
 .project-yield .yr-journal .yr-chapter__title {
-  color: #fff;
+  color: var(--white);
 }
 .project-yield .yr-journal p {
-  color: #d5dcdf;
+  color: var(--yr-dark-text);
 }
 .tf-list {
   display: grid;
@@ -431,22 +431,22 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid color-mix(in srgb, var(--white) 12%, transparent);
   border-radius: var(--radius);
-  background: #1d1f20;
-  color: #f1f3f3;
+  background: var(--yr-dark-card);
+  color: var(--yr-foam);
   transition: transform 0.25s var(--ease), border-color 0.25s ease;
 }
 .project-yield .tf-card:hover {
   transform: translateY(-3px);
   border-color: var(--yr-lagoon);
-  color: #fff;
+  color: var(--white);
 }
 .tf-media {
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #2a2d2e;
+  background: var(--yr-dark-media);
 }
 .project-yield .tf-media img {
   width: 100%;
@@ -477,7 +477,7 @@
 .project-yield .tf-status {
   grid-column: 1 / -1;
   padding: 2rem;
-  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border: 1px dashed color-mix(in srgb, var(--white) 25%, transparent);
   border-radius: var(--radius);
   text-align: center;
 }

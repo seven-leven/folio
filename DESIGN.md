@@ -40,6 +40,7 @@ If something isn't covered here, choose the quieter option.
 | Surface | `--paper` | `#f6f4ef` | Page ground |
 | | `--paper-2` | `#eeebe4` | Tinted bands and chapters |
 | | `--card` | `#fffdf9` | Cards and tiles |
+| | `--white` | `#fff` | Drawings, and text on a dark or coloured ground |
 | Text | `--ink` | `#161514` | Headings, dark bands |
 | | `--ink-2` | `#34322f` | Body text |
 | | `--muted` | `#6b6760` | Captions, labels |
@@ -77,6 +78,8 @@ Engineering uses `--eng-blue` (`#1f5fa8`) in the same way.
 - One accent per view. On a project page the accent is the semester colour, not terracotta.
 - Colour marks position (which semester) or state (current, hover). It is never decoration.
 - Text on paper reaches 4.5:1. Check any new pair before using it.
+- A see-through colour is mixed from its token, `color-mix(in srgb, var(--paper) 82%, transparent)`,
+  never typed again as `rgba()`. Soft shadows used once may keep their own value.
 - No colour values in page stylesheets. A voice's palette is declared in the Voices
   block of `main.css` (section 08).
 
