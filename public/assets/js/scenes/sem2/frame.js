@@ -18,7 +18,8 @@ export function sizes({ renderer, camera, size, tgt, over, legend, state }) {
   const resize = (w, h, want) => {
     state.width = w;
     state.height = h;
-    state.dots = Math.min(want, state.most, Math.max(1, Math.sqrt(3.3e6 / (w * h))));
+    // at least two dots to a pixel: thin pen lines blink on an ordinary screen when they are drawn at its own size
+    state.dots = Math.min(Math.max(want, 2), state.most, Math.max(1, Math.sqrt(3.3e6 / (w * h))));
     renderer.setPixelRatio(state.dots);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
