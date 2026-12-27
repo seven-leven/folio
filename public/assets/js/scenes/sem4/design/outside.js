@@ -10,7 +10,7 @@ import { PANELS, TURN as SLANT, onRoof, sunlit } from "./energy.js";
  * Solar panels, two rows of five along the roof
  * @param {Made} made
  */
-export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
+export function solarPanels({ scene, time, night, pen, inkPale, inkDark, flat }) {
   {
     const cellLines = [];
     const frameLines = [];
@@ -50,8 +50,8 @@ export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
       ])
         seg(frameLines, on(along + a, down + b), on(along + a, down + b, y - 0.08));
     }
-    pen(cellLines, blue, 0.9);
-    pen(frameLines, blueDark, 1.8);
+    pen(cellLines, inkPale, 0.9);
+    pen(frameLines, inkDark, 1.8);
   }
 }
 
@@ -59,7 +59,7 @@ export function solarPanels({ scene, time, night, pen, blue, blueDark, flat }) {
  * The two ground decks: plastic blocks, bearers, joists, boards
  * @param {Made} made
  */
-export function decks({ scene, skin, pen, red, redSoft }) {
+export function decks({ scene, skin, pen, inkDark, inkSoft }) {
   {
     const timber = skin("timber", false);
     const plastic = skin("plastic", false);
@@ -188,9 +188,9 @@ export function decks({ scene, skin, pen, red, redSoft }) {
     bearer([-0.6, -4.33], [-0.6, -0.94], [0.04, 0.5, 0.96]);
     bearer([0.45, -4.33], [0.45, -3.02], [0.1, 0.9]);
     bearer([0.45, -3.02], [1.12, -0.94], [0.5, 0.95]);
-    pen(blockLines, redSoft, 0.7);
-    pen(beamLines, red, 0.8);
-    pen(boardLines, red, 0.6);
+    pen(blockLines, inkSoft, 0.7);
+    pen(beamLines, inkDark, 0.8);
+    pen(boardLines, inkDark, 0.6);
   }
 }
 
@@ -198,7 +198,7 @@ export function decks({ scene, skin, pen, red, redSoft }) {
  * Keeping the rain out of the old house, the tank's outline, and the stair's railing
  * @param {Made} made
  */
-export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, outer_ }) {
+export function rainAndRails({ scene, skin, pen, inkDark, inkPale, TANK_AT, tankLines, outer_ }) {
   {
     const metal = skin("metal", false);
     const lines = [];
@@ -324,17 +324,17 @@ export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, 
       [-11.56, 2.94, 7.5],
       [-11.56, 0.1, 7.5],
     ]); // prettier-ignore
-    pen(lines, red, 0.8);
+    pen(lines, inkDark, 0.8);
   }
   pen(
     tankLines.map((v, i) => v + TANK_AT[i % 3]),
-    blue,
+    inkPale,
     0.9,
   );
   const tankSides = new T.Group();
   tankSides.position.set(.../** @type {Point} */ (TANK_AT));
   scene.add(tankSides);
-  pen(outer_, blue, 1.3, { clipped: false, parent: tankSides });
+  pen(outer_, inkPale, 1.3, { clipped: false, parent: tankSides });
   {
     // the stair's railing: up the outside, round the landing, and one between the flights
     const rail = skin("rail", false);
@@ -401,7 +401,7 @@ export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, 
         }
       }
     }
-    pen(fine_, red, 0.75);
+    pen(fine_, inkDark, 0.75);
   }
   return { tankSides };
 }
@@ -410,7 +410,7 @@ export function rainAndRails({ scene, skin, pen, red, blue, TANK_AT, tankLines, 
  * On the roof: spinning vents, a weathervane, flags and a kite
  * @param {Made} made
  */
-export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
+export function onTheRoof({ scene, time, pen, inkDark, flat, stand }) {
   const ROOF = 8.06;
   const roofAt = (u, v, h = ROOF) => {
     const a = Math.atan(0.31);
@@ -451,20 +451,20 @@ export function onTheRoof({ scene, sliced, time, pen, blueDark, flat, stand }) {
             0.258 * Math.cos(lat) * Math.sin(a),
           );
         }
-    pen(lines, blueDark, 0.9, { clipped: false, parent: vent });
+    pen(lines, inkDark, 0.9, { clipped: false, parent: vent });
     scene.add(vent);
     return vent;
   });
   {
     // flags along the garden side, between two poles
     const [a, b] = [roofAt(5.95, 0.2, ROOF + 0.95), roofAt(5.95, 5.1, ROOF + 0.95)];
-    const { flags, rope } = bunting(a, b, 15, 0.26, { t: time, e: sliced, line: { value: blueDark } });
+    const { flags, rope } = bunting(a, b, 15, 0.26, { t: time, line: { value: inkDark } });
     scene.add(flags);
     for (const p of [a, b]) rope.push(p[0], ROOF, p[2], p[0], p[1] + 0.06, p[2]);
-    pen(rope, blueDark, 1.3);
+    pen(rope, inkDark, 1.3);
   }
   const kiteUp = stand(kite(), 5, -2.4, 1.25, { y: 9, lo: 0.45, hi: 0.9, op: 1, keep: 1 });
-  const thread = pen(new Array(60).fill(0), blueDark, 0.6);
+  const thread = pen(new Array(60).fill(0), inkDark, 0.6);
   const breezy = (time) => {
     for (const [i, v] of vents.entries()) v.rotation.y = time * (2.6 + 0.5 * i);
     const [x, y, z] = [5 + 0.35 * Math.sin(time * 0.5), 8.6 + 0.22 * Math.sin(time * 0.83 + 1), -2.4];

@@ -17,7 +17,7 @@ void main(){
 
 export const leavesFragment = /* glsl */ `
 uniform sampler2D map;
-uniform float cutZ,e;
+uniform float cutZ;
 varying vec2 u;
 varying float z;
 void main(){
@@ -25,6 +25,6 @@ void main(){
   vec4 c=texture2D(map,u,-.8);
   if(c.a<.45)discard;
   float l=dot(c.rgb,vec3(.3,.59,.11));
-  gl_FragColor=vec4(mix(c.rgb,mix(vec3(l),c.rgb,.7)*.82+.17,e),1.);
+  gl_FragColor=vec4(mix(vec3(l),c.rgb,.7)*.82+.17,1.);
 }
 `;

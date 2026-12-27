@@ -12,7 +12,7 @@ import { gardenNoise, gardenStipple, houseVertex, houseFragment } from "./shader
  * The ground: the garden's stipple, the earth below, and where the block ends
  * @param {Made} made
  */
-export function ground({ scene, clip, sliced, time, cutZ, paper, NOISE, pen, red }) {
+export function ground({ scene, clip, sliced, time, cutZ, paper, NOISE, pen, inkDark }) {
   // ---- the ground: the garden's stipple inside the coral wall, plain paper beyond it
   const garden = new T.MeshLambertMaterial({ color: 0xffffff, clippingPlanes: clip, transparent: true });
   garden.onBeforeCompile = (shader) => {
@@ -55,7 +55,7 @@ export function ground({ scene, clip, sliced, time, cutZ, paper, NOISE, pen, red
       0,
       outline[(i + 1) % outline.length][1],
     ]),
-    red,
+    inkDark,
     2.2,
   );
   /** Where the block starts and ends, along a cut at z. */
@@ -74,7 +74,7 @@ export function ground({ scene, clip, sliced, time, cutZ, paper, NOISE, pen, red
  * The neighbour, dashed
  * @param {Made} made
  */
-export function nextDoor({ pen, green }) {
+export function nextDoor({ pen, inkDark }) {
   const next = (() => {
     const [x0, x1, z0, z1] = [-2.8, 15.7, 8.9, 11.45];
     const [hip, high_] = [2.4, 3.95]; // the roof, where the block is cut through it
@@ -84,7 +84,7 @@ export function nextDoor({ pen, green }) {
     run([x0, 0, z0], [x0, 3, z0], [x0 + hip, high_, z1]);
     run([x1, 0, z0], [x1, 3, z0], [x1 - hip, high_, z1]);
     run([x0, 0, z1], [x0, 3, z1], [x0 + hip, high_, z1], [x1 - hip, high_, z1], [x1, 3, z1], [x1, 0, z1]);
-    return pen(L, green, 0.8, { dash: 0.3, clipped: false });
+    return pen(L, inkDark, 0.8, { dash: 0.3, clipped: false });
   })();
   return { next };
 }
@@ -133,9 +133,9 @@ export function palms({ plant, stand }) {
  * The hedge, the beds and the courtyard
  * @param {Made} made
  */
-export function gardenBeds({ scene, sliced, time, cutZ, skin, pen, red, redSoft, green, blue, over, life, stand }) {
-  planting({ scene, over, time, cutZ, sliced });
-  const lively = courtyard({ scene, skin, pen, stand, over, time, life, red, soft: redSoft, blue, green });
+export function gardenBeds({ scene, time, cutZ, skin, pen, inkDark, inkSoft, inkPale, over, life, stand }) {
+  planting({ scene, over, time, cutZ });
+  const lively = courtyard({ scene, skin, pen, stand, over, time, life, inkDark, inkSoft, inkPale });
   return { lively };
 }
 
@@ -143,7 +143,7 @@ export function gardenBeds({ scene, sliced, time, cutZ, skin, pen, red, redSoft,
  * The houses across the road, the street and its lamp posts
  * @param {Made} made
  */
-export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over, flat, grow }) {
+export function acrossTheRoad({ sharp, scene, pen, inkDark, over, flat, grow }) {
   // ---- across the road: the same houses the section shows behind the wall, with some depth
   const [fronts, roofs] = neighbours(sharp * 0.55);
   for (const [geometry, map] of [...fronts, ...roofs]) {
@@ -156,10 +156,8 @@ export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over
         ...over,
         uniforms: {
           map: { value: map },
-          e: sliced,
           grow,
           above: { value: above ? 1 : 0 },
-          line: { value: new T.Color(0x3f7359) },
         },
         vertexShader: houseVertex,
         fragmentShader: houseFragment,
@@ -171,7 +169,7 @@ export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over
   }
   const outdoors = []; // what the section leaves out: [material, how strong]
   {
-    outdoors.push(...street({ scene, flat, pen, green, blue: blueDark }));
+    outdoors.push(...street({ scene, flat, pen, inkDark }));
     // lamp posts along the far pavement, and the cable slung between them
     const postLines = [];
     const posts = [-11.2, -4.4, 2.6, 9.7, 16.2];
@@ -189,7 +187,7 @@ export function acrossTheRoad({ sharp, scene, sliced, pen, green, blueDark, over
           for (const k of [n / 12, (n + 1) / 12])
             postLines.push(x + o + (to - x) * k, 4.55 - sag * 4 * k * (1 - k), -12.35);
     }
-    const wires = pen(postLines, blueDark, 0.9);
+    const wires = pen(postLines, inkDark, 0.9);
     outdoors.push([wires.material, 0.85]);
   }
   return { outdoors };

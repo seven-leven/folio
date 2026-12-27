@@ -2,6 +2,7 @@
 /** @import { Point } from "types/kit.ts" */
 /** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
+import { TANK } from "./palette.js";
 import { houseRoof } from "./design/roof.js";
 import { screenDoor } from "./design/cloth.js";
 
@@ -9,7 +10,7 @@ import { screenDoor } from "./design/cloth.js";
  * The house: walls, floors, ceilings and roof timbers
  * @param {Made} made
  */
-export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
+export function house({ pack, scene, KIND, skin, pen, inkDark, inkSoft }) {
   // the toilet's walls stop under the roof's ties, like the walls around them
   const lowered = (list, of) => {
     for (let i = 0; i < list.length; i += 3)
@@ -40,7 +41,7 @@ export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
   const fine = new Set(["rail", "frame", "glass", "stair"]);
   for (const [k, p] of Object.entries(pack.lines)) {
     if (k === "tank" || k === "extruss") continue;
-    if (k.startsWith("ex")) pen(p, green, 1.15, { dash: 0.2 });
+    if (k.startsWith("ex")) pen(p, inkDark, 1.15, { dash: 0.2 });
     else if (k === "deck") {
       const [inside, outside] = [[], []];
       for (let i = 0; i < p.length; i += 6) {
@@ -49,9 +50,9 @@ export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
         if (x > -2.17 && y > 0.28 && y < 0.48 && z > -4.37) continue;
         (p[i] < -2.1 && p[i + 3] < -2.1 ? inside : outside).push(...p.subarray(i, i + 6));
       }
-      deckPen = pen(outside, redSoft, 0.7);
-      innerPen = pen(inside, redSoft, 0.7);
-    } else pen(p, fine.has(k) ? redSoft : red, fine.has(k) ? 0.75 : 1.1);
+      deckPen = pen(outside, inkSoft, 0.7);
+      innerPen = pen(inside, inkSoft, 0.7);
+    } else pen(p, fine.has(k) ? inkSoft : inkDark, fine.has(k) ? 0.75 : 1.1);
   }
   const { frame: timber, ceiling } = houseRoof();
   for (const [kind, { solids }] of /** @type {[string, { solids: any[] }][]} */ ([
@@ -73,7 +74,7 @@ export function house({ pack, scene, KIND, skin, pen, red, redSoft, green }) {
     oldParts.push(mesh);
     scene.add(mesh);
   }
-  const truss = pen([...timber.lines, ...ceiling.lines], green, 0.7);
+  const truss = pen([...timber.lines, ...ceiling.lines], inkDark, 0.7);
   return { oldParts, deckPen, innerPen, truss };
 }
 
@@ -85,12 +86,11 @@ export function glassAndTank({ pack, scene, over, flat }) {
   const glass = new T.Mesh(pack.parts.glass, flat(0xbfd4d6, 0.22));
   glass.renderOrder = 2;
   scene.add(glass);
-  const tankWet = new T.Color(0xd3e3e4);
   const TANK_AT = [-0.93, 0, 6.43];
   const tank = new T.Group();
   tank.position.set(.../** @type {Point} */ (TANK_AT));
   scene.add(tank);
-  const tankSkin = flat(0xf1ebbd, 1, { transparent: false, depthWrite: true, ...over });
+  const tankSkin = flat(TANK, 1, { transparent: false, depthWrite: true, ...over });
   const tankLines = [];
   {
     const side = [
@@ -186,15 +186,15 @@ export function glassAndTank({ pack, scene, over, flat }) {
       ],
     ]) // prettier-ignore
       outer_.push(sign * start[0], start[1], 0, sign * end[0], end[1], 0);
-  return { tankWet, TANK_AT, tankSkin, tankLines, outer_ };
+  return { TANK_AT, tankLines, outer_ };
 }
 
 /**
  * The perforated screen that can part the guests from the family
  * @param {Made} made
  */
-export function partingScreen({ scene, sliced, skin, pen, red }) {
-  const parting = screenDoor({ x: -2.18, to: 1.3, y: 0.48, z: 0.945 }, { e: sliced, line: { value: red } });
+export function partingScreen({ scene, skin, pen, inkDark }) {
+  const parting = screenDoor({ x: -2.18, to: 1.3, y: 0.48, z: 0.945 }, { line: { value: inkDark } });
   scene.add(parting.group);
   for (const [y, h] of [
     [0.45, 0.03],
@@ -202,7 +202,7 @@ export function partingScreen({ scene, sliced, skin, pen, red }) {
   ]) {
     const geometry = new T.BoxGeometry(3.5, h, 0.24).translate(-0.44, y + h / 2, 0.87);
     scene.add(new T.Mesh(geometry, skin("frame", false)));
-    pen(new T.EdgesGeometry(geometry).attributes.position.array, red, 0.9);
+    pen(new T.EdgesGeometry(geometry).attributes.position.array, inkDark, 0.9);
   }
   /** Open for a good while, then drawn across, held, and pushed back. */
   const parted = (t) => {

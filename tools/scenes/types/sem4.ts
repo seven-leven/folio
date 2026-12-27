@@ -32,10 +32,10 @@ export interface Made extends Page {
   dusk: From<typeof look.inks, "dusk">;
   cutZ: From<typeof look.inks, "cutZ">;
   shape: From<typeof look.inks, "shape">;
-  inks: From<typeof look.inks, "inks">;
-  ink: From<typeof look.inks, "ink">;
+  inkDark: From<typeof look.inks, "inkDark">;
+  inkSoft: From<typeof look.inks, "inkSoft">;
+  inkPale: From<typeof look.inks, "inkPale">;
   paper: From<typeof look.inks, "paper">;
-  teal: From<typeof look.inks, "teal">;
 
   // look.materials
   sharp: From<typeof look.materials, "sharp">;
@@ -48,11 +48,6 @@ export interface Made extends Page {
   screen: From<typeof look.pens, "screen">;
   strip: From<typeof look.pens, "strip">;
   pen: From<typeof look.pens, "pen">;
-  red: From<typeof look.pens, "red">;
-  redSoft: From<typeof look.pens, "redSoft">;
-  green: From<typeof look.pens, "green">;
-  blue: From<typeof look.pens, "blue">;
-  blueDark: From<typeof look.pens, "blueDark">;
 
   // look.washes
   over: From<typeof look.washes, "over">;
@@ -70,9 +65,7 @@ export interface Made extends Page {
   truss: From<typeof design.house, "truss">;
 
   // design.glassAndTank
-  tankWet: From<typeof design.glassAndTank, "tankWet">;
   TANK_AT: From<typeof design.glassAndTank, "TANK_AT">;
-  tankSkin: From<typeof design.glassAndTank, "tankSkin">;
   tankLines: From<typeof design.glassAndTank, "tankLines">;
   outer_: From<typeof design.glassAndTank, "outer_">;
 
