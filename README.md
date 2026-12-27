@@ -131,9 +131,9 @@ Fonts are served from the site (`public/assets/fonts/`, written by `npm run font
 from Google Fonts' own files), not from Google.
 
 Live data is read when the site is built, and the site is rebuilt every day:
-the process journal on the Semester 5 and 6 pages (`<TumblrFeed blog="gaahis" />`,
+the process journal on the Semester 5 page (`<TumblrFeed blog="gaahis" />`,
 from the blog's RSS feed) and the Wildlife Illustrated numbers and latest drawings
-on the homepage (from bird_dash's JSON). If the journal can't be read the page says
+on the homepage (from bird_dash's JSON). If the journal can't be read, or takes over 10 seconds, the page says
 so and links to the blog; if bird_dash can't be read the build fails, and the live
 site keeps yesterday's numbers.
 
