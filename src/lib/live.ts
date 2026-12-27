@@ -4,11 +4,12 @@
  *
  * - The process journal on Tumblr, from the blog's RSS feed. Tumblr's old JSON API now answers
  *   with a "checking your browser" page, so the feed is the dependable source. If it can't be
- *   read, the page builds anyway and links to the blog instead.
+ *   read within 10 seconds, the page builds anyway and links to the blog instead.
  * - Wildlife Illustrated's progress, from bird_dash's own JSON. That's my own site, so a failure
  *   stops the build: the live site keeps its last good numbers rather than showing none.
  */
 
+const PATIENCE = 10_000; // ms to wait for Tumblr before the page builds without it
 const UA = "Mozilla/5.0 (compatible; folio-build; +https://seven-leven.github.io/folio/)";
 
 const ENTITIES: Record<string, string> = {
@@ -46,7 +47,10 @@ export interface JournalEntry {
 /** The latest `count` posts of a Tumblr blog, or null if the feed can't be read. */
 export async function journal(blog: string, count: number): Promise<JournalEntry[] | null> {
   try {
-    const res = await fetch(`https://${blog}.tumblr.com/rss`, { headers: { "user-agent": UA } });
+    const res = await fetch(`https://${blog}.tumblr.com/rss`, {
+      headers: { "user-agent": UA },
+      signal: AbortSignal.timeout(PATIENCE),
+    });
     if (!res.ok) throw new Error(`status ${res.status}`);
     const xml = await res.text();
     const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
