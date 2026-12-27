@@ -53,6 +53,8 @@ tasks need Chrome (or set `CHROME_PATH`). Arguments go after `--`, as in `npm ru
 | `npm run check` | build, then check links, images, anchors, alt text, metadata, image rules and the project list; lists remaining placeholders |
 | `npm run snapshot -- <name>` | record every page at 375/820/1280 px (styles, boxes, screenshots) into `.snapshots/<name>/` |
 | `npm run compare -- <a> <b>` | diff two snapshots: take one before a change and one after |
+| `npm run pictures -- <name>` | take the same pictures of all six 3D scenes every time, into `.snapshots/3d-<name>/`; add `sem2,sem4` for only those |
+| `npm run pictures:compare -- <a> <b>` | compare two sets of those pictures, and mark what changed in red |
 | `npm run fonts` | download the site's fonts from Google Fonts into `public/assets/fonts/` and rewrite `fonts.css` (after adding a family or weight) |
 | `npm run images -- <path>…` | convert images to WebP, at most 2400 px on the long side |
 | `npm run links` | check every external link on the site |

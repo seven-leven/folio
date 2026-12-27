@@ -13,6 +13,8 @@
     "check": "npm run build && node tools/check.ts",
     "snapshot": "npm run build && node tools/snapshot.ts",
     "compare": "node tools/compare.ts",
+    "pictures": "npm run build && node tools/scenes/pictures.ts",
+    "pictures:compare": "node tools/scenes/pictures-compare.ts",
     "distdiff": "node tools/distdiff.ts",
     "version": "node tools/version.ts",
     "changelog": "node tools/changelog.ts",
