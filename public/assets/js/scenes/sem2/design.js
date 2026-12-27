@@ -31,6 +31,25 @@ export function massing({ groups, group, add }) {
 }
 
 /**
+ * In the Rhino model the walls between the rooms run up to 7 cm out through the outside walls: a thin fin at the corner,
+ * which blinks. This brings everything that ends near a corner to the corner itself, so the two outside walls meet there
+ * @param {number} face how far the outside walls stand from the middle
+ */
+const meet = (geometry, face) => {
+  const p = geometry.attributes.position,
+    corner = face / Math.cos(Math.PI / 6);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      z = p.getZ(i),
+      out = Math.max(Math.abs(x), Math.abs(x * 0.5 + z * 0.866025), Math.abs(x * 0.5 - z * 0.866025)),
+      turn = (Math.round(Math.atan2(z, x) / (Math.PI / 3) - 0.5) + 0.5) * (Math.PI / 3),
+      [cx, cz] = [Math.cos(turn) * corner, Math.sin(turn) * corner];
+    if (out > face - 0.001 && Math.hypot(x - cx, z - cz) < 0.2) p.setXYZ(i, cx, p.getY(i), cz);
+  }
+  return geometry;
+};
+
+/**
  * The building: floors, walls, timber frame, stair, roof
  * @param {Made} made
  */
@@ -53,7 +72,7 @@ export function building({ rhino, group, add, join }) {
   group("pier");
   add("pier", MARK.plaster, rhino("pier"), { lo: 0, hi: 3 });
   group("upper");
-  add("upper", MARK.plaster, rhino("upper"), { win: 1, lo: 6.3, hi: 9.3 });
+  add("upper", MARK.plaster, meet(rhino("upper"), 5.625), { win: 1, lo: 6.3, hi: 9.3 });
   group("frame");
   add("frame", MARK.timber, rhino("frame"), { lo: 0, hi: 9.4 });
   group("stair");
