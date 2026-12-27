@@ -181,6 +181,10 @@ float lamp(vec3 p,vec3 n,bool flatOne){
   else L=r<1.85?.8:.4*exp(-(r-1.8)*1.6);
   return clamp(L,0.,1.);
 }
+// whose turn it is to be in front, 0 to 1: by the golden ratio, so pieces made one after the other are never close
+float turnOf(){
+  return fract(vI*.618034+uSeed*7.31);
+}
 // a stair opening: a circle, less the landing the stair arrives on
 bool gone(vec2 p,vec4 h){
   vec2 d=p-h.xy;
@@ -223,7 +227,9 @@ void main(){
     pc=pic.rgb;
     sat=max(pc.r,max(pc.g,pc.b))-min(pc.r,min(pc.g,pc.b));
   }
-  bool back=!gl_FrontFacing, cap=back&&uPrio>=0.&&(uCut<50.||uTop<50.)&&uMat!=8&&uMat!=15;
+  // a cut face: the inside of a piece that the cut really passes through
+  bool through=uTop<50.?vR.z<uTop&&vR.w>uTop:uCut<50.&&vR.x+uStep<uCut&&vR.y+uStep>uCut;
+  bool back=!gl_FrontFacing, cap=back&&uPrio>=0.&&through&&uMat!=8&&uMat!=15;
   vec3 N=normalize(back?-vN:vN),V=normalize(back?-vV:vV);
   vec2 q=vQ;
   vec3 P=vP;
@@ -240,16 +246,17 @@ void main(){
     vec4 c=projectionMatrix*viewMatrix*vec4(P,1.);
     if(uPrio>0.){
       if(P.y>vR.w+.002||P.y<vR.z-.002||P.x<vX.x-.002||P.x>vX.y+.002) discard;
-      if(vR.x+uStep<uCut&&vR.y+uStep>uCut) gl_FragDepth=clamp(c.z/c.w*.5+.5-(uPrio+.9*h1(vI*3.7+uSeed*11.))*2e-6,0.,1.);
+      if(vR.x+uStep<uCut&&vR.y+uStep>uCut) gl_FragDepth=clamp(c.z/c.w*.5+.5-(uPrio+.9*turnOf())*2e-6,0.,1.);
     }
     depth=c.w;
     if(uWin>.5&&window(P)) discard;
   }
   // Pieces that touch share a plane, and depth alone can't say which is in front: it flickers. So each piece comes up to
   // 3 mm nearer, by its number, and the same one always wins. A cut face gets only a hair more than its own piece's
-  // whole faces: any more and it shows through at their edges
+  // whole faces: any more and it shows through at their edges. Some pieces have a second skin, inside out, right on the first:
+  // the inside of anything goes back 6 mm
   if(!cap||uPrio<=0.){
-    float nearer=.003*h1(vI*3.7+uSeed*11.);
+    float nearer=.003*turnOf()-(back&&!cap?.006:0.);
     gl_FragDepth-=nearer*.5*abs(projectionMatrix[3][2])*gl_FragCoord.w*gl_FragCoord.w+(cap?4e-7:0.);
   }
   // how many metres one screen dot covers, across the strokes: from the surface, not the coordinate, so seams don't show

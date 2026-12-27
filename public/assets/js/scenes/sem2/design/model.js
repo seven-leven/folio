@@ -39,8 +39,27 @@ export async function loadModel(name, say) {
     put("q", [6, 7], [metres, metres]);
     put("id", [8], [1]);
     put("uv", [null, null], []);
-    put("rng", [null, null, null, null], []);
-    put("rnx", [null, null], []);
+    // how far each piece reaches, so that a cut knows which ones it passes through
+    const points = geometry.attributes.position;
+    const piece = geometry.attributes.id;
+    const reach = new Map();
+    for (let i = 0; i < points.count; i++) {
+      const id = piece.getX(i);
+      const r = reach.get(id) ?? reach.set(id, [9e9, -9e9, 9e9, -9e9, 9e9, -9e9]).get(id);
+      [points.getZ(i), points.getY(i), points.getX(i)].forEach((v, k) => {
+        r[k * 2] = Math.min(r[k * 2], v);
+        r[k * 2 + 1] = Math.max(r[k * 2 + 1], v);
+      });
+    }
+    const ranges = new Float32Array(points.count * 4);
+    const rangesX = new Float32Array(points.count * 2);
+    for (let i = 0; i < points.count; i++) {
+      const [z0, z1, y0, y1, x0, x1] = reach.get(piece.getX(i));
+      ranges.set([z0 + 0.001, z1 - 0.001, y0, y1], i * 4);
+      rangesX.set([x0, x1], i * 2);
+    }
+    geometry.setAttribute("rng", new T.BufferAttribute(ranges, 4));
+    geometry.setAttribute("rnx", new T.BufferAttribute(rangesX, 2));
     return geometry;
   };
 }

@@ -45,7 +45,8 @@ export function ground({ group, add, join }) {
         );
       }
     add("under", MARK.gravel, join(feet.bed), { prio: 11, shade: false });
-    add("under", MARK.concrete, join([...feet.conc, ...walls]), { prio: 12, shade: false });
+    add("under", MARK.concrete, join(feet.conc), { prio: 12, shade: false });
+    add("under", MARK.concrete, join(walls), { prio: 13, shade: false });
     add("under", MARK.steel, join([...feet.steel, ...COLS.map(([x, z]) => box(0.1, 0.2, 0.1, x, -0.06, z))]), {
       prio: 16,
       shade: false,
