@@ -26,7 +26,7 @@ void main(){
   float w=wash(p*.22+vec2(t*.006,0.)),g=wash(p*1.3);
   vec3 c=paper;
   float up=p.y+(w-.5)*7.;
-  vec3 blue=mix(vec3(.80,.885,.935),vec3(.745,.865,.915),e);
+  vec3 blue=vec3(.745,.865,.915);
   c=mix(c,vec3(.985,.895,.855),e*smoothstep(-4.,-1.,up)*(1.-smoothstep(3.,7.,up))*.62);
   c=mix(c,vec3(.985,.915,.87),(1.-e)*smoothstep(1.,-12.,up)*.75);
   c=mix(c,blue,mix(.30+.62*smoothstep(-9.,9.,up),smoothstep(2.5,8.5,up)*.95,e)*(.78+.44*(g-.3)));

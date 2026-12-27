@@ -24,12 +24,12 @@ import { PAIR } from "../measures.js";
  * The living room's tiles, and the buggy's charger by the stair
  * @param {Made} made
  */
-export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
+export function tilesAndCharger({ scene, pen, inkPale, inkDark, flat }) {
   {
     const L = [];
     for (let x = -5.25; x <= -2.2; x += 0.6) L.push(x, 0.19, -7.2, x, 0.19, 1.6);
     for (let z = -7.2; z <= 1.6; z += 0.6) L.push(-5.25, 0.19, z, -2.25, 0.19, z);
-    pen(L, blue, 0.6);
+    pen(L, inkPale, 0.6);
   }
   // the buggy's charger by the stair: its sign, cable and charging light
   const charging = flat(0x58c4b4, 1);
@@ -80,7 +80,7 @@ export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
       [x + 0.17, 0.78],
       [x + 0.13, 0.86],
     ]); // prettier-ignore
-    pen(lines, blueDark, 1.2);
+    pen(lines, inkDark, 1.2);
     disc(0.05, -0.32, 1.66, charging, z + 0.02);
   }
   return { charging };
@@ -90,7 +90,7 @@ export function tilesAndCharger({ scene, pen, blue, blueDark, flat }) {
  * What only the section shows: rooms, fans, clock, footings, curtains
  * @param {Made} made
  */
-export function sectionRooms({ scene, time, ink, teal, pen, over, flat, sharp }) {
+export function sectionRooms({ scene, time, inkDark, pen, over, flat, sharp }) {
   const sheet = new T.Group();
   scene.add(sheet);
   const shown = []; // materials that fade in with it, and how far
@@ -109,7 +109,7 @@ export function sectionRooms({ scene, time, ink, teal, pen, over, flat, sharp })
   }
   // what turns in them: the ceiling fan, the exhaust, and a clock that tells the time
   const drawn = (points, width, z, x = 0, y = 0, parent = sheet) => {
-    const line = pen(points, ink(teal, teal), width, { clipped: false, parent });
+    const line = pen(points, inkDark, width, { clipped: false, parent });
     line.position.set(x, y, z);
     line.renderOrder = 6;
     shown.push([line.material, 1]);
@@ -169,7 +169,7 @@ export function sectionRooms({ scene, time, ink, teal, pen, over, flat, sharp })
         [4.9, 0.6],
         [1.6, 0.5],
       ]),
-      ink(teal, teal),
+      inkDark,
       0.9,
       { clipped: false, parent: sheet },
     ); // prettier-ignore
@@ -197,7 +197,7 @@ export function sectionRooms({ scene, time, ink, teal, pen, over, flat, sharp })
     for (let i = 0; i < 14; i++)
       for (const k of [i, i + 1])
         L.push(c.x + 0.032 * Math.cos(k * 0.4488), c.y + 0.035 + 0.032 * Math.sin(k * 0.4488), 0);
-    const rod = pen(L, ink(teal, teal), 1.1, { clipped: false, parent: sheet });
+    const rod = pen(L, inkDark, 1.1, { clipped: false, parent: sheet });
     rod.position.z = 0.012;
     rod.renderOrder = 7;
     shown.push([rod.material, 1]);
@@ -267,8 +267,8 @@ export function lamps({
     const body = put(new T.Mesh(pot, flat(0xe9c5b8, 1, { clippingPlanes: null, ...over })), 0, 6, 1);
     const line = drawn(lines, 0.65, 0, 0, 0, group);
     line.renderOrder = 6.5;
-    const green = put(leaves(list, { t: time, opacity: { value: 0 } }), 0, 7, 1);
-    group.add(body, green);
+    const greenery = put(leaves(list, { t: time, opacity: { value: 0 } }), 0, 7, 1);
+    group.add(body, greenery);
     return group;
   });
   {

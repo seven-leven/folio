@@ -175,7 +175,7 @@ const RUNS = [
 export const BEDS = [4.3, 6.6, 8.9];
 
 /** Adds the lot as one mesh of cut-outs that turn to face the reader. */
-export function planting({ scene, over, time, cutZ, sliced }) {
+export function planting({ scene, over, time, cutZ }) {
   const rnd = random(311);
   const at = [];
   const kind = []; // which drawing, width, height, which way round
@@ -217,7 +217,7 @@ export function planting({ scene, over, time, cutZ, sliced }) {
       side: T.DoubleSide,
       ...over,
       depthWrite: true,
-      uniforms: { map: { value: atlas() }, t: time, cutZ, e: sliced },
+      uniforms: { map: { value: atlas() }, t: time, cutZ },
       vertexShader: leavesVertex({ PLANTS }),
       fragmentShader: leavesFragment,
     }),

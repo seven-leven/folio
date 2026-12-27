@@ -47,8 +47,8 @@ export function things({ stand }) {
  * The buggy, and the butterflies
  * @param {Made} made
  */
-export function comingAndGoing({ scene, time, ink, pen, blue, over, flat }) {
-  const [cart, drive] = buggy({ scene, flat, ink, over, pen, blue });
+export function comingAndGoing({ scene, time, pen, inkPale, over, flat }) {
+  const [cart, drive] = buggy({ scene, flat, over, pen, inkPale });
   const flutter = (m) => {
     const { fly, home } = m.userData;
     const t = time.value * 0.5 + fly * 5;

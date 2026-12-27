@@ -9,7 +9,7 @@ import { windVertex, windFragment } from "./shaders/background.js";
  * The sky: the drawing's sun by day, the moon at night
  * @param {Made} made
  */
-export function skies({ scene, sliced, time, night, ink, paper }) {
+export function skies({ scene, sliced, time, night, paper }) {
   const air = {
     half_: { value: new T.Vector2() },
     mid: { value: new T.Vector2() },
@@ -17,7 +17,7 @@ export function skies({ scene, sliced, time, night, ink, paper }) {
     e: sliced,
     dot_: { value: 0.01 },
   };
-  scene.add(sky({ ...air, night, paper: { value: paper }, ink: { value: ink(0x5f7fcf, 0x6f8b8b) } }));
+  scene.add(sky({ ...air, night, paper: { value: paper }, ink: { value: new T.Color(0x6f8b8b) } }));
   return { air };
 }
 

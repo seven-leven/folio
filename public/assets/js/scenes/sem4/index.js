@@ -1,6 +1,6 @@
 /**
- * Semester 4's homestay as its own drawings: the axonometric from outside (new house in red, the family's
- * house in green dashes, daily life in blue), and the 1:40 section when it is sliced. The model, its edges,
+ * Semester 4's homestay as its own drawings: the axonometric from outside (the new house, the family's
+ * house in dashes, daily life in paler ink), and the 1:40 section when it is sliced. The model, its edges,
  * the people, trees and hand-drawn details all come from the project's files.
  * Metres; x runs from the family's house to the garden, y up, z towards the reader of the section.
  */
@@ -21,12 +21,12 @@ import * as views from "./views.js";
 export const start = build([
   // look: how it is drawn, and the tools the rest draws with
   ["look", look.canvas], // the canvas, scene and camera; the model is read
-  ["look", look.inks], // the cut, the hour, and inks that change from the axonometric to the section
+  ["look", look.inks], // the cut, the hour, and the pen's inks
   ["look", look.light], // one soft sun
   ["look", look.materials], // each kind of surface: tint, cut face, pattern
   ["look", look.pens], // edges as pen lines, of one width on screen
   ["look", look.washes], // flat washes, and what is drawn over the model
-  ["look", look.cutOuts], // stands one of the drawing's cut-outs in the scene, inked blue, with its shadow
+  ["look", look.cutOuts], // stands one of the drawing's cut-outs in the scene, inked pale, with its shadow
 
   // design: the design itself
   ["design", design.house], // the house: walls, floors, ceilings and roof timbers
@@ -59,7 +59,7 @@ export const start = build([
   ["life", life.figures], // the hand-drawn figures, cut out one by one, and how each moves
 
   // finish: over the whole picture
-  ["finish", finish.print], // the print: pen lines at every edge, and the heavy red outline
+  ["finish", finish.print], // the print: pen lines at every edge, and the heavy outline
 
   // night: after dark
   ["night", night.button], // the Night button

@@ -1,12 +1,13 @@
 /** Semester 4's electric buggy, built in metres (nose to +x), and its round along the road. */
 import * as T from "three";
+import { LINE } from "../palette.js";
 import { pipe, prism } from "../look/sheet.js";
 
 /** The buggy: { group, roll(metres, steer) }. */
-function build({ flat, ink, over, pen, blue }) {
+function build({ flat, over, pen, inkPale }) {
   const group = new T.Group();
-  const solid = (outside, sliced, more = {}) => {
-    const m = flat(0xffffff, 1, {
+  const solid = (colour, more = {}) => {
+    const m = flat(colour, 1, {
       transparent: false,
       depthWrite: true,
       polygonOffset: true,
@@ -15,15 +16,14 @@ function build({ flat, ink, over, pen, blue }) {
       ...over,
       ...more,
     }); // prettier-ignore
-    m.color = ink(outside, sliced);
     return m;
   };
-  const shell = solid(0xffffff, 0xfdfbf8);
-  const shade = solid(0xdfe6f2, 0xdde5e4);
-  const seat = solid(0xc9d8f0, 0xf0ddd5);
-  const tyre = solid(0x5f7bc4, 0x6f8584);
-  const cases = [solid(0xf3d9cf, 0xe8b7a4), solid(0xd5e6da, 0xb9d3c4)];
-  const rimline = solid(0x2f55cc, 0x4f6765, { side: T.BackSide });
+  const shell = solid(0xfdfbf8);
+  const shade = solid(0xdde5e4);
+  const seat = solid(0xf0ddd5);
+  const tyre = solid(0x6f8584);
+  const cases = [solid(0xe8b7a4), solid(0xb9d3c4)];
+  const rimline = solid(LINE, { side: T.BackSide });
   const add = (g, material, { parent = group, edges = true, to = lines } = {}) => {
     parent.add(new T.Mesh(g, material));
     if (edges) to.push(...new T.EdgesGeometry(g, 25).attributes.position.array);
@@ -167,7 +167,7 @@ function build({ flat, ink, over, pen, blue }) {
     ]); // prettier-ignore
   }
   const glass = flat(0xffffff, 0.3, { ...over });
-  glass.color = ink(0xbcd3f3, 0xc3e2e4);
+  glass.color = new T.Color(0xc3e2e4);
   add(
     prism(
       [
@@ -258,7 +258,7 @@ function build({ flat, ink, over, pen, blue }) {
       ); // prettier-ignore
     }
   }
-  pen(lines, blue, 0.75, { parent: group });
+  pen(lines, inkPale, 0.75, { parent: group });
 
   // wheels that turn, the front pair steering
   const wheels = [];
@@ -277,7 +277,7 @@ function build({ flat, ink, over, pen, blue }) {
           const a = i * 1.2566;
           wheelLines.push(0.03 * Math.cos(a), 0.03 * Math.sin(a), e, 0.115 * Math.cos(a), 0.115 * Math.sin(a), e);
         }
-      pen(wheelLines, blue, 0.7, { parent: spin });
+      pen(wheelLines, inkPale, 0.7, { parent: spin });
       wheels.push({ steer, spin, front: x > 0 });
     }
   const under = flat(0x6f7680, 0.2, { polygonOffset: true, polygonOffsetFactor: -1 });

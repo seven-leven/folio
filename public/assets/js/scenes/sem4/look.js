@@ -1,6 +1,7 @@
 /** The look of Semester 4: canvas, inks, light, surfaces, pens, the print (sheets to draw on: look/sheet.js). */
 /** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
+import { CONCRETE, LINE, LINE_PALE, LINE_SOFT, PAPER, TIMBER } from "./palette.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { dress } from "../kit/controls.js";
 import { loadPack } from "../kit/pack.js";
@@ -48,7 +49,7 @@ export async function canvas({ say, label }) {
 }
 
 /**
- * The cut, the hour, and inks that change from the axonometric to the section
+ * The cut, the hour, and the pen's inks
  * @param {Made} made
  */
 export function inks({ nightButton }) {
@@ -60,15 +61,11 @@ export function inks({ nightButton }) {
   const dusk = afterDark();
   const cutZ = { value: 400 };
   const shape = { value: 0 }; // 1 while the outline's shape is drawn
-  const inks = []; // [colour, outside, sliced]
-  const ink = (a, b) => {
-    const colour = new T.Color(a);
-    inks.push([colour, new T.Color(a), new T.Color(b)]);
-    return colour;
-  };
-  const paper = ink(0xfbf6ec, 0xfafafa);
-  const teal = 0x4f6765;
-  return { plane, clip, sliced, time, night, dusk, cutZ, shape, inks, ink, paper, teal };
+  const inkDark = new T.Color(LINE);
+  const inkSoft = new T.Color(LINE_SOFT);
+  const inkPale = new T.Color(LINE_PALE);
+  const paper = new T.Color(PAPER);
+  return { plane, clip, sliced, time, night, dusk, cutZ, shape, inkDark, inkSoft, inkPale, paper };
 }
 
 /**
@@ -94,34 +91,34 @@ export function light({ scene }) {
  * @param {Made} made
  */
 export function materials({ stage, clip, sliced, cutZ, shape }) {
-  // ---- surfaces: paper outside; in the section each wears its own tint, and shows a cut face
-  // kind: [tint outside, tint in section, cut colour, cut pattern (0 plain, 1 speckled, 2 hatched), bricks]
+  // ---- surfaces: each wears its own tint, and shows a cut face in the section
+  // kind: [tint, cut colour, cut pattern (0 plain, 1 speckled, 2 hatched), bricks]
   const KIND = {
-    concrete: [0xfbf6ec, 0xc9c8ca, 0xbdbcbe, 1, 0],
-    footing: [0xfbf6ec, 0xc4c3c5, 0xb8b7b9, 1, 0],
-    wall: [0xfbf6ec, 0xf1f3f3, 0x4f6765, 2, 1],
-    frame: [0xfbf6ec, 0xf0ddd5, 0x4f6765, 0, 0],
-    deck: [0xf7f1e4, 0xf0ddd5, 0xf0d9cf, 0, 0],
-    misc: [0xfbf6ec, 0xf0f2f2, 0x4f6765, 0, 0],
-    rail: [0xfdf4ea, 0xf8eae6, 0x4f6765, 0, 0],
-    stair: [0xfbf6ec, 0xeceeee, 0xbdbcbe, 1, 0],
-    boundary: [0xfbf6ec, 0xf6efec, 0x4f6765, 2, 2],
-    plastic: [0xb9bfbd, 0x7f8b8b, 0x2f4042, 0, 0],
-    cloth: [0xfbf6ec, 0xf3e3dc, 0x8f7f7a, 0, 0],
-    paver: [0xf4f0e6, 0xe9e4dc, 0xa9aba6, 0, 0],
-    timber: [0xf9efe0, 0xf0ddd5, 0xcf9d88, 0, 0],
-    metal: [0xfdf6ea, 0xb9cccd, 0x4f6765, 0, 0],
-    exwall: [0xf6f7ef, 0xf4f5f5, 0x4f6765, 2, 1],
-    exroof: [0xf6f7ef, 0xe4e7e7, 0x4f6765, 0, 3],
-    exshower: [0xf6f7ef, 0xeceeee, 0x4f6765, 0, 0],
-    extruss: [0xf6f7ef, 0xf6e6e0, 0xe2bda9, 0, 0],
-    ceiling: [0xf6f7ef, 0xfafafa, 0x4f6765, 0, 0],
+    concrete: [0xc9c8ca, CONCRETE, 1, 0],
+    footing: [0xc4c3c5, 0xb8b7b9, 1, 0],
+    wall: [0xf1f3f3, LINE, 2, 1],
+    frame: [TIMBER, LINE, 0, 0],
+    deck: [TIMBER, 0xf0d9cf, 0, 0],
+    misc: [0xf0f2f2, LINE, 0, 0],
+    rail: [0xf8eae6, LINE, 0, 0],
+    stair: [0xeceeee, CONCRETE, 1, 0],
+    boundary: [0xf6efec, LINE, 2, 2],
+    plastic: [0x7f8b8b, 0x2f4042, 0, 0],
+    cloth: [0xf3e3dc, 0x8f7f7a, 0, 0],
+    paver: [0xe9e4dc, 0xa9aba6, 0, 0],
+    timber: [TIMBER, 0xcf9d88, 0, 0],
+    metal: [0xb9cccd, LINE, 0, 0],
+    exwall: [0xf4f5f5, LINE, 2, 1],
+    exroof: [0xe4e7e7, LINE, 0, 3],
+    exshower: [0xeceeee, LINE, 0, 0],
+    extruss: [0xf6e6e0, 0xe2bda9, 0, 0],
+    ceiling: [PAPER, LINE, 0, 0],
   };
   const NOISE = surfaceNoise;
   // corrugated sheets: ribs down the slope, a shadow under each lap, a little rust at the ends
   const CORRUGATED = corrugated;
   function skin(kind, old) {
-    const [lightTint, darkTint, cut, pattern, bricks] = KIND[kind];
+    const [tint, cut, pattern, bricks] = KIND[kind];
     const material = new T.MeshLambertMaterial({
       color: 0xffffff,
       side: T.DoubleSide,
@@ -138,8 +135,7 @@ export function materials({ stage, clip, sliced, cutZ, shape }) {
         e: sliced,
         shape,
         cutZ,
-        ca: { value: new T.Color(lightTint) },
-        cb: { value: new T.Color(darkTint) },
+        tint: { value: new T.Color(tint) },
         cc: { value: new T.Color(cut) },
       });
       shader.vertexShader = shader.vertexShader
@@ -159,7 +155,7 @@ export function materials({ stage, clip, sliced, cutZ, shape }) {
  * Edges as pen lines, of one width on screen
  * @param {Made} made
  */
-export function pens({ scene, cutZ, ink, teal }) {
+export function pens({ scene, cutZ }) {
   // ---- the model, and its edges as pen lines
   const pens = [];
   const screen = { value: new T.Vector2(1, 1) };
@@ -201,12 +197,7 @@ export function pens({ scene, cutZ, ink, teal }) {
     pens.push({ m: material, width, dash });
     return line;
   }
-  const red = ink(0xc2473a, teal);
-  const redSoft = ink(0xd0695c, 0x7f9391);
-  const green = ink(0x5f8a72, teal);
-  const blue = ink(0x2f55cc, 0x7f9f9d);
-  const blueDark = ink(0x1c3fb8, teal);
-  return { pens, screen, strip, pen, red, redSoft, green, blue, blueDark };
+  return { pens, screen, strip, pen };
 }
 
 /**
@@ -230,11 +221,11 @@ export function washes({ clip }) {
 }
 
 /**
- * Stands one of the drawing's cut-outs in the scene, inked blue, with its shadow
+ * Stands one of the drawing's cut-outs in the scene, inked pale, with its shadow
  * @param {Made} made
  */
-export function cutOuts({ tex, scene, sliced, time, blue, over, flat }) {
-  // ---- people, trees and the buggy: the drawing's cut-outs, inked blue, standing where the plan has them
+export function cutOuts({ tex, scene, sliced, time, inkPale, over, flat }) {
+  // ---- people, trees and the buggy: the drawing's cut-outs, inked pale, standing where the plan has them
   const plant = { lo: 0.42, hi: 0.88, fill: 0xe3eedf }; // drawn finer than the people, and a little green
   const life = [];
   function stand(
@@ -259,7 +250,7 @@ export function cutOuts({ tex, scene, sliced, time, blue, over, flat }) {
           e: sliced,
           t: time,
           a: { value: op },
-          line: { value: blue },
+          line: { value: inkPale },
           fill: { value: new T.Color(fill) },
           k: { value: new T.Vector3(lo, hi, sway) },
           ph: { value: x * 2.1 + z },
