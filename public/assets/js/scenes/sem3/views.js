@@ -3,8 +3,9 @@
 import * as T from "three";
 import { ease } from "../kit/ease.js";
 import { reduceMotion } from "../kit/stage.js";
-import { DONE, MAUVE } from "./measures.js";
+import { DONE } from "./measures.js";
 import { story } from "./views/story.js";
+import { CABLE, MAUVE } from "./palette.js";
 
 /**
  * Turning it by hand
@@ -81,7 +82,7 @@ export function camera({ scene, camera, cut, CUT, cable, needles, siteLeft, folk
           : T.MathUtils.lerp(0.05 - siteLeft, 1.62, ease(0.45, 0.9, sliced));
     CUT.value = cut.constant;
     cable.color
-      .set(0x59607a)
+      .set(CABLE)
       .lerp(
         new T.Color(MAUVE).multiplyScalar(1.12),
         Math.max(ease(0.6, 0.95, sliced), ease(0.42, 0.47, all) * (1 - ease(0.6, 0.7, all))),

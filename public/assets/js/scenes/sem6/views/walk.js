@@ -3,12 +3,13 @@ import * as T from "three";
 import { troop, dress, HOUSE, rnd } from "../life/people.js";
 import { col } from "../look/paint.js";
 import { ease } from "../../kit/ease.js";
+import { ATOLL } from "../palette.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   mix = (a, b, t) => a + (b - a) * t;
 export function walk(route) {
   const uniforms = { uGrow: { value: 1 } },
     group = new T.Group(),
-    hero = troop(0, [{ ...dress(0, 0), tint: col("#e8553e"), size: 1 }], uniforms),
+    hero = troop(0, [{ ...dress(0, 0), tint: col(ATOLL.coral), size: 1 }], uniforms),
     kinds = [[], [], []];
   route.near.forEach((p, i) => {
     const [s, x, y, z] = p,

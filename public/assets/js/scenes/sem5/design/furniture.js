@@ -2,6 +2,7 @@
 /** @import { AnyMesh } from "types/kit.ts" */
 /** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
+import { TINT } from "../palette.js";
 
 /**
  * The rooms, furnished from the measured plans
@@ -10,13 +11,13 @@ import * as T from "three";
 export function rooms({ house, look, solid, vec, pic, rope }) {
   // ---- the rooms, furnished from the measured plans: positions are plan metres (x right, z down), each floor turned to match the model
   Object.assign(look, {
-    linen: ["paper", 0.9, 0xfffdf6, 0xe6dfd0],
-    cloth: ["paper", 1.4, 0xb9ab98, 0x9c8f7d],
-    oak: ["wood", 0.9, 0xffe2b8, 0xd9b98f],
-    walnut: ["wood", 0.9, 0xd6a27c, 0xa87a58],
-    china: ["paper", 0.5, 0xffffff, 0xe8e8e4],
-    moss: ["paper", 1.1, 0x7f8a63, 0x6b7553],
-    navy: ["paper", 1.1, 0x55648c, 0x465276],
+    linen: ["paper", 0.9, ...TINT.linen],
+    cloth: ["paper", 1.4, ...TINT.cloth],
+    oak: ["wood", 0.9, ...TINT.oak],
+    walnut: ["wood", 0.9, ...TINT.walnut],
+    china: ["paper", 0.5, ...TINT.china],
+    moss: ["paper", 1.1, ...TINT.moss],
+    navy: ["paper", 1.1, ...TINT.navy],
   });
   function room(y, turn) {
     const group = new T.Group();

@@ -1,6 +1,7 @@
 /** Six pen trees and three clouds. */
 import { steady } from "../../kit/chance.js";
-import { canvas, TAU, INK, PAPER } from "../life/drawings.js";
+import { canvas, TAU } from "../life/drawings.js";
+import { INK, PAPER } from "../palette.js";
 
 let rnd = steady(7); // each sheet below starts its own
 

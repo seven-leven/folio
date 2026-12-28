@@ -2,9 +2,10 @@
 /** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { under } from "./context/underground.js";
-import { FRONT, KERB, LINE, NAVY, ROAD } from "./measures.js";
+import { FRONT, KERB, ROAD } from "./measures.js";
 import { town } from "./views/story.js";
 import { roadNoise, roadStones, roadMirror } from "./shaders/context.js";
+import { BIKE, KERBSTONE, LAND, LINE, NAVY, PAVING, ROAD_GREY } from "./palette.js";
 
 /**
  * The neighbours: dark, drawn in pale line, with lit windows
@@ -146,7 +147,7 @@ export function street({ scene, rnd, DAY }) {
       uR: { value: new T.Vector2() },
       uT: { value: 0 },
     };
-  const road = new T.MeshStandardMaterial({ color: 0x4a4e62, roughness: 0.95 });
+  const road = new T.MeshStandardMaterial({ color: ROAD_GREY.night, roughness: 0.95 });
   road.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, wet);
     shader.vertexShader = shader.vertexShader
@@ -160,8 +161,8 @@ export function street({ scene, rnd, DAY }) {
   town(road, DAY, 0.8);
   const street = new T.Mesh(new T.PlaneGeometry(90, 4).rotateX(-Math.PI / 2), road);
   street.position.set(0, ROAD, FRONT + 0.6 + 2); // 4 m road
-  const paveM = town(new T.MeshLambertMaterial({ color: 0x6a6d80 }), DAY, 0.8),
-    kerbM = town(new T.MeshLambertMaterial({ color: 0x8d90a4 }), DAY, 0.8);
+  const paveM = town(new T.MeshLambertMaterial({ color: PAVING.night }), DAY, 0.8),
+    kerbM = town(new T.MeshLambertMaterial({ color: KERBSTONE.night }), DAY, 0.8);
   let slabs;
   {
     // 600 mm pavement in slabs, with its kerb
@@ -193,7 +194,7 @@ export function street({ scene, rnd, DAY }) {
   scene.add(street);
   const land = new T.Mesh(
     new T.PlaneGeometry(200, 200).rotateX(-Math.PI / 2),
-    town(new T.MeshLambertMaterial({ color: 0x0d1430 }), DAY, 0.5),
+    town(new T.MeshLambertMaterial({ color: LAND.night }), DAY, 0.5),
   );
   land.position.y = ROAD - 0.06;
   scene.add(land);
@@ -239,7 +240,7 @@ export function entranceTree({ scene, rnd, timber }) {
  */
 export function bikes({ scene, solid }) {
   // parked bikes, drawn in the same dark
-  const bikeM = solid(0x2a3250, { roughness: 0.5, metalness: 0.3 });
+  const bikeM = solid(BIKE.night, { roughness: 0.5, metalness: 0.3 });
   const bike = (x) => {
     const bike = new T.Group(),
       add = (g, a, h, z, r = 0) => {

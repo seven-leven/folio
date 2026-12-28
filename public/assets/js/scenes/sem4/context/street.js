@@ -4,19 +4,9 @@
  */
 import * as T from "three";
 import { board, random } from "../look/board.js";
+import { STREET } from "../palette.js";
 
-const WHITE = "#fbfbfa";
-const GREY = "#dde2e2";
-const WOOD = "#e3c4ae";
-const SEA = "#b5dad6";
-const LEMON = "#f1e6c2";
-const ROSE = "#efcfc3";
-const MINT = "#cfe2cf";
-const CORAL = "#ebe4d8";
-const RUST = "#dcae9d";
-const TEAL = "#8fbcb9";
-const ZINC = "#ccd5d7";
-const LEAF = "#a9c8ae";
+const { WHITE, GREY, WOOD, SEA, LEMON, ROSE, MINT, CORAL, RUST, TEAL, ZINC, LEAF } = STREET;
 
 // left, width, eaves (or the wall's top), kind, wall, roof or trim, openings (door, window or gate, from the left)
 const PLOTS =

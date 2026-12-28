@@ -1,5 +1,6 @@
 /** The drawing code (GLSL) of ../context.js. A shader that needs something from the scene is a function that asks for it. */
 
+import { SHADE } from "../palette.js";
 export const gardenNoise = ({ NOISE }) => /* glsl */ `
 #include <common>\nvarying vec3 vW;uniform float e,t;uniform vec3 bg;${NOISE}
 float soft(vec2 p){
@@ -32,7 +33,7 @@ if(in_){
 float sh=smoothstep(.55,1.,l);
 if(in_){
   float cl=.65*soft(p*.16+vec2(t*.035,t*.012))+.35*soft(p*.41+vec2(t*.05,7.));
-  c*=1.-vec3(.10,.085,.06)*smoothstep(.52,.68,cl)*(1.-e);
+  c*=1.-${SHADE}*smoothstep(.52,.68,cl)*(1.-e);
   c=mix(c*vec3(.87,.88,.875),c,sh);
   gl_FragColor=vec4(c,1.);
 }
@@ -73,7 +74,7 @@ else{
   float kerb=min(min(abs(dp-1.25),abs(dp-1.38)),min(abs(p.y+12.05),abs(p.y+11.92)));
   if(dp>0.&&!yard)c=mix(c,inkc*.85,.85*(1.-smoothstep(.012,.012+w,kerb)));
   float cl=.65*soft(p*.16+vec2(t*.035,t*.012))+.35*soft(p*.41+vec2(t*.05,7.));
-  c*=1.-vec3(.10,.085,.06)*smoothstep(.52,.68,cl);
+  c*=1.-${SHADE}*smoothstep(.52,.68,cl);
   c=mix(c,bg,e*.8);
   c=mix(c*vec3(.84,.855,.86),c,sh);
   gl_FragColor=vec4(c,1.);

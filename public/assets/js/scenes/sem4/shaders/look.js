@@ -1,5 +1,6 @@
 /** The drawing code (GLSL) of ../look.js. A shader that needs something from the scene is a function that asks for it. */
 
+import { JOINT } from "../palette.js";
 export const surfaceNoise = /* glsl */ `
 float hash(vec2 p){
   return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);
@@ -22,9 +23,9 @@ if(abs(vN.y)>.3){
   float a=side?vW.z:vW.x,b=side?vW.x:vW.z;
   float s=a/.15,w=fwidth(s),wave=sin(s*6.2832),k=mix(.55,1.,e);
   c*=1.+.075*k*wave*(1.-smoothstep(.35,.9,w));
-  c=mix(c,vec3(.36,.47,.47),.5*k*(1.-smoothstep(.03,.03+w*1.4,abs(fract(s+.25)-.5)))*(1.-smoothstep(.3,.8,w)));
+  c=mix(c,${JOINT},.5*k*(1.-smoothstep(.03,.03+w*1.4,abs(fract(s+.25)-.5)))*(1.-smoothstep(.3,.8,w)));
   float lap=b/1.18+.012*wave,f=fract(lap),v=fwidth(lap);
-  c=mix(c,vec3(.36,.47,.47),.75*k*(1.-smoothstep(.006,.006+v*1.5,min(f,1.-f))));
+  c=mix(c,${JOINT},.75*k*(1.-smoothstep(.006,.006+v*1.5,min(f,1.-f))));
   c*=1.-.10*k*(1.-smoothstep(0.,.10,f));
   float n=hash(floor(vec2(a/.75,lap)));
   c*=1.-.045*k*n;

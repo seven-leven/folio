@@ -2,14 +2,31 @@
 /** @import { Made } from "types/sem3.ts" */
 import * as T from "three";
 import { ease } from "../kit/ease.js";
-import { FRONT, LINE, NAVY, WARM } from "./measures.js";
+import { FRONT } from "./measures.js";
+import {
+  AIR,
+  BIKE,
+  GLASS,
+  KERBSTONE,
+  LAND,
+  LINE,
+  NAVY,
+  PAVING,
+  PEN,
+  ROAD_GREY,
+  SKY,
+  SKY_LOW,
+  STEEL,
+  STONE_LINE,
+  WARM,
+} from "./palette.js";
 
 /**
  * Blue dark outside, a lamp on every floor
  * @param {Made} made
  */
 export function lights({ scene }) {
-  const sky = new T.HemisphereLight(0x8d96bd, 0x3a4060, 1.15);
+  const sky = new T.HemisphereLight(SKY.night, SKY_LOW.night, 1.15);
   scene.add(sky);
   const lamps = [];
   const sun = new T.DirectionalLight(0xfff3e6, 0.001);
@@ -85,20 +102,20 @@ export function dayAndNight({
 }) {
   const colour = (h) => new T.Color(h),
     PAIRS = [
-      [scene.fog.color, 0x161e38, 0xeee6ea],
-      [dark.color, NAVY, 0xf7f4f7],
-      [ink.color, LINE, 0x4a4357],
-      [faint.color, LINE, 0x6f6679],
-      [sky.color, 0x8d96bd, 0xffffff],
-      [sky.groundColor, 0x3a4060, 0xd9ccd4],
-      [road.color, 0x4a4e62, 0xa79fab],
-      [paveM.color, 0x6a6d80, 0xe6dfe4],
-      [kerbM.color, 0x8d90a4, 0xf4eff2],
-      [land.material.color, 0x0d1430, 0xf1e6ec],
-      [bikeM.color, 0x2a3250, 0xb9b1bd],
-      [steel.color, 0x3a4052, 0x4a4a57],
-      [glass.color, 0x9fb6d8, 0xb7cfe0],
-    ].map(([c, n, d]) => [c, colour(n), colour(d)]);
+      [scene.fog.color, AIR],
+      [dark.color, { night: NAVY, day: 0xf7f4f7 }],
+      [ink.color, { night: LINE, day: STONE_LINE.day }],
+      [faint.color, { night: LINE, day: 0x6f6679 }],
+      [sky.color, SKY],
+      [sky.groundColor, SKY_LOW],
+      [road.color, ROAD_GREY],
+      [paveM.color, PAVING],
+      [kerbM.color, KERBSTONE],
+      [land.material.color, LAND],
+      [bikeM.color, BIKE],
+      [steel.color, STEEL],
+      [glass.color, GLASS],
+    ].map(([c, { night, day }]) => [c, colour(night), colour(day)]);
   nightButton.hidden = false;
   nightButton.setAttribute("aria-pressed", "true"); // the story starts in the dark
   nightButton.addEventListener("click", () =>
@@ -117,7 +134,7 @@ export function dayAndNight({
     ink.opacity = 0.55 + 0.35 * k;
     faint.opacity = 0.16 + 0.3 * k;
     glowM.opacity = (1 - k) * (0.12 + 0.88 * ease(0.62, 0.7, state.view));
-    pen.color.set(0xaab4d6).lerp(INK, k);
+    pen.color.set(PEN).lerp(INK, k);
     pen.opacity = 0.26 + 0.34 * k;
     for (const [l, p, i] of lamps) l.intensity = p * state.lampOn(i) * (l === wash ? 1 - k : 1 - 0.8 * k);
   };

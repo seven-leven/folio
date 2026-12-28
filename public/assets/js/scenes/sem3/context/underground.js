@@ -3,6 +3,7 @@
 import * as T from "three";
 import { ease } from "../../kit/ease.js";
 import { earthVertex, earthFragment } from "../shaders/underground.js";
+import { DROP, INK } from "../palette.js";
 export function under(scene, DAY) {
   const group = new T.Group();
   scene.add(group);
@@ -47,7 +48,7 @@ export function under(scene, DAY) {
     flats = [];
   const conc = flat(0x7d8096, 0xb9b0b6),
     pipe = flat(0xc2c4d2, 0xf3eeee),
-    hole = flat(0x10131f, 0x3a3440),
+    hole = flat(0x10131f, INK),
     stone = flat(0x8e92aa, 0xbdb3b6);
   const box = (m, x, y, z, w, h, d) => {
     const mesh = new T.Mesh(new T.BoxGeometry(w, h, d), m);
@@ -145,7 +146,7 @@ export function under(scene, DAY) {
     rain = tank(0.0, -1.38, 0x4a6fae, false);
   rain.scale.y = 0.86;
   // the water itself, as drops: through the gravel, along the pipe, into the tank, and out into the sand
-  const dropM = new T.MeshBasicMaterial({ color: 0x8fd0de }),
+  const dropM = new T.MeshBasicMaterial({ color: DROP }),
     DROPS = 150,
     drops = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), dropM, DROPS * 2);
   drops.frustumCulled = false;
@@ -176,7 +177,7 @@ export function under(scene, DAY) {
     return sprite;
   });
   const inkN = new T.Color(0xcdd6f5),
-    inkD = new T.Color(0x3a3440);
+    inkD = new T.Color(INK);
   return (all, day, time) => {
     group.visible = all > 0.69;
     if (!group.visible) return;
@@ -188,7 +189,7 @@ export function under(scene, DAY) {
     for (const m of flats) m.color.lerpColors(m.userData.n, m.userData.d, day);
     dash.color.lerpColors(inkN, inkD, day);
     soak.scale.y = 0.08 + 0.86 * ease(0.25, 0.75, dug) - 0.2 * ease(0.82, 1, dug) + Math.sin(time * 1.3) * 0.006;
-    dropM.color.set(0x8fd0de).lerp(new T.Color(0x2f8aa6), day);
+    dropM.color.set(DROP).lerp(new T.Color(0x2f8aa6), day);
     for (let i = 0; i < DROPS * 2; i++) {
       const [start, drift, size, pace] = chances[i];
       let shown;

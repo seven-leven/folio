@@ -3,6 +3,7 @@
 import * as T from "three";
 import { contents } from "./design/rooms.js";
 import { storey } from "./views/story.js";
+import { PEN } from "./palette.js";
 
 /**
  * The building: the frame and six storeys, sorted and merged by material
@@ -56,7 +57,7 @@ export function building({ pack, scene, solid, steel, pale, timber, furn, glass,
       }
       into(1 + storey((lo + hi) / 2), mat, p);
     }
-  const pen = new T.LineBasicMaterial({ color: 0xaab4d6, transparent: true, opacity: 0.3 }); // the section's fine linework
+  const pen = new T.LineBasicMaterial({ color: PEN, transparent: true, opacity: 0.3 }); // the section's fine linework
   bins.forEach((bin, i) => {
     for (const [mat, parts] of bin) {
       const all = new Float32Array(parts.reduce((s, p) => s + p.length, 0));

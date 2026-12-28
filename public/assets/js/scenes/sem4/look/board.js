@@ -1,22 +1,8 @@
 /** A picture drawn in metres, in the project's pale colours. */
 import * as T from "three";
-import { LINE } from "../palette.js";
+import { AQUA, GREY, LINE, PINK, WHITE, WOOD } from "../palette.js";
 
 const INK = `#${LINE.toString(16)}`;
-
-export const WHITE = "#fbfbfa";
-
-export const PINK = "#f0dbd2";
-
-export const ROSE = "#e6bcae";
-
-export const AQUA = "#c4e4e7";
-
-export const GREY = "#dde2e2";
-
-export const WOOD = "#ecd3c3";
-
-export const SAGE = "#bcd0c2";
 
 /** A picture of part of the section, drawn in metres with y up: [left, bottom, right, top]. */
 /**

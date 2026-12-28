@@ -3,6 +3,7 @@
 // outline pen needs (normal, piece, distance).
 import * as T from "three";
 import { NOISE, vert, frag } from "../shaders/pen.js";
+import { INK } from "../palette.js";
 export const MARK = {
   grass: 0,
   timber: 1,
@@ -80,7 +81,7 @@ export const setAll = (k, v) => all.forEach((m) => (m.uniforms[k].value = v));
 export function mark(
   mat,
   {
-    col = 0xffffff,
+    col = "#ffffff",
     cell = [0, 0, 1, 1],
     prio = 0,
     pic = null,
@@ -113,7 +114,7 @@ export function mark(
       uDown: { value: down },
       uPic: { value: pic },
       uWarm: { value: warm },
-      uCol: { value: new T.Color().setHex(col, T.LinearSRGBColorSpace) },
+      uCol: { value: new T.Color().setStyle(col, T.LinearSRGBColorSpace) },
       uCell: { value: new T.Vector4(...cell) },
     },
   });
@@ -138,7 +139,7 @@ export const SHEET = {
   uPx: PEN.uPx,
   uSky: { value: 0 },
   uLow: { value: -0.2 },
-  uInk: { value: new T.Color(0x1d1d1f) },
+  uInk: { value: new T.Color(INK) },
   uT: { value: 0 },
   uInv: { value: new T.Matrix4() },
   uEye: PEN.uEye,

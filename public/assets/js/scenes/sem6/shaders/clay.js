@@ -1,5 +1,7 @@
 /** The drawing code (GLSL) of ../design/clay.js. A shader that needs something from the scene is a function that asks for it. */
 import { NOISE } from "./paint.js";
+import { glsl } from "../../kit/colour.js";
+import { ATOLL } from "../palette.js";
 
 export const clayVertex = ({ HEIGHT }) => /* glsl */ `
 in vec2 a0,a1,a2,hh;
@@ -94,7 +96,7 @@ float fine=abs(nst(q*1.1+f*2.)-.5);
 float hair=1.-smoothstep(.0,.035,fine)*1.;
 vec3 grey=mix(vec3(.62,.60,.56),vec3(.80,.775,.73),f)*(1.-.22*hair*step(lay,.3));
 vec3 hot=ht<.55?vec3(.90,.93,.10):ht<.65?vec3(.93,.33,.30):vec3(.28,.62,.93);
-vec3 atoll=vr.z<.17?vec3(.91,.33,.24):vr.z<.34?vec3(.07,.66,.62):vr.z<.5?vec3(.96,.65,.14):vr.z<.67?vec3(.35,.63,.17):vr.z<.84?vec3(.11,.37,.68):vec3(.94,.54,.65);
+vec3 atoll=vr.z<.17?${glsl(ATOLL.coral)}:vr.z<.34?${glsl(ATOLL.turquoise)}:vr.z<.5?${glsl(ATOLL.saffron)}:vr.z<.67?${glsl(ATOLL.leaf)}:vr.z<.84?${glsl(ATOLL.ocean)}:${glsl(ATOLL.frangipani)};
 vec3 c=grey*(1.-.15*lay);
 if(lay>3.2)c=mix(vec3(.13,.125,.12),hot,smoothstep(.02,.5,spot));
 if(vt>0.&&(lay>.3||dot(normalize(vn),cameraPosition-wp)<0.))c=atoll;
