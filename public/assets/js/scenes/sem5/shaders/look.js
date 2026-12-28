@@ -1,5 +1,6 @@
 /** The drawing code (GLSL) of ../look.js. A shader that needs something from the scene is a function that asks for it. */
 
+import { HAZE } from "../palette.js";
 export const wave = /* glsl */ `
 float wave(vec2 p){
   return .10*sin(p.x*.42+t*.9)+.07*sin(p.y*.55-t*.7+p.x*.2)+.035*sin(p.x*1.3+p.y*.9+t*1.6);
@@ -22,7 +23,7 @@ diffuseColor.rgb*=c;
 `;
 
 export const skinCut = ({ kind }) => /* glsl */ `
-#include <opaque_fragment>\nif(ud<7.&&!gl_FrontFacing)gl_FragColor.rgb=cutc;${kind === "solar" ? "{float R=length(vL.xz),p=fract(t*.24+R/5.2+.05*sin(floor(atan(vL.z,vL.x)*3.5)*2.));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.70,.28),.5*(1.-night)*smoothstep(0.,.12,p)*(1.-smoothstep(.14,.6,p)));}" : ""}gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.55,.66,.72),mist);
+#include <opaque_fragment>\nif(ud<7.&&!gl_FrontFacing)gl_FragColor.rgb=cutc;${kind === "solar" ? "{float R=length(vL.xz),p=fract(t*.24+R/5.2+.05*sin(floor(atan(vL.z,vL.x)*3.5)*2.));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.70,.28),.5*(1.-night)*smoothstep(0.,.12,p)*(1.-smoothstep(.14,.6,p)));}" : ""}gl_FragColor.rgb=mix(gl_FragColor.rgb,${HAZE},mist);
 `;
 
 export const pictureLight = /* glsl */ `if(dot(vW,un)>ud||fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)<gone)discard;

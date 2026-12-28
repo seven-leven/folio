@@ -1,7 +1,7 @@
 /** The look of Semester 4: canvas, inks, light, surfaces, pens, the print (sheets to draw on: look/sheet.js). */
 /** @import { Made } from "types/sem4.ts" */
 import * as T from "three";
-import { CONCRETE, LINE, LINE_PALE, LINE_SOFT, PAPER, TIMBER } from "./palette.js";
+import { CONCRETE, CUT_THROUGH, LINE, LINE_PALE, LINE_SOFT, PAPER, SURFACE, TIMBER } from "./palette.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { dress } from "../kit/controls.js";
 import { loadPack } from "../kit/pack.js";
@@ -94,24 +94,24 @@ export function materials({ stage, clip, sliced, cutZ, shape }) {
   // ---- surfaces: each wears its own tint, and shows a cut face in the section
   // kind: [tint, cut colour, cut pattern (0 plain, 1 speckled, 2 hatched), bricks]
   const KIND = {
-    concrete: [0xc9c8ca, CONCRETE, 1, 0],
-    footing: [0xc4c3c5, 0xb8b7b9, 1, 0],
-    wall: [0xf1f3f3, LINE, 2, 1],
+    concrete: [SURFACE.concrete, CONCRETE, 1, 0],
+    footing: [SURFACE.footing, CUT_THROUGH.footing, 1, 0],
+    wall: [SURFACE.wall, LINE, 2, 1],
     frame: [TIMBER, LINE, 0, 0],
-    deck: [TIMBER, 0xf0d9cf, 0, 0],
-    misc: [0xf0f2f2, LINE, 0, 0],
-    rail: [0xf8eae6, LINE, 0, 0],
-    stair: [0xeceeee, CONCRETE, 1, 0],
-    boundary: [0xf6efec, LINE, 2, 2],
-    plastic: [0x7f8b8b, 0x2f4042, 0, 0],
-    cloth: [0xf3e3dc, 0x8f7f7a, 0, 0],
-    paver: [0xe9e4dc, 0xa9aba6, 0, 0],
-    timber: [TIMBER, 0xcf9d88, 0, 0],
-    metal: [0xb9cccd, LINE, 0, 0],
-    exwall: [0xf4f5f5, LINE, 2, 1],
-    exroof: [0xe4e7e7, LINE, 0, 3],
-    exshower: [0xeceeee, LINE, 0, 0],
-    extruss: [0xf6e6e0, 0xe2bda9, 0, 0],
+    deck: [TIMBER, CUT_THROUGH.deck, 0, 0],
+    misc: [SURFACE.misc, LINE, 0, 0],
+    rail: [SURFACE.rail, LINE, 0, 0],
+    stair: [SURFACE.stair, CONCRETE, 1, 0],
+    boundary: [SURFACE.boundary, LINE, 2, 2],
+    plastic: [SURFACE.plastic, CUT_THROUGH.plastic, 0, 0],
+    cloth: [SURFACE.cloth, CUT_THROUGH.cloth, 0, 0],
+    paver: [SURFACE.paver, CUT_THROUGH.paver, 0, 0],
+    timber: [TIMBER, CUT_THROUGH.timber, 0, 0],
+    metal: [SURFACE.metal, LINE, 0, 0],
+    exwall: [SURFACE.exwall, LINE, 2, 1],
+    exroof: [SURFACE.exroof, LINE, 0, 3],
+    exshower: [SURFACE.exshower, LINE, 0, 0],
+    extruss: [SURFACE.extruss, CUT_THROUGH.extruss, 0, 0],
     ceiling: [PAPER, LINE, 0, 0],
   };
   const NOISE = surfaceNoise;

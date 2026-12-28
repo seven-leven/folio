@@ -5,6 +5,8 @@
  *
  * Run: npm run pictures -- <name>               writes .snapshots/3d-<name>/
  *      npm run pictures -- <name> sem2,sem4     only these scenes
+ *      npm run models                           no pictures: opens every scene, goes through the same steps and
+ *                                               stops if one fails. Runs on every pull request
  *
  * To be repeatable, the page gets a clock that moves only when asked (16 ms a frame) and the same random
  * numbers. Both sets must come from the same computer: another graphics card draws slightly differently.
@@ -100,10 +102,15 @@ const SCENES: Record<string, Scene> = {
   },
 };
 
+/** With --open, nothing is saved: small, two frames a step, and it works without a graphics card */
+const OPEN = process.argv.includes("--open");
 const SCREENS = [
   { name: "computer", width: 1100, height: 800, deviceScaleFactor: 1 },
   { name: "phone", width: 390, height: 780, deviceScaleFactor: 2 },
 ];
+const SMALL = { name: "small", width: 360, height: 300, deviceScaleFactor: 1 };
+/** How long a scene may take to open. Without a graphics card, each shader takes much longer to prepare */
+const PATIENCE = OPEN ? 300_000 : 60_000;
 
 /** What is kept about each picture, besides the picture */
 interface Shot {
@@ -249,7 +256,7 @@ function holdStill() {
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Opens one address of a scene and takes its pictures. */
-async function visit(browser: Browser, address: string, screen: (typeof SCREENS)[number], steps: Step[], all: boolean) {
+async function visit(browser: Browser, address: string, screen: typeof SMALL, steps: Step[], all: boolean) {
   const tab = await browser.newPage();
   const problems: string[] = [];
   tab.on("pageerror", (e) => problems.push((e as Error).message));
@@ -268,7 +275,7 @@ async function visit(browser: Browser, address: string, screen: (typeof SCREENS)
   await tab.evaluateOnNewDocument(holdStill);
   await tab.goto(address, { waitUntil: "load" });
 
-  const until = Date.now() + 60_000;
+  const until = Date.now() + PATIENCE;
   for (;;) {
     const [live, failed] = await tab.$eval(STAGE, (el) =>
       ["is-live", "is-failed"].map((c) => el.classList.contains(c)),
@@ -291,22 +298,22 @@ async function visit(browser: Browser, address: string, screen: (typeof SCREENS)
   for (const [name, action, frames] of plan) {
     await tab.evaluate(action);
     await pause(60);
-    shots[name] = await tab.evaluate((n: number) => (window as unknown as Held).__frames(n), frames);
+    shots[name] = await tab.evaluate((n: number) => (window as unknown as Held).__frames(n), OPEN ? 2 : frames);
   }
   await tab.close();
   if (problems.length) throw new Error(`${address}: ${problems.join(" | ")}`);
   return shots;
 }
 
-const [name, only] = process.argv.slice(2);
+const [name, only] = OPEN ? ["open", process.argv.slice(2).find((a) => a !== "--open")] : process.argv.slice(2);
 const wanted = only ? only.split(",") : Object.keys(SCENES);
 if (!name || wanted.some((s) => !SCENES[s])) {
   console.error(`Usage: npm run pictures -- <name> [${Object.keys(SCENES).join(",")}]`);
   process.exit(1);
 }
 const OUT = new URL(`../../.snapshots/3d-${name}/`, import.meta.url);
-await mkdir(OUT, { recursive: true });
-const { browser, url, close } = await openBrowser(8133, { graphics: true });
+if (!OPEN) await mkdir(OUT, { recursive: true });
+const { browser, url, close } = await openBrowser(8133, { graphics: OPEN ? "software" : "card" });
 
 async function take(scene: string) {
   const { addresses, steps, story, everyButton } = SCENES[scene];
@@ -334,15 +341,29 @@ async function take(scene: string) {
   console.log(`${scene}: ${Object.keys(kept).length} pictures, ${Math.round((Date.now() - started) / 1000)} s`);
 }
 
+/** Opens every address of a scene and goes through its steps, to see that nothing breaks. */
+async function open(scene: string) {
+  const { addresses, steps, everyButton } = SCENES[scene];
+  const started = Date.now();
+  let done = 0;
+  for (const [i, query] of addresses.entries()) {
+    const address = `${url(`${scene}.html`)}${query}#model`;
+    const plan: Step[] = i ? [["open", wait, 2]] : steps;
+    done += Object.keys(await visit(browser, address, SMALL, plan, !i && !!everyButton)).length;
+  }
+  console.log(`${scene}: opens, ${done} steps, ${Math.round((Date.now() - started) / 1000)} s`);
+}
+
 // Two at a time: more would only wait for the graphics card
 const queue = [...wanted];
+const work = OPEN ? open : take;
 try {
   await Promise.all(
     [0, 1].map(async () => {
-      for (let s = queue.shift(); s; s = queue.shift()) await take(s);
+      for (let s = queue.shift(); s; s = queue.shift()) await work(s);
     }),
   );
-  console.log(`Saved to .snapshots/3d-${name}/`);
+  console.log(OPEN ? `All ${wanted.length} open` : `Saved to .snapshots/3d-${name}/`);
 } finally {
   await close();
 }

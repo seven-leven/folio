@@ -1,13 +1,14 @@
 /** What the children make: paintings, and the long scroll. */
 import { steady } from "../../kit/chance.js";
 import { TAU, FRAMES, canvas } from "../life/drawings.js";
+import { CRAYON, SHEET } from "../palette.js";
 
 let rnd = steady(7); // each sheet below starts its own
 
 // what the children make: the only colour in the drawing, and never blue
-export const CRAYON = ["#e5483a", "#f6b524", "#f07f2b", "#55a94f", "#e8679d", "#8a4fa3"];
+export const CRAYONS = Object.values(CRAYON);
 
-const [RED, YEL, ORA, GRN, PNK, PUR] = CRAYON;
+const [RED, YEL, ORA, GRN, PNK, PUR] = CRAYONS;
 
 const loop = (cx, cy, r, n = 14, a0 = 0, a1 = TAU, k = 1) =>
   [...Array(n + 1)].map((_, i) => {
@@ -278,7 +279,7 @@ export function art() {
   rnd = steady(7);
   const CELL_SIZE = 128,
     [page, x] = canvas(FRAMES * CELL_SIZE, ART.length * CELL_SIZE);
-  x.fillStyle = "#fffefb";
+  x.fillStyle = SHEET;
   x.fillRect(0, 0, page.width, page.height);
   ART.forEach((a, i) => {
     for (let f = 0; f < FRAMES; f++) {
@@ -300,7 +301,7 @@ export function scroll() {
   const WIDE = 768,
     HIGH = 168,
     [page, x] = canvas(WIDE, HIGH * FRAMES);
-  x.fillStyle = "#fffefb";
+  x.fillStyle = SHEET;
   x.fillRect(0, 0, WIDE, page.height);
   const parts = [2, 0, 5, 3, 4, 7].flatMap((k, i) =>
     ART[k].map(([col, w, p]) => [col, w, p.map(([a, b]) => [(i + 0.08 + a * 0.84) / 6, 0.05 + b * 0.9])]),

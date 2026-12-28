@@ -1,5 +1,6 @@
 /** Semester 4's section, furnished: the floors put together, with lanterns and planting. */
-import { AQUA, GREY, board, SAGE } from "../look/board.js";
+import { board } from "../look/board.js";
+import { AQUA, GREY, SAGE } from "../palette.js";
 import { family } from "./family-rooms.js";
 import { guests } from "./guest-rooms.js";
 

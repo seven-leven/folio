@@ -2,7 +2,7 @@
 // the middle with the park path through it; benches outside for parents; artists upstairs.
 import * as T from "three";
 import { dress, bar, box } from "./parts.js";
-import { ART, CRAYON } from "./art.js";
+import { ART, CRAYONS } from "./art.js";
 import { FRAMES } from "../life/drawings.js";
 import { KIDS, ROW } from "../life/poses.js";
 
@@ -43,7 +43,7 @@ export const CLASS = /** @type {[radius: number, turns: number[]][]} */ ([
 export function furnish() {
   const w = [],
     timber = [],
-    pots = CRAYON.map(() => []),
+    pots = CRAYONS.map(() => []),
     sheets = [],
     easels = [],
     turnOf = (i) => -BAY[i];

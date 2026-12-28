@@ -1,6 +1,7 @@
 /** The family's floor, furnished. */
 import { CEILING } from "./roof.js";
-import { WHITE, PINK, ROSE, AQUA, GREY, WOOD, SAGE, board } from "../look/board.js";
+import { board } from "../look/board.js";
+import { AQUA, GREY, PINK, ROSE, SAGE, WHITE, WOOD } from "../palette.js";
 import { FAMILY_FLOOR } from "./floors.js";
 
 /** The family's floor, along the section */

@@ -18,7 +18,8 @@ with `<Scene page="sem5.html" />` (Semester 1, an ordinary `.glb` model, with `<
 | `night.js` | What changes after dark |
 | `views.js` | Where it is seen from: named views, the story, buttons, turning by hand |
 | `frame.js` | What happens on every frame, and when the size changes |
-| `measures.js` | Colours and levels that several of these share |
+| `palette.js` | The colours: those of the design's materials, and any used in more than one place. Start here to recolour |
+| `measures.js` | Levels and places that several of these share |
 | `shaders/` | The drawing code (GLSL), in files named after the ones that use it: `shaders/sky.js` for `background/sky.js` |
 
 A longer piece has a file of its own in a folder of the same name: `design/roof.js` belongs to `design.js`. A scene leaves
@@ -26,7 +27,7 @@ out what it doesn't need. A few things sit where they are drawn: the skies of Se
 paper, and Semester 1's garden comes with its model.
 
 What the scenes share is in `kit/`: `build.js` (puts the parts together), `pack.js` (loading), `stage.js` (running, pausing
-off screen, tilt), `controls.js` (canvas, button rows, Night) and `ease.js`.
+off screen, tilt), `colour.js` (a palette colour as a shader needs it), `controls.js` (canvas, button rows, Night) and `ease.js`.
 
 ## Order and names
 
@@ -85,6 +86,15 @@ The scenes stay plain JavaScript: the types are in comments, and in `tools/scene
 
 Not checked: whether a thing is made before the part that asks for it (the scene stops with an error when it opens), small
 helpers that leave their arguments untyped, the shaders, and how any of it looks (see the pictures below).
+
+## Does it still open?
+
+    npm run models
+
+opens all six scenes, presses their buttons, moves the story and switches to night, and stops if anything fails: a shader
+with a mistake in it, a part out of order, a missing file. It runs on every pull request, draws without a graphics card, and
+says nothing about how a scene looks. On GitHub each scene is opened by a computer of its own. For one scene:
+`npm run models -- sem4`; Semester 5 takes about three minutes.
 
 ## Did it change anything else?
 

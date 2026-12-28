@@ -6,6 +6,7 @@ import { folk } from "./life/crowd.js";
 import { KIDS, ROW } from "./life/poses.js";
 import { people } from "./life/drawings.js";
 import { MARK, mark, handFrom } from "./look/pen.js";
+import { CRAYON } from "./palette.js";
 
 /**
  * The people: flat drawings that turn to face you
@@ -45,8 +46,8 @@ export function kite({ groups }) {
   groups.men.add(kite);
   {
     const kiteMarks = [
-      mark(MARK.plaster, { col: 0xe5483a, warm: 0.92 }),
-      mark(MARK.plaster, { col: 0xf6b524, warm: 0.92 }),
+      mark(MARK.plaster, { col: CRAYON.red, warm: 0.92 }),
+      mark(MARK.plaster, { col: CRAYON.yellow, warm: 0.92 }),
     ];
     [
       [

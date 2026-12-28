@@ -15,6 +15,8 @@ commit.
 
 ## Unreleased
 
+- 2026-12-28 | Open every 3D model on each pull request, and stop if one breaks
+- 2026-12-28 | 3D scenes: each model's colours in one file, and Semester 2's two longest files split
 - 2026-12-27 | Homepage: Semester 6 is finished
 - 2026-12-27 | The Tumblr journal on Semester 5 only, and no waiting for a stuck Tumblr
 - 2026-12-27 | Site styles: every shared colour named once

@@ -7,9 +7,10 @@ import { nodes } from "./design/nodes.js";
 import { LAYERS, bar, box, dress, hexa, joint, skylight } from "./design/parts.js";
 import { furnish, upstairs } from "./design/rooms.js";
 import { ROUTES, floors } from "./design/structure.js";
-import { CRAYON, art, scroll } from "./design/art.js";
+import { CRAYONS, art, scroll } from "./design/art.js";
 import { FRAMES } from "./life/drawings.js";
 import { MARK, PEN, mark, handFrom } from "./look/pen.js";
+import { CANVAS, LOAD, SOLAR, STEEL } from "./palette.js";
 
 /**
  * The three blocks the form grows from
@@ -91,9 +92,9 @@ export function building({ rhino, group, add, join }) {
     add("beams", MARK.steel, join([...f.steel1, ...f.steel2, ...f.roof]), { lo: 2.7, hi: 9.3, edge: 0.8 });
     add("beams", MARK.timber, join([...f.wood1, ...f.wood2, ...f.woodR]), { lo: 2.7, hi: 9.3, edge: 0.6 });
     add("beams", MARK.slab, join(f.rims), { lo: 2.7, hi: 9.3 });
-    ringM = add("beams", MARK.steel, join(f.ring), { lo: 2.7, hi: 9.3, col: 0x9cc9ea });
-    starM = add("beams", MARK.steel, join(f.star), { lo: 2.7, hi: 9.3, col: 0x9cc9ea });
-    spokeM = add("beams", MARK.steel, join(f.spokes), { lo: 2.7, hi: 9.3, col: 0x9cc9ea });
+    ringM = add("beams", MARK.steel, join(f.ring), { lo: 2.7, hi: 9.3, col: STEEL });
+    starM = add("beams", MARK.steel, join(f.star), { lo: 2.7, hi: 9.3, col: STEEL });
+    spokeM = add("beams", MARK.steel, join(f.spokes), { lo: 2.7, hi: 9.3, col: STEEL });
     group("ties");
     add("ties", MARK.flash, join(f.ties), { lo: 5.9, hi: 9.3 });
   }
@@ -117,7 +118,7 @@ export function building({ rhino, group, add, join }) {
   {
     const k = solar();
     group("solar");
-    add("solar", MARK.solar, join(k.panel), { lo: 9.4, hi: 10.2, col: 0x7fa9cf, warm: 0.75 });
+    add("solar", MARK.solar, join(k.panel), { lo: 9.4, hi: 10.2, col: SOLAR, warm: 0.75 });
     add("solar", MARK.steel, join(k.steel), { lo: 9.4, hi: 10.2, edge: 0.5 });
   }
   group("pod");
@@ -191,9 +192,7 @@ export function insides({ groups, group, add, join, tex }) {
   add("things", MARK.timber, join(upperRooms.wood));
   add("things", MARK.steel, join(furniture.steel), { edge: 0.5 });
   add("things", MARK.glass, furniture.glass, { prio: -1, shade: false });
-  furniture.pots.forEach(
-    (p, i) => p.length && add("things", MARK.plaster, join(p), { col: new T.Color(CRAYON[i]).getHex(), warm: 0.92 }),
-  );
+  furniture.pots.forEach((p, i) => p.length && add("things", MARK.plaster, join(p), { col: CRAYONS[i], warm: 0.92 }));
   const artT = tex(art()),
     scrollT = tex(scroll()),
     plane = (w, h, m4, uvf) => {
@@ -239,7 +238,7 @@ export function insides({ groups, group, add, join, tex }) {
     const x = -3.3,
       z = -2.25,
       a = 0.97;
-    add("things", MARK.art, [box(1.25, 1.5, 0.05, x, 1.25, z, a)], { col: 0xb9dbf1, warm: 0.85 });
+    add("things", MARK.art, [box(1.25, 1.5, 0.05, x, 1.25, z, a)], { col: CANVAS, warm: 0.85 });
     add(
       "things",
       MARK.timber,
@@ -261,7 +260,7 @@ export function insides({ groups, group, add, join, tex }) {
       mobileGroup = new T.Group();
     mobileGroup.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius * 0.85 - 0.1);
     mob.add(mobileGroup);
-    const paint = mark(MARK.plaster, { col: new T.Color(CRAYON[i % 6]).getHex(), warm: 0.92 }),
+    const paint = mark(MARK.plaster, { col: CRAYONS[i % 6], warm: 0.92 }),
       threadMark = mark(MARK.membrane, { edge: 0.3 });
     groups.things.userData.m.push(paint, threadMark);
     const wing = (s) => {
@@ -288,7 +287,7 @@ export function insides({ groups, group, add, join, tex }) {
   add("things", MARK.art, join(firstFloor.white), { edge: 0.8 });
   add("things", MARK.timber, join(firstFloor.wood));
   add("things", MARK.steel, join(firstFloor.steel), { edge: 0.6 });
-  add("things", MARK.art, join(firstFloor.canvas), { col: 0xb9dbf1, warm: 0.85 });
+  add("things", MARK.art, join(firstFloor.canvas), { col: CANVAS, warm: 0.85 });
   return { furniture, artRows, live, floorArt, mobile, mob, firstFloor };
 }
 
@@ -299,7 +298,7 @@ export function insides({ groups, group, add, join, tex }) {
 export function loads({ groups, group }) {
   handFrom(218, 9241);
   group("loads");
-  const loadM = mark(MARK.plaster, { col: 0x2f5cc0, warm: 0.95, edge: 0.5 }),
+  const loadM = mark(MARK.plaster, { col: LOAD, warm: 0.95, edge: 0.5 }),
     coneQ = dress(new T.ConeGeometry(0.13, 0.36, 7)),
     loads = [];
   ROUTES.forEach((r, k) => {

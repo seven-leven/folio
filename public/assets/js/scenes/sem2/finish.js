@@ -3,7 +3,7 @@
 /** @import { Made } from "types/sem2.ts" */
 import * as T from "three";
 import { SHEET, PEN } from "./look/pen.js";
-import { sheetFrag } from "./shaders/pen.js";
+import { sheetFrag } from "./shaders/sheet.js";
 import { sheetVertex } from "./shaders/look.js";
 
 /**

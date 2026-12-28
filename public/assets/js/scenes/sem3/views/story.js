@@ -2,6 +2,7 @@
 import * as T from "three";
 import { ease } from "../../kit/ease.js";
 import { townPlace, townWindows, townColour, townGlow } from "../shaders/story.js";
+import { STONE_LINE } from "../palette.js";
 const land_ = (a, b, v) => {
   v = Math.max(0, Math.min(1, (v - a) / (b - a)));
   return v >= 1 ? 1 : 1 - (1 - v) ** 3;
@@ -42,7 +43,7 @@ export const story = ({ S: scene, F: skeleton, G: storeys, steel, needles, DAY, 
       DAY,
       0,
     ),
-    wire = new T.LineBasicMaterial({ color: 0xb9c0dc, transparent: true });
+    wire = new T.LineBasicMaterial({ color: STONE_LINE.night, transparent: true });
   const pile = [
     [-1.75, 1.3, 2.9, 3.1, 0.06, 0.1],
     [1.7, 1.25, 2.7, 3.0, -0.05, -0.18],
@@ -101,7 +102,7 @@ export const story = ({ S: scene, F: skeleton, G: storeys, steel, needles, DAY, 
     stone.opacity = solid_;
     stone.depthWrite = solid_ > 0.98;
     wire.opacity = (0.55 + 0.45 * (1 - solid_)) * line;
-    stoneLine.set(day > 0.5 ? 0x4a4357 : 0xb9c0dc);
+    stoneLine.set(day > 0.5 ? STONE_LINE.day : STONE_LINE.night);
     wire.color.lerpColors(stoneLine, lilac, 1 - solid_);
     for (const b of pile) {
       b.o.visible = line > 0.001;
