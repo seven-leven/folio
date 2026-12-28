@@ -5,6 +5,7 @@ import { dress as dressCanvas } from "../kit/controls.js";
 import { loadPack } from "../kit/pack.js";
 import { cutFace, solidNoise, solidGrain, frostCracks, frostPanes } from "./shaders/look.js";
 import { steady } from "../kit/chance.js";
+import { CABLE, FURNITURE, GLASS, PALE, STEEL, TIMBER, WOOD } from "./palette.js";
 
 /**
  * The canvas, scene and camera; the model is read
@@ -85,13 +86,13 @@ export function materials() {
     if (options.userData?.planks) material.customProgramCacheKey = () => "planks";
     return material;
   };
-  const steel = solid(0x3a4052, { roughness: 0.55, metalness: 0.35 }),
-    pale = solid(0xb9b7bb),
-    wood = solid(0x7d6353, { userData: { planks: 1 } }),
-    timber = solid(0x7a6251),
-    furn = solid(0xd6cec6);
+  const steel = solid(STEEL.night, { roughness: 0.55, metalness: 0.35 }),
+    pale = solid(PALE),
+    wood = solid(WOOD, { userData: { planks: 1 } }),
+    timber = solid(TIMBER),
+    furn = solid(FURNITURE);
   const glass = new T.MeshLambertMaterial({
-    color: 0x9fb6d8,
+    color: GLASS.night,
     transparent: true,
     opacity: 0.1,
     side: T.DoubleSide,
@@ -118,7 +119,7 @@ export function materials() {
       .replace("#include <common>", frostCracks)
       .replace("#include <color_fragment>", frostPanes);
   };
-  const cable = new T.MeshBasicMaterial({ color: 0x59607a, fog: false, toneMapped: false });
+  const cable = new T.MeshBasicMaterial({ color: CABLE, fog: false, toneMapped: false });
   const MATS = { steel, pale, wood, timber, furn, glass, frost };
   return { DAY, solid, steel, pale, timber, furn, glass, CUT, cable, MATS };
 }

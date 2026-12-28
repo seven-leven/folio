@@ -3,6 +3,7 @@ import * as T from "three";
 import { mat } from "../look/paint.js";
 import { ease } from "../../kit/ease.js";
 import { soilVertex, soilFragment } from "../shaders/section.js";
+import { DARK, RED, WRITING } from "../palette.js";
 const NORMAL = [0.10152, 0, -0.99483],
   STOP = 1.7,
   mix = (a, b, t) => a + (b - a) * t; // the view that shows both halves: gym over surf shop, childcare over stationery, the tree between
@@ -28,7 +29,7 @@ export function section(head, box) {
       box.append(e);
       return e;
     },
-    HUE = { beach: "#2f7f9d", study: "#a8791f", work: "#2f7a7a", res: "#b0563f", service: "#6b655c" };
+    HUE = WRITING;
   const where = (t) =>
       t < 0.55 ? mix(30, STOP, ease(0, 0.55, t)) : t < 0.66 ? STOP : mix(STOP, -25, ease(0.66, 1, t)),
     ACROSS = [-NORMAL[2], 0, NORMAL[0]],
@@ -51,10 +52,10 @@ export function section(head, box) {
       return [e, () => spot.set(s.p[0] * 0.5 + s.at[0] * 0.5, s.p[1] - 0.05, s.p[2] * 0.5 + s.at[2] * 0.5)];
     });
   for (const [n, x, y, c] of /** @type {[string, number, number, string][]} */ ([
-    ["Building A", -22, 30.6, "#4a4642"],
-    ["Building B, half a storey higher", 23.5, 32.2, "#4a4642"],
-    ["Homes", -19.8, 16.9, "#b0563f"],
-    ["The one walk", 13.4, 15.4, "#a63d40"],
+    ["Building A", -22, 30.6, DARK],
+    ["Building B, half a storey higher", 23.5, 32.2, DARK],
+    ["Homes", -19.8, 16.9, WRITING.res],
+    ["The one walk", 13.4, 15.4, RED],
     ["Courtyard", 5.4, 1.1, "#4f7a3e"],
   ])) {
     const e = label("model-viewer__sign", n);

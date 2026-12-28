@@ -13,20 +13,16 @@ import {
   bulbFragment,
   batteryFragment,
 } from "../shaders/systems.js";
+import { GREY, KEPT, LIVE, POWER, RAIN, SEA, TINT } from "../palette.js";
 
-const RAIN = 0x5fb4d8;
-const GREY = 0x8fb8a6;
-const LIVE = 0x8dbb4e;
-const POWER = 0xf2a53c;
-const SEA = 0x3f7fae;
 // round the hull from the right, going behind: a chamber every sixty degrees
 const ROUND = /** @type {[name: string, colour: number][]} */ ([
-  ["BALLAST", 0x2f5f86],
-  ["GREY", 0x6f9586],
-  ["BALLAST", 0x2f5f86],
-  ["RAIN", 0x4a9cc4],
-  ["BALLAST", 0x2f5f86],
-  ["BLACK", 0x5a4256],
+  ["BALLAST", KEPT.ballast],
+  ["GREY", KEPT.grey],
+  ["BALLAST", KEPT.ballast],
+  ["RAIN", KEPT.rain],
+  ["BALLAST", KEPT.ballast],
+  ["BLACK", KEPT.black],
 ]);
 const lit = (hex) => new T.Color(hex);
 
@@ -329,8 +325,8 @@ export function systems({ house, card, room, pic, SHARED, night, look }) {
 
   // ---- machines: the pump on the rain chamber, the filter on the grey, the digester on the black, the battery
   Object.assign(look, {
-    drum: ["paper", 0.8, 0xdfe6df, 0xb9c4ba],
-    case: ["paper", 0.6, 0xf6f3ea, 0xd8d3c6],
+    drum: ["paper", 0.8, ...TINT.drum],
+    case: ["paper", 0.6, ...TINT.case],
   });
   const tanks = room(0, Math.PI / 2);
   const top = -1.64;

@@ -3,6 +3,7 @@
 /** @import { Made } from "types/sem1.ts" */
 import * as T from "three";
 import { createLook } from "./look/watercolour.js";
+import { INK } from "./palette.js";
 
 /**
  * Where the middle of the detail is, once everything is in
@@ -81,7 +82,7 @@ export function styles({ fig, scene, request, model, pages, state }) {
     }
     if (on && !edges) {
       edges = [];
-      const ink = new T.LineBasicMaterial({ color: 0x34322f, transparent: true, opacity: 0.45 });
+      const ink = new T.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.45 });
       ink.clippingPlanes = planes;
       for (const mesh of originals.keys()) {
         if (originals.get(mesh).name?.toLowerCase() === fig.dataset.soft) continue; // it moves; its lines wouldn't

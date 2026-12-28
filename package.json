@@ -14,6 +14,7 @@
     "snapshot": "npm run build && node tools/snapshot.ts",
     "compare": "node tools/compare.ts",
     "pictures": "npm run build && node tools/scenes/pictures.ts",
+    "models": "npm run build && node tools/scenes/pictures.ts --open",
     "pictures:compare": "node tools/scenes/pictures-compare.ts",
     "distdiff": "node tools/distdiff.ts",
     "version": "node tools/version.ts",

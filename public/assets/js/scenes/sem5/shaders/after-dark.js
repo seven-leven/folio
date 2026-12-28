@@ -1,5 +1,6 @@
 /** The drawing code (GLSL) of ../night/after-dark.js. A shader that needs something from the scene is a function that asks for it. */
 
+import { DARK } from "../palette.js";
 export const afterDarkLight = ({ houses }) => /* glsl */ `
 uniform float night,cutaway;
 uniform mat4 back,level;
@@ -50,13 +51,13 @@ vec3 least(vec3 a,vec3 b){
   return dot(a,a)<dot(b,b)?a:b;
 }
 vec3 paint(vec3 k,float raw,vec2 u){
-  if(raw>.99999)return mix(k,k*vec3(.27,.34,.50),night);
+  if(raw>.99999)return mix(k,k*${DARK},night);
   vec3 w=place(u);
   vec2 e=vec2(dFdx(u.x),0.),f=vec2(0.,dFdy(u.y));
   vec3 n=normalize(cross(least(place(u+e)-w,w-place(u-e)),least(place(u+f)-w,w-place(u-f)))+1e-9);
   vec4 o=back*vec4(0.,0.,-1.,1.);
   n*=sign(dot(n,o.xyz/o.w-w)+1e-6);
   vec3 lit=lamps(w,n);
-  return mix(k,k*mix(vec3(.27,.34,.50),vec3(1.,.94,.82),1.-exp(-lit*1.8)),night);
+  return mix(k,k*mix(${DARK},vec3(1.,.94,.82),1.-exp(-lit*1.8)),night);
 }
 `;

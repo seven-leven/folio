@@ -1,5 +1,6 @@
 /** The drawing code (GLSL) of ../background.js. A shader that needs something from the scene is a function that asks for it. */
 import { GUST } from "./breeze.js";
+import { HORIZON } from "../palette.js";
 
 export const skyVertex = /* glsl */ `
 varying vec3 v;
@@ -18,7 +19,7 @@ void main(){
   vec3 c=texture2D(sky,vec2(a*.9+t*.004+.3,e*1.5+.12)).rgb;
   c=pow(c,vec3(1.25));
   c=mix(vec3(.80,.86,.86),c,smoothstep(-.02,.13,e));
-  c=mix(vec3(.66,.78,.83),c,smoothstep(-.02,-.004,e));
+  c=mix(${HORIZON},c,smoothstep(-.02,-.004,e));
   c=mix(vec3(.05,.12,.24),c,smoothstep(-.15,-.09,e));
   if(night>.001){
     vec3 k=mix(vec3(.10,.17,.33),vec3(.045,.075,.19),smoothstep(0.,.35,e))+c*vec3(.10,.12,.17);
@@ -69,7 +70,7 @@ void main(){
   vec3 ruff=texture2D(water,w.xz*vec2(.34,.20)-vec2(t*.05,t*.012)).rgb;
   c=mix(c,c*.70+.42*smoothstep(.40,.72,ruff.g)*vec3(.75,.95,1.),puff*.62*(1.-smoothstep(30.,80.,R)));
   c=mix(c,vec3(.93),.75*smoothstep(.55,0.,R-6.3+.18*sin(atan(w.x,w.z)*9.+t)));
-  c=mix(c,vec3(.66,.78,.83),smoothstep(12.,110.,R));
+  c=mix(c,${HORIZON},smoothstep(12.,110.,R));
   float e=smoothstep(.10,.0,d-dot(w,n));
   c=mix(c,vec3(.95),e*.7);
   if(night>.001){

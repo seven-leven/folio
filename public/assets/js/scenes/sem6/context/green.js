@@ -2,6 +2,7 @@
 import * as T from "three";
 import { mat, col } from "../look/paint.js";
 import { plantPlace, plantFragment, ribbonVertex, ribbonFragment } from "../shaders/green.js";
+import { BARK, LEAVES } from "../palette.js";
 let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 const INST = (body, extra = "") => plantPlace({ extra, body });
@@ -90,7 +91,7 @@ export function planting(head, way) {
       (way.pts.slice(-40).every((e, _i) => Math.hypot(p[0] - e[0], p[2] - e[2]) > 2) &&
         Math.hypot(p[0] - end[0], p[2] - end[2]) > 5.5);
   const group = new T.Group(),
-    greens = ["#7f9e52", "#5f7d3c", "#9ab56a", "#6d8f48"].map(col),
+    greens = LEAVES.map(col),
     any = () => greens[Math.floor(rnd() * greens.length)];
   // trailing plants along the corridor edges: x along the edge, hanging down
   const vine = shape(
@@ -122,7 +123,7 @@ export function planting(head, way) {
     ]),
   );
   const crown = solid(blob(820, 0.5, 0.085, 0.62), 0.4, 0.62),
-    bark = col("#8a6a4f");
+    bark = col(BARK);
   const trunk = (() => {
     const geometry = new T.CylinderGeometry(0.6, 1, 1, 7, 1, true).toNonIndexed();
     geometry.translate(0, 0.5, 0);

@@ -12,9 +12,10 @@ import {
   lampOnWalk,
   lampOnWalkShade,
 } from "../shaders/cluster.js";
+import { TINT } from "../palette.js";
 
 export function cluster({ scene, solid, skin, pic, look, SHARED, night, rnd, dist }) {
-  Object.assign(look, { bark: ["wood", 0.7, 0x9a8a78, 0x9a8a78], bench: ["wood", 0.6, 0xf0d6b4, 0xd9b98f] });
+  Object.assign(look, { bark: ["wood", 0.7, ...TINT.bark], bench: ["wood", 0.6, ...TINT.bench] });
   const vec = (x, y, z) => new T.Vector3(x, y, z);
 
   // ---- a mangrove: arched roots, a few stems, and a crown cut from the drawings' own leaves

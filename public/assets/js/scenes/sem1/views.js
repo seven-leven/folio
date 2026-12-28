@@ -3,6 +3,7 @@
 import * as T from "three";
 import { reduceMotion } from "../kit/stage.js";
 import { tiltPaint } from "./views/tilt.js";
+import { INK } from "./palette.js";
 
 /**
  * Outside, Inside and Above, and moving between them
@@ -139,7 +140,7 @@ export function cutPlane({ fig, renderer, scene, camera, size, planes, clay, cla
   };
   clipAll();
 
-  const semColour = getComputedStyle(fig).getPropertyValue("--sem").trim() || "#34322f";
+  const semColour = getComputedStyle(fig).getPropertyValue("--sem").trim() || INK;
   const outline = new T.LineLoop(
     new T.BufferGeometry().setFromPoints([0, 1, 2, 3].map(() => new T.Vector3())),
     new T.LineBasicMaterial({ color: new T.Color(semColour), transparent: true, opacity: 0.9 }),

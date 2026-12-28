@@ -1,6 +1,7 @@
 /** Semester 2's people, drawn here in code. Twelve frames each, so everyone loops (their poses: poses.js). */
 import { steady } from "../../kit/chance.js";
 import { knee, POSES, KIDS } from "./poses.js";
+import { INK, PAPER } from "../palette.js";
 
 export const FRAMES = 12,
   CELL = 176;
@@ -16,8 +17,6 @@ export const canvas = (w, h) => {
 let rnd = steady(7); // each sheet below starts its own
 
 export const TAU = Math.PI * 2,
-  INK = "#1d1d1f",
-  PAPER = "#fdfcfa",
   sin = (x) => Math.sin(x * TAU),
   cos = (x) => Math.cos(x * TAU),
   hop = (x) => Math.abs(Math.sin(x * TAU));

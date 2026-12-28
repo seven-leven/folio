@@ -2,8 +2,9 @@
 /** @import { Point } from "types/kit.ts" */
 import * as T from "three";
 import { ease } from "../../kit/ease.js";
+import { WRITING } from "../palette.js";
 const SIDE = { W: "the beach side", S: "the bus-route road", E: "the school side", N: "the commercial street" },
-  HUE = { beach: "#2f7f9d", study: "#a8791f", work: "#2f7a7a", res: "#b0563f", service: "#6b655c" },
+  HUE = WRITING,
   KIND = { beach: "To let", study: "To let", work: "To let", res: "For residents", service: "Runs the building" };
 export function shops(stops, box) {
   const count = stops.length,

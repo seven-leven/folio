@@ -1,5 +1,6 @@
 /** The guests' floor, furnished. */
-import { WHITE, PINK, ROSE, AQUA, WOOD, board } from "../look/board.js";
+import { board } from "../look/board.js";
+import { AQUA, PINK, ROSE, WHITE, WOOD } from "../palette.js";
 import { GUEST_FLOOR } from "./floors.js";
 
 /** The guests' floor, under the roof */

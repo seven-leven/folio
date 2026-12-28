@@ -2,9 +2,10 @@
 import * as T from "three";
 import { mat, col } from "../look/paint.js";
 import { personVertex, personFragment } from "../shaders/people.js";
+import * as palette from "../palette.js";
 let seed = 23;
 export const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-export const HOUSE = ["#12a89d", "#e8553e", "#f5a623", "#5aa02c", "#1d5fae", "#f08aa6", "#29b6e3", "#c2185b"].map(col);
+export const HOUSE = palette.CLOTHES.map(col);
 /** The measured walk: at(s, out) in metres, side(s) points to the homes. */
 export function walkway(w) {
   const count = w.pts.length,
@@ -199,9 +200,9 @@ export function troop(kind, list, shared) {
     },
   };
 }
-const SKIN = ["#8a5a3c", "#a06a47", "#75492f", "#b27a55"].map(col),
-  HAIR = ["#231c1a", "#2e2420", "#1b1718"].map(col),
-  SCARF = ["#efe3cf", "#33415f", "#a63d40", "#d8a7a0", "#5f7d3c"].map(col);
+const SKIN = palette.SKIN.map(col),
+  HAIR = palette.HAIR.map(col),
+  SCARF = palette.SCARVES.map(col);
 export const dress = (kind, i) => ({
   tint: HOUSE[i % 8],
   size: kind === 2 ? 0.62 + rnd() * 0.12 : 0.95 + rnd() * 0.08,
@@ -276,7 +277,7 @@ export function crowd(route) {
 export function locals(head) {
   const uniforms = { uGrow: { value: 0 } },
     group = new T.Group(),
-    named = { K_white: col("#f4f0e8") },
+    named = { K_white: col(palette.WHITE) },
     sets = [0, 1, 2].map((index) => {
       const still = head.folk.filter((p) => p[4] === index),
         walkers = head.routes.filter((_, i) => [0, 1, 0, 1, 2][i % 5] === index),

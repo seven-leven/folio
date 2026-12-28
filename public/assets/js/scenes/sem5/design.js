@@ -10,6 +10,7 @@ import { roofFrame } from "./design/roof.js";
 import { joints, plantStems, trueUp } from "./design/steel.js";
 import { systems } from "./design/systems.js";
 import { steady } from "../kit/chance.js";
+import { TINT } from "./palette.js";
 
 /**
  * The house, from the Rhino model
@@ -85,7 +86,7 @@ export function solarStrips({ house, look, solid, vec, pic }) {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.Float32BufferAttribute(points, 3));
     geometry.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
-    look.solar = ["steel", 1.2, 0x2f4f8c, 0x22386a];
+    look.solar = ["steel", 1.2, ...TINT.solar];
     solid(geometry, "solar");
     const legs = new T.BufferGeometry();
     for (const name of ["position", "normal"])

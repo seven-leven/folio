@@ -8,6 +8,7 @@ import { sway } from "./background/breeze.js";
 import { OPENING } from "./design/doors.js";
 import { FAR } from "./measures.js";
 import { wave, skinUniforms, skinTexture, skinCut, pictureLight, ropeTwist } from "./shaders/look.js";
+import { HAZE, TINT } from "./palette.js";
 
 /**
  * The canvas, scene and camera; the model is read
@@ -73,17 +74,17 @@ export function light({ nightButton, tex, scene }) {
  */
 export function materials({ tex, SHARED, night }) {
   const look = {
-    wood: ["wood", 0.42, 0xffffff, 0xd9b98f],
-    walk: ["wood", 0.42, 0xffffff, 0xd9b98f],
-    concrete: ["concrete", 0.22, 0xe9e2d6, 0xd9b6a8],
-    steel: ["steel", 0.5, 0xe6eaec, 0xb9c2c8],
-    frame: ["steel", 0.35, 0xa9b4bb, 0x7d8890],
-    iron: ["steel", 0.8, 0x4c4d52, 0x333338],
-    rubber: ["concrete", 0.9, 0x4a474a, 0x2c2a2c],
-    paper: ["paper", 0.3, 0xfffaf0, 0xd8cdbd],
-    roof: ["grass", 0.42, 0xe3dcc0, 0xcbbfae],
-    rope: ["concrete", 0.9, 0xd8c6a0, 0xe6dcc4],
-    tray: ["concrete", 0.6, 0xd9ddd2, 0xe6e9df],
+    wood: ["wood", 0.42, ...TINT.wood],
+    walk: ["wood", 0.42, ...TINT.walk],
+    concrete: ["concrete", 0.22, ...TINT.concrete],
+    steel: ["steel", 0.5, ...TINT.steel],
+    frame: ["steel", 0.35, ...TINT.frame],
+    iron: ["steel", 0.8, ...TINT.iron],
+    rubber: ["concrete", 0.9, ...TINT.rubber],
+    paper: ["paper", 0.3, ...TINT.paper],
+    roof: ["grass", 0.42, ...TINT.roof],
+    rope: ["concrete", 0.9, ...TINT.rope],
+    tray: ["concrete", 0.6, ...TINT.tray],
   };
   const solo = { value: 9 };
   function skin(kind, mist = null, dist = SHARED.d) {
@@ -154,7 +155,7 @@ export function tools({ tex, SHARED, house, skin }) {
         .replace("#include <map_fragment>", pictureLight)
         .replace(
           "#include <opaque_fragment>",
-          "#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.55,.66,.72),haze);",
+          `#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,${HAZE},haze);`,
         );
     };
     at.add(mesh);
