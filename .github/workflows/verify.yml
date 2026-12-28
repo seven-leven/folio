@@ -37,3 +37,35 @@ jobs:
 
       - name: Build and check links, images, anchors and page metadata
         run: npm run check
+
+  # Each model on a computer of its own, at the same time: they are slow without a graphics card
+  models:
+    name: Open the 3D model of ${{ matrix.scene }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [sem1, sem2, sem3, sem4, sem5, sem6]
+    steps:
+      - name: Checkout code with full history (the version number is the commit count)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Open it and go through its steps
+        run: node tools/scenes/pictures.ts --open ${{ matrix.scene }}

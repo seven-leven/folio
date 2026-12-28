@@ -52,16 +52,21 @@ const GRAPHICS = [
   ...(process.platform === "win32" ? ["--use-angle=d3d11"] : []),
 ];
 
+/** Draws 3D on the processor: slow, but the same with or without a graphics card, such as on GitHub's computers. */
+const SOFTWARE = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+const DRAWING = { none: [], card: GRAPHICS, software: SOFTWARE };
+
 /** Serves dist/ under /folio/ and launches Chrome; call close() when done. `graphics` is for 3D pages. */
 export async function openBrowser(
   port = 8130,
-  { graphics = false } = {},
+  { graphics = "none" }: { graphics?: keyof typeof DRAWING } = {},
 ): Promise<{ browser: Browser; url: (page: string) => string; close: () => Promise<void> }> {
   const server = await serveDist(port);
   const browser = await puppeteer.launch({
     executablePath: chromePath(),
     headless: true,
-    args: ["--hide-scrollbars", "--force-color-profile=srgb", "--no-sandbox", ...(graphics ? GRAPHICS : [])],
+    protocolTimeout: 600_000,
+    args: ["--hide-scrollbars", "--force-color-profile=srgb", "--no-sandbox", ...DRAWING[graphics]],
   });
   return {
     browser,
