@@ -2,17 +2,17 @@
 /** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { cluster } from "./context/cluster.js";
+import { mooring } from "./context/mooring.js";
 import { pontoons } from "./context/pontoon.js";
 import { RIM, turned } from "./design/hull.js";
-import { WATERLINE } from "./measures.js";
 import { steady } from "../kit/chance.js";
 
 /**
  * Bollards, ropes to the lagoon bed, the fender, and coral on its cage
  * @param {Made} made
  */
-export function moorings({ SHARED, house, solid, vec, pic, rope, ring, deckGlow }) {
-  // iron bollards with a rope round each; every line runs over the edge to the lagoon bed and grows oysters
+export function moorings({ SHARED, night, scene, look, skin, house, solid, vec, pic, rope, strand, ring, deckGlow }) {
+  // iron bollards with a rope round each, where a line to the lagoon bed is made fast
   for (let i = 0; i < 8; i++) {
     const angle = ((i + 0.5) / 8) * Math.PI * 2,
       cos = Math.cos(angle),
@@ -33,26 +33,6 @@ export function moorings({ SHARED, house, solid, vec, pic, rope, ring, deckGlow 
     lens.position.set(Math.cos(angle) * 3.82, 0.089, Math.sin(angle) * 3.82);
     house.add(lens);
     for (const y of [0.3, 0.4]) rope(ring(0.165, y, z, x, 10), 0.045, true);
-    const line = rope(
-      [
-        vec(x + cos * 0.16, 0.36, z + sin * 0.16),
-        vec(cos * 6.7, 0.14, sin * 6.7),
-        vec(cos * 6.95, -0.5, sin * 6.95),
-        vec(cos * 8.1, -2.6, sin * 8.1),
-        vec(cos * 10.6, -5.4, sin * 10.6),
-        vec(cos * 13.5, -7.6, sin * 13.5),
-      ],
-      0.055,
-    );
-    for (let j = 0; j < 9; j++) {
-      const point = line.getPointAt(0.3 + j * 0.065);
-      if (point.y > WATERLINE - 0.15) continue;
-      for (const q of [0, 1]) {
-        const m = pic("shell", 0.17, 0.27, house, { lit: 0.9 });
-        m.position.copy(point).add(vec(-sin * (j % 2 ? 0.11 : -0.11), 0, cos * (j % 2 ? 0.11 : -0.11)));
-        m.rotation.set(0, (q * Math.PI) / 2 - angle, j % 2 ? 0.5 : -0.5);
-      }
-    }
   }
   {
     // the fender, flat against the ring beam and round on its outside
@@ -110,7 +90,8 @@ export function moorings({ SHARED, house, solid, vec, pic, rope, ring, deckGlow 
       m.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius).addScaledVector(out, w * 0.46);
     }
   }
-  return { hullR };
+  const { tether, bottom } = mooring({ scene, house, solid, skin, pic, rope, strand, vec, look, SHARED, night });
+  return { hullR, tether, bottom };
 }
 
 /**

@@ -1,9 +1,11 @@
 /** What lives in it: cut-outs, people, birds, fish (pieces in life/). */
 /** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
-import { breeze } from "./background/breeze.js";
+import { breeze, gustAt } from "./background/breeze.js";
 import { RIM } from "./design/hull.js";
 import { brushes } from "./life/brushes.js";
+import { kite as flyingKite } from "./life/kite.js";
+import { seabed } from "./life/seabed.js";
 import { cranes } from "./life/crane.js";
 import { shark } from "./life/shark.js";
 import { WATERLINE } from "./measures.js";
@@ -92,11 +94,12 @@ export function seaAndAir({
   hullR,
   faces,
   walks,
+  bottom,
 }) {
   const rnd = steady(1277087001);
   // the kite, held from the balcony; and a crane passing
-  const kite = cut("plane", far, { file: "d31_kite", z: -1, x: 9.6, y: 9.3, w: 3.1, h: 3.34, op: 1 }),
-    heron2 = cut("birds", far, { file: "v35_layer-2", z: -12, x: -9, y: 8.2, w: 2.1, h: 1.56, op: 0.95 });
+  const kite = flyingKite({ far, gustAt });
+  const heron2 = cut("birds", far, { file: "v35_layer-2", z: -12, x: -9, y: 8.2, w: 2.1, h: 1.56, op: 0.95 });
   heron2.scale.x = -1;
   // the one on its post is there from the start, on a bollard; when the slice takes that away the section has its own
   const fisher = pic("heron", 0.526, 0.677, house);
@@ -119,7 +122,8 @@ export function seaAndAir({
   const plan = new T.Group();
   plan.rotation.y = Math.PI / 2; // the plans' own axes
   house.add(plan);
-  const alive = brushes({ far, sea, card, plan, scene, SHARED, tex, night, rnd, hullR, walks, wake });
+  const { alive, floor, bed } = brushes({ far, sea, card, plan, scene, SHARED, tex, night, rnd, hullR, walks, wake });
+  seabed({ ...bottom, sea, floor, bed, wake, SHARED, night });
   const blow = breeze({ far, card, SHARED, rnd });
   reefFish.forEach((m, i) => {
     m.userData.faces = i === 0 ? -1 : 1; // which way its picture looks

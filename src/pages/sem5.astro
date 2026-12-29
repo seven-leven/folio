@@ -104,6 +104,7 @@ import Scene from "../components/Scene.astro";
               <figure class="yr-fig yr-fig--board"><img src="assets/projects/sem5/board-site.webp" alt="Site map of the lagoon with site forces marked" width="1400" height="1400" loading="lazy"><figcaption>Site forces mapped across the lagoon · <b>Group work</b></figcaption></figure>
             </div>
           </div>
+          <figure class="yr-fig yr-fig--map animate-on-scroll-target"><img src="assets/projects/sem5/lagoon-depth.svg" alt="Depth map of the Thulusdhoo reef, north up. The settlement floats in the deep lagoon west of the harbour, in about 3 to 6 metres of water, with seagrass to the south-west, and a long sand bank that dries at low tide between it and the ocean swell." width="1900" height="1450" loading="lazy"><figcaption>How deep the lagoon is, estimated from satellite colour and not surveyed. The southern ridge dries at low tide, so the reef and the sand bank take most of the swell before it reaches the houses · Reef, island and street outlines: <b>Group work</b></figcaption></figure>
         </div>
       </section>
 
@@ -464,6 +465,28 @@ import Scene from "../components/Scene.astro";
           <div class="animate-on-scroll-target" id="model" style="margin-bottom: clamp(3rem, 7vw, 5rem)">
             <h3 class="yr-entry__title">The model</h3>
             <Scene page="sem5.html" />
+          </div>
+
+          <div class="animate-on-scroll-target" id="floating" style="margin-bottom: clamp(3rem, 7vw, 5rem)">
+            <h3 class="yr-entry__title">How it floats</h3>
+            <p style="max-width: 72ch">
+              The house in the model moves by its own weight and the lagoon’s waves, worked out from the Rhino model’s
+              volumes and each material’s density. The wind’s chop is far shorter than the hull is wide, so it cancels
+              out underneath. What moves the house is the little ocean swell that gets over the sand bank, and that
+              stops at low tide.
+            </p>
+            <div class="yr-floats">
+              <figure class="yr-fig"><img src="assets/projects/sem5/float-1-weight.svg" alt="The house from the front with its centre of mass half a metre under the deck, and its parts by weight: hull 137 tonnes, timber 16, ballast 11, stored water 8, roof 8, steel 8, inside 6 and walls 5, 199 in all." width="900" height="660" loading="lazy"><figcaption><b>1. Weight.</b> The concrete hull is two thirds of it, which keeps the centre of mass low.</figcaption></figure>
+              <figure class="yr-fig"><img src="assets/projects/sem5/float-2-upright.svg" alt="The house drawn leaning. Its weight pulls down through the centre of mass while the water pushes up further out, which turns it back upright." width="900" height="660" loading="lazy"><figcaption><b>2. Righting.</b> As it leans, the water’s push moves to the low side and turns it back.</figcaption></figure>
+              <figure class="yr-fig"><img src="assets/projects/sem5/float-3-swell.svg" alt="Section from the ocean to the houses, not to scale. The swell breaks on the reef, is held to 0.24 metres over the sand bank, loses half on the flat and arrives at 0.12 metres at high tide." width="900" height="660" loading="lazy"><figcaption><b>3. Swell.</b> The reef and the sand bank let through only a small wave. Not to scale.</figcaption></figure>
+              <figure class="yr-fig"><img src="assets/projects/sem5/float-4-waves.svg" alt="Graph of how much the house rises and leans for waves of each period. One-second chop does nothing, waves near five seconds lean it most, and longer swell lifts it as much as the water." width="900" height="660" loading="lazy"><figcaption><b>4. Response.</b> How far it moves for each wave, against the water’s own rise and slope.</figcaption></figure>
+              <figure class="yr-fig"><img src="assets/projects/sem5/float-5-tap.svg" alt="Graph of the lean after a tap: 2.5 degrees at first, swinging every 4.5 seconds and nearly still after 20." width="900" height="660" loading="lazy"><figcaption><b>5. A tap.</b> Tapping the model leans it far more than a person could, to show the swing.</figcaption></figure>
+              <figure class="yr-fig"><img src="assets/projects/sem5/float-6-minutes.svg" alt="Graph of the water’s height and the house’s rise over 115 seconds. The house follows the swell, ignores the chop, and is nearly still at low tide." width="900" height="660" loading="lazy"><figcaption><b>6. Together.</b> The house follows the swell, ignores the chop and rests at low tide.</figcaption></figure>
+            </div>
+            <p style="margin-top: 1.5rem; max-width: 72ch">
+              An approximation, not an engineer’s check. The wind, the depth over the bank, what the flat takes from the
+              swell, the planting, furniture and people, and how fast the water calms the house are assumed.
+            </p>
           </div>
 
           <div class="animate-on-scroll-target" style="margin-bottom: clamp(3rem, 7vw, 5rem)">

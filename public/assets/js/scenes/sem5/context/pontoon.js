@@ -3,13 +3,12 @@
  * floats, pinned to the next, and every joint rides the same swell as the sea, so a wave passes down the line.
  */
 import * as T from "three";
+import { swell } from "../waves.js";
+import { forCopies } from "./copies.js";
 
 export const LEVEL = -0.05; // the boards, a step below the houses' own decks
 const UNIT = 2.4;
 const GAP = 0.1;
-
-export const swell = (x, z, t) =>
-  1.5 * (0.1 * Math.sin(x * 0.42 + t * 0.9) + 0.07 * Math.sin(z * 0.55 - t * 0.7 + x * 0.2));
 
 function merged(list) {
   const geometry = new T.BufferGeometry();
@@ -56,16 +55,7 @@ export function pontoons({ scene, skin, dist }) {
   // the same skins, for many copies of one unit
   const copies = (k) => {
     if (materials[k]) return materials[k];
-    const m = skin(k, null, dist);
-    const { onBeforeCompile, customProgramCacheKey } = m;
-    m.onBeforeCompile = (shader) => {
-      onBeforeCompile.call(m, shader);
-      shader.vertexShader = shader.vertexShader.replace(
-        "modelMatrix*vec4(position",
-        "modelMatrix*instanceMatrix*vec4(position",
-      );
-    };
-    m.customProgramCacheKey = () => `${customProgramCacheKey.call(m)}-copies`;
+    const m = forCopies(skin(k, null, dist));
     materials[k] = m;
     return m;
   };

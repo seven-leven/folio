@@ -46,6 +46,7 @@ export interface Made extends Page {
   vec: From<typeof look.tools, "vec">;
   pic: From<typeof look.tools, "pic">;
   rope: From<typeof look.tools, "rope">;
+  strand: From<typeof look.tools, "strand">;
   ring: From<typeof look.tools, "ring">;
   deckGlow: From<typeof look.tools, "deckGlow">;
 
@@ -68,6 +69,8 @@ export interface Made extends Page {
 
   // context.moorings
   hullR: From<typeof context.moorings, "hullR">;
+  tether: From<typeof context.moorings, "tether">;
+  bottom: From<typeof context.moorings, "bottom">;
 
   // context.neighbours
   walks: From<typeof context.neighbours, "walks">;
@@ -111,7 +114,7 @@ export interface Made extends Page {
   outline: From<typeof finish.outline, "outline">;
 
   // views.floating
-  bob: From<typeof views.floating, "bob">;
+  float: From<typeof views.floating, "float">;
   push: From<typeof views.floating, "push">;
   still: From<typeof views.floating, "still">;
 

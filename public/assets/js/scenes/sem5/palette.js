@@ -48,6 +48,10 @@ export const RAIN = 0x5fb4d8,
 export const KEPT = { ballast: 0x2f5f86, grey: 0x6f9586, rain: 0x4a9cc4, black: 0x5a4256 };
 
 // for the shaders
+export const DEEP = "vec3(.045,.27,.36)"; // and what is far off under water
+/** The lagoon from above: over grass or a deeper place, and over pale sand. */
+export const LAGOON = ["vec3(.03,.33,.43)", "vec3(.25,.68,.66)"];
+export const GLOW = "vec3(.42,3.4,4.6)"; // the algae that light up at night where the water is stirred
 export const HAZE = "vec3(.55,.66,.72)"; // what is far away goes this colour
 export const HORIZON = "vec3(.66,.78,.83)"; // where the sea meets the sky
 export const DARK = "vec3(.27,.34,.50)"; // what night leaves of a colour

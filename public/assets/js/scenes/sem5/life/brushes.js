@@ -290,11 +290,12 @@ export function brushes({ far, sea, card, plan, scene, SHARED, tex, night, rnd, 
   }
 
   /** Once a frame: time, the step, how far the cut is in front of the middle, how much of the section shows, the tide. */
-  return (t, dt, deep, shown, tide) => {
+  const alive = (t, dt, deep, shown, tide) => {
     floor.position.y = -tide + deep * 0.17;
     onHull.value = shown;
     lift = deep;
     school(t, dt, swim.at, swim.way, wake.value);
     soar(t, dt, fly.at, fly.way);
   };
+  return { alive, floor, bed };
 }

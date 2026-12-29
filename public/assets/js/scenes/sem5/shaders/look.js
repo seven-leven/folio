@@ -1,14 +1,16 @@
 /** The drawing code (GLSL) of ../look.js. A shader that needs something from the scene is a function that asks for it. */
 
 import { HAZE } from "../palette.js";
-export const wave = /* glsl */ `
-float wave(vec2 p){
-  return .10*sin(p.x*.42+t*.9)+.07*sin(p.y*.55-t*.7+p.x*.2)+.035*sin(p.x*1.3+p.y*.9+t*1.6);
-}
-`;
+import { waveCode } from "../waves.js";
+import { SUNK } from "./water.js";
+import { weather, weatherNoise } from "./weather.js";
+
+const SUBMERGED = ["cast", "chain", "shell", "rock"]; // what stands or hangs in the lagoon, and fades with distance
+
+export const wave = waveCode("wave", true);
 
 export const skinUniforms = /* glsl */ `#include <common>
-varying vec3 vL,vW,vN;uniform vec3 un,cutc;uniform float ud,mist,gone,t,night;uniform sampler2D tx;`;
+varying vec3 vL,vW,vN;uniform vec3 un,cutc;uniform float ud,mist,gone,t,night;uniform sampler2D tx;${weatherNoise}${SUNK}`;
 
 export const skinTexture = ({ kind, OPENING, scale }) => /* glsl */ `
 float cd=ud-dot(vW,un);
@@ -19,11 +21,13 @@ b/=b.x+b.y+b.z;
 float s=${scale.toFixed(2)};
 vec3 c=texture2D(tx,vL.zy*s).rgb*b.x+texture2D(tx,vL.xz*s).rgb*b.y+texture2D(tx,vL.xy*s).rgb*b.z;
 ${kind === "wood" || kind === "walk" ? `if(vN.y>.9){float q=vL.${kind === "wood" ? "x" : "z"}/.17,f=abs(fract(q)-.5),w=fwidth(q);c*=(.93+.12*fract(sin(floor(q)*12.99)*43758.5))*(1.-.55*smoothstep(.5-max(.035,w*.6),.5-w*.1,f)*(1.-smoothstep(.35,.8,w)));}` : kind === "roof" ? "if(vN.y<0.)c=vec3(.76,.81,.80)*(.86+.5*texture2D(tx,vL.xz*.2).g);" : kind === "bark" ? "c*=mix(vec3(.55,.60,.50),vec3(1.),smoothstep(-1.02,-.72,vL.y));" : kind === "concrete" ? "if(ud<7.&&vL.y<-.1)c*=1.28;" : ""}
+${weather(kind)}
 diffuseColor.rgb*=c;
 `;
 
 export const skinCut = ({ kind }) => /* glsl */ `
 #include <opaque_fragment>\nif(ud<7.&&!gl_FrontFacing)gl_FragColor.rgb=cutc;${kind === "solar" ? "{float R=length(vL.xz),p=fract(t*.24+R/5.2+.05*sin(floor(atan(vL.z,vL.x)*3.5)*2.));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.70,.28),.5*(1.-night)*smoothstep(0.,.12,p)*(1.-smoothstep(.14,.6,p)));}" : ""}gl_FragColor.rgb=mix(gl_FragColor.rgb,${HAZE},mist);
+${SUBMERGED.includes(kind) ? "gl_FragColor.rgb=sunk(gl_FragColor.rgb,vW,cd,night);" : ""}
 `;
 
 export const pictureLight = /* glsl */ `if(dot(vW,un)>ud||fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453)<gone)discard;
@@ -51,7 +55,11 @@ ${dusk.glsl}float D(vec2 o){
 void main(){
   vec3 k=pow(max(texture2D(c,u).rgb,0.),vec3(1./2.2));
   float m=D(vec2(0)),e=max(max(D(vec2(1.3,0)),D(vec2(-1.3,0))),max(D(vec2(0,1.3)),D(vec2(0,-1.3))))-m;
-  k=mix(k,vec3(.20,.19,.20),.5*smoothstep(.02,.09,e/m)*step(m,90.));
+  // the pen goes light in the water outside the hull, as the colours do
+  vec4 at=back*vec4(vec3(u,texture2D(z,u).r)*2.-1.,1.);
+  at/=at.w;
+  float line=1.-.93*smoothstep(-1.2,-1.5,at.y)*max(smoothstep(6.6,7.6,length(at.xz)),smoothstep(-3.1,-3.5,at.y));
+  k=mix(k,vec3(.20,.19,.20),.5*smoothstep(.02,.09,e/m)*step(m,90.)*line);
   float o=0.;
   for(int i=0;i<16;i++){
     float a=float(i)*.3927;

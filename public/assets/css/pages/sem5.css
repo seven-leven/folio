@@ -244,6 +244,15 @@
   border-radius: var(--radius-sm);
   background: var(--white);
 }
+.yr-fig--map {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+.yr-floats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.25rem);
+  margin-top: 1.75rem;
+}
 /* Source photos are small; don't stretch them far past native size. */
 .yr-fig--small {
   max-width: 420px;
@@ -511,6 +520,9 @@
   }
 }
 @media (max-width: 640px) {
+  .yr-floats {
+    grid-template-columns: 1fr;
+  }
   .tf-list {
     grid-template-columns: 1fr;
   }
