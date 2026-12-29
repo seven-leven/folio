@@ -70,6 +70,7 @@ export interface Made extends Page {
   // context.moorings
   hullR: From<typeof context.moorings, "hullR">;
   tether: From<typeof context.moorings, "tether">;
+  bottom: From<typeof context.moorings, "bottom">;
 
   // context.neighbours
   walks: From<typeof context.neighbours, "walks">;

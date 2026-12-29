@@ -21,9 +21,9 @@ export function afterDark(houses, float) {
     glsl,
     set(dark, cam, open) {
       uniforms.night.value = dark;
-      if (dark < 0.001) return;
       cam.updateMatrixWorld();
-      uniforms.back.value.copy(matrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).invert();
+      uniforms.back.value.copy(matrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)).invert(); // by day too, for the pen
+      if (dark < 0.001) return;
       uniforms.cutaway.value = open;
       float.updateMatrixWorld();
       uniforms.level.value.copy(float.matrixWorld).invert();

@@ -1,6 +1,6 @@
 /** The drawing code (GLSL) of ../background.js. A shader that needs something from the scene is a function that asks for it. */
 import { GUST } from "./breeze.js";
-import { HORIZON } from "../palette.js";
+import { GLOW, HORIZON, LAGOON } from "../palette.js";
 import { chopCode } from "../waves.js";
 
 export const skyVertex = /* glsl */ `
@@ -66,7 +66,8 @@ void main(){
   if(R<6.25)discard;
   vec2 u=w.xz*.07;
   vec3 a=texture2D(water,u+t*.006).rgb,b=texture2D(water,u.yx*1.7-t*.008).rgb;
-  vec3 c=mix(vec3(.09,.25,.40),(a+b)*.5,.5);
+  float sandy=smoothstep(.30,.62,texture2D(water,w.xz*.013+vec2(.37,.11)).g*.75+texture2D(water,w.xz*.031).r*.3);
+  vec3 c=mix(mix(${LAGOON[0]},${LAGOON[1]},.20+.65*sandy),(a+b)*.5*vec3(.80,1.25,1.15),.34);
   c+=.35*smoothstep(.55,.9,a.g*b.g*1.6);
   float puff=smoothstep(.62,.95,gust(w.xz+vec2(0.,3.*a.g),t)+.35*(a.r-.4));
   vec3 ruff=texture2D(water,w.xz*vec2(.34,.20)-vec2(t*.05,t*.012)).rgb;
@@ -86,6 +87,9 @@ void main(){
     float stir=exp(-max(R-6.3,0.)*.55)+.10*smoothstep(.5,.85,a.g*b.g*1.7)*(1.-smoothstep(10.,45.,R));
     c+=night*stir*(vec3(.05,.55,.72)*(.35+a.g)+vec3(.3,3.6,4.6)*spark);
     c*=mix(1.,.75,night);
+    // the algae light up along the crests, in patches
+    float crest=smoothstep(.09,.24,length(steep)),bloom=smoothstep(.35,.7,texture2D(water,w.xz*.021+t*.002).g);
+    c+=night*crest*(.25+bloom)*(.25+1.2*a.g*a.g)*2.2*${GLOW};
     float chop=smoothstep(.30,.62,ruff.g*.6+a.g*.6);
     vec3 warm=vec3(0.);
     for(int i=0;i<${near.length + 1};i++){
@@ -119,7 +123,7 @@ void main(){
 export const waterSheetFragment = ({ WATERLINE }) => /* glsl */ `
 varying vec3 w;
 varying vec2 l;
-uniform float t,d,heave;
+uniform float t,d,heave,night;
 uniform vec2 slope;
 uniform sampler2D water;
 uniform float prof[31];
@@ -133,8 +137,9 @@ void main(){
   }
   float q=clamp((${WATERLINE.toFixed(2)}-w.y)/9.,0.,1.);
   vec3 a=texture2D(water,vec2(l.x,w.y)*.055+vec2(t*.006,t*.004)).rgb;
-  vec3 c=mix(vec3(.30,.47,.62),vec3(.10,.16,.33),q);
+  vec3 c=mix(vec3(.24,.58,.62),vec3(.05,.21,.33),q);
   c+=(a-.35)*.22*(1.-q*.6);
-  gl_FragColor=vec4(c,mix(.40,.92,smoothstep(.1,.85,q)));
+  c+=night*1.3*${GLOW}*exp(-max(${WATERLINE.toFixed(2)}-w.y,0.)*3.2)*(.3+.7*a.g)*(.55+.45*sin(l.x*.7+t*.5)); // and just under the surface
+  gl_FragColor=vec4(c,mix(.24,.52,smoothstep(.1,.85,q)));
 }
 `;

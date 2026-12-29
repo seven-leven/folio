@@ -8,6 +8,7 @@ import { sway } from "./background/breeze.js";
 import { OPENING } from "./design/doors.js";
 import { FAR } from "./measures.js";
 import { wave, skinUniforms, skinTexture, skinCut, pictureLight, ropeTwist } from "./shaders/look.js";
+import { SUNK } from "./shaders/water.js";
 import { HAZE, TINT } from "./palette.js";
 
 /**
@@ -125,7 +126,7 @@ export function materials({ tex, SHARED, night }) {
  * The tools for extras: solids, pictures, ropes, rings
  * @param {Made} made
  */
-export function tools({ tex, SHARED, house, skin }) {
+export function tools({ tex, SHARED, night, house, skin }) {
   // ---- extras, from the details and the cluster plan
   const solid = (g, k, at = house) => {
       const mesh = new T.Mesh(g, typeof k === "string" ? skin(k) : k);
@@ -134,7 +135,13 @@ export function tools({ tex, SHARED, house, skin }) {
       return mesh;
     },
     vec = (x, y, z) => new T.Vector3(x, y, z);
-  function pic(file, w, h, at, { lit = 1, dist = SHARED.d, gone = { value: 0 }, mist = 0, give = 0, from = 0 } = {}) {
+  function pic(
+    file,
+    w,
+    h,
+    at,
+    { lit = 1, dist = SHARED.d, gone = { value: 0 }, mist = 0, give = 0, from = 0, sunk = false } = {},
+  ) {
     const mesh = new T.Mesh(
       new T.PlaneGeometry(w, h),
       new T.MeshBasicMaterial({
@@ -145,35 +152,43 @@ export function tools({ tex, SHARED, house, skin }) {
       }),
     );
     mesh.material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { un: SHARED.n, ud: dist, gone, haze: { value: mist } });
+      Object.assign(shader.uniforms, { un: SHARED.n, ud: dist, gone, haze: { value: mist }, night });
       sway(shader, SHARED.t, give, from);
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vW;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vW;uniform vec3 un;uniform float ud,gone,haze;")
+        .replace(
+          "#include <common>",
+          "#include <common>\nvarying vec3 vW;uniform vec3 un;uniform float ud,gone,haze,night;" + SUNK,
+        )
         .replace("#include <map_fragment>", pictureLight)
         .replace(
           "#include <opaque_fragment>",
-          `#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,${HAZE},haze);`,
+          `#include <opaque_fragment>\ngl_FragColor.rgb=mix(gl_FragColor.rgb,${HAZE},haze);${sunk ? "gl_FragColor.rgb=sunk(gl_FragColor.rgb,vW,ud-dot(vW,un),night);" : ""}`,
         );
     };
+    mesh.material.customProgramCacheKey = () => `sem5-pic-${give > 0}-${sunk}`;
     at.add(mesh);
     return mesh;
   }
   const ropeSkin = () => {
     const material = new T.MeshLambertMaterial({ color: 0xffffff, side: T.DoubleSide });
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, { un: SHARED.n, ud: SHARED.d });
+      Object.assign(shader.uniforms, { un: SHARED.n, ud: SHARED.d, night });
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec3 vW;varying vec2 vR;attribute vec2 rope;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vR=rope;");
       shader.fragmentShader = shader.fragmentShader
         .replace(
           "#include <common>",
-          "#include <common>\nvarying vec3 vW;varying vec2 vR;uniform vec3 un;uniform float ud;",
+          "#include <common>\nvarying vec3 vW;varying vec2 vR;uniform vec3 un;uniform float ud,night;" + SUNK,
         )
-        .replace("#include <map_fragment>", ropeTwist);
+        .replace("#include <map_fragment>", ropeTwist)
+        .replace(
+          "#include <opaque_fragment>",
+          "#include <opaque_fragment>\ngl_FragColor.rgb=sunk(gl_FragColor.rgb,vW,ud-dot(vW,un),night);",
+        );
     };
     return material;
   };

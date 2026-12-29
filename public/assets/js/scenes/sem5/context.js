@@ -90,8 +90,8 @@ export function moorings({ SHARED, night, scene, look, skin, house, solid, vec, 
       m.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius).addScaledVector(out, w * 0.46);
     }
   }
-  const tether = mooring({ scene, house, solid, skin, pic, rope, strand, vec, look, SHARED, night });
-  return { hullR, tether };
+  const { tether, bottom } = mooring({ scene, house, solid, skin, pic, rope, strand, vec, look, SHARED, night });
+  return { hullR, tether, bottom };
 }
 
 /**

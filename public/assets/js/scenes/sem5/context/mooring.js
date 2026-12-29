@@ -131,27 +131,26 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
   Object.assign(look, {
     shell: ["concrete", 3.2, 0xa9a892, 0xe9e6dd],
     chain: ["steel", 0.9, 0x6d6157, 0x4a4039],
-    cast: ["concrete", 0.5, 0xb7b6a4, 0xd9b6a8],
+    cast: ["concrete", 0.5, 0xc9c6b2, 0xd9b6a8],
+    rock: ["concrete", 0.8, 0xbdb19a, 0xb9ad98],
   });
   // the cubes stay with the ground and the lines run between them and the house, in the house's own axes at rest
   const ground = new T.Group();
   const lines = new T.Group();
   scene.add(ground, lines);
   const bed = new T.Mesh(
-    new T.CircleGeometry(24, 64).rotateX(-Math.PI / 2).translate(0, SAND, 0),
+    new T.CircleGeometry(90, 64).rotateX(-Math.PI / 2).translate(0, SAND, 0),
     new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
       uniforms: { un: SHARED.n, ud: SHARED.d, t: SHARED.t, night, water: SHARED.water },
       vertexShader: groundVertex,
       fragmentShader: groundFragment({ lines: LINES, far: FAR }),
     }),
   );
-  bed.renderOrder = 1;
   ground.add(bed);
 
   const edges = [];
   const eyes = [];
+  const stones = [];
   const corals = { "d112_coral-3": [], "d113_coral-2": [], "d114_coral-1": [] };
   const kinds = Object.keys(corals);
   const cast = skin("cast");
@@ -201,9 +200,44 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
         );
     }
   }
+  // ---- lumps of old reef between the cubes, with coral on them
+  const lumps = [];
+  for (let i = 0; i < 26; i++) {
+    const a = angleOf(Math.floor(rnd() * LINES)) + (0.3 + 0.18 * rnd()) * (rnd() > 0.5 ? 1 : -1);
+    const r = 8.6 + 9 * rnd();
+    const size = 0.35 + 0.65 * rnd() ** 2;
+    const lump = new T.IcosahedronGeometry(size, 3);
+    const p = lump.attributes.position;
+    const own = rnd() * 9;
+    for (let j = 0; j < p.count; j++) {
+      const [x, y, z] = [p.getX(j) / size, p.getY(j) / size, p.getZ(j) / size];
+      const out =
+        1 +
+        0.2 * Math.sin(3.1 * x + own) * Math.sin(2.7 * z - own) +
+        0.09 * Math.sin(7 * y + 5 * x + own) * Math.sin(6 * z);
+      p.setXYZ(j, x * size * out * 1.25, y * size * out * 0.72, z * size * out);
+    }
+    lump.computeVertexNormals();
+    const spot = vec(Math.cos(a) * r, SAND + size * 0.22, Math.sin(a) * r);
+    lumps.push(lump.translate(spot.x, spot.y, spot.z));
+    stones.push({ x: spot.x, z: spot.z, size });
+    for (let j = 0; j < 3; j++) {
+      const high = size * (0.7 + 0.5 * rnd());
+      const turn = rnd() * Math.PI;
+      const foot = vec(spot.x + (rnd() - 0.5) * size, spot.y + size * 0.6 + high * 0.38, spot.z + (rnd() - 0.5) * size);
+      for (const q of [0, Math.PI / 2])
+        corals[kinds[Math.floor(rnd() * 3)]].push(
+          new T.PlaneGeometry(high, high)
+            .rotateZ(Math.PI / 2)
+            .rotateY(turn + q)
+            .translate(foot.x, foot.y, foot.z),
+        );
+    }
+  }
+  solid(merged(lumps), "rock", ground);
   for (const [file, list] of Object.entries(corals)) {
     if (!list.length) continue;
-    const mesh = pic(file, 1, 1, ground, { lit: 1 });
+    const mesh = pic(file, 1, 1, ground, { lit: 1, sunk: true });
     mesh.geometry = merged(list);
   }
 
@@ -344,7 +378,7 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
   let left = 0;
   let settled = false;
   /** Once a frame: how the house is turned at rest, and how far the tide is up. */
-  return (time, dt, turn, tide) => {
+  const tether = (time, dt, turn, tide) => {
     back.copy(turn).invert();
     house.updateMatrix();
     atRest.multiplyMatrices(none.makeRotationFromQuaternion(back), house.matrix);
@@ -361,4 +395,11 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
     for (; left >= STEP; left -= STEP) swing(time, turn, back, tide);
     draw();
   };
+  /** Whether something stands here already: a cube, or a lump of reef. */
+  const clear = (x, z) =>
+    stones.some((s) => Math.hypot(x - s.x, z - s.z) < s.size * 0.9) ||
+    Array.from({ length: LINES }, (_, i) => angleOf(i)).some(
+      (a) => Math.hypot(x - Math.cos(a) * FAR, z - Math.sin(a) * FAR) < CUBE * 0.72,
+    );
+  return { tether, bottom: { ground, sand: SAND, clear } };
 }

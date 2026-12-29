@@ -160,12 +160,6 @@ export function frames({
     sheet.position.set(0, 0, 0);
     const Yaw = yaw + Math.PI / 2;
     for (const m of faces) m.rotation.y = Yaw;
-    kite.position.set(
-      8.4 + 0.5 * Math.sin(now * 0.7) + 0.12 * Math.sin(now * 2.9),
-      8.8 + 0.45 * Math.sin(now * 1.1) + 0.1 * Math.sin(now * 3.7),
-      -1,
-    );
-    kite.rotation.z = 0.09 * Math.sin(now * 1.3) + 0.04 * Math.sin(now * 5.1);
     beat(now);
     slide(now);
     reefFish.forEach((m, i) => {
@@ -205,7 +199,7 @@ export function frames({
     const gone1 = flyers[0].getWorldPosition(vec(0, 0, 0)).dot(facing) > SHARED.d.value ? 1 : 0;
     state.held = still ? gone1 : state.held + (gone1 - state.held) * (1 - Math.exp(-dt * 6));
     grip.lerpVectors(hand[0], hand[1], state.held);
-    const top = vec(kite.position.x - 1.5, kite.position.y - 0.5, -1); // where the drawing's own string ends
+    const top = kite(now, still ? 0 : dt);
     const slack = top
       .clone()
       .lerp(grip, 0.45)

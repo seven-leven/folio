@@ -131,12 +131,21 @@ const n = (x) => x.toFixed(4);
 const angle = (w) => `p.x*${n(w.x)}+p.y*${n(w.z)}-t*${n(w.turn)}+${n(w.from)}`;
 const sum = (list) => list.map((w) => `${n(w.high)}*sin(${angle(w)})`).join("+");
 /**
- * The same as drawing code: a function of this name, of a place seen from above. With `fade`, the chop is left out
- * further off, where the sea's mesh is too coarse to carry it.
+ * The same as drawing code: a function of this name, of a place seen from above. With `fade`, for the sea's own
+ * mesh, the chop is left out further off, and its shortest waves everywhere: the mesh is too coarse to carry them, and
+ * a pen line along the cut would only look torn.
  */
 export const waveCode = (name, fade = false) => `float ${name}(vec2 p){
   float share=max(0.,${n(SEA.bank)}+${n(SEA.tide)}*sin(t*.11))/${n(SEA.bank + SEA.tide)};
-  return share*(${sum(SWELL)})+${fade ? "(1.-smoothstep(12.,26.,length(p)))*" : ""}(${sum(CHOP)});
+  return share*(${sum(SWELL)})+${fade ? "(1.-smoothstep(12.,26.,length(p)))*" : ""}(${sum(fade ? CHOP.filter((w) => w.k < 3.9) : CHOP)});
+}`;
+/** How fast the swell pushes the water to and fro at the bed, in metres a second along x and z: what the grass feels. */
+export const pushCode = `vec2 push(vec2 p){
+  float share=max(0.,${n(SEA.bank)}+${n(SEA.tide)}*sin(t*.11))/${n(SEA.bank + SEA.tide)};
+  return share*(${SWELL.map((w) => {
+    const speed = (w.high * w.turn) / Math.sinh(w.k * SEA.depth) / w.k;
+    return `vec2(${n(speed * w.x)},${n(speed * w.z)})*sin(${angle(w)})`;
+  }).join("+")});
 }`;
 /** How steep the chop is along x and z, for the light on it. */
 export const chopCode = `vec2 chop(vec2 p){

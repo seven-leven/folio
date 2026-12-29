@@ -6,6 +6,10 @@ import * as T from "three";
 import { GUST, swayInWind, windStrokeVertex, windStrokeFragment, gustPath, draughtPath } from "../shaders/breeze.js";
 
 /** Leaves that give in it. Goes inside a material's onBeforeCompile; `much` in metres. */
+/** The same gusts as the shaders': how hard it blows at a place, 0 to 1. */
+export const gustAt = (x, z, t) =>
+  0.5 + 0.28 * Math.sin(x * 0.16 - t * 0.95 + z * 0.07) + 0.22 * Math.sin(x * 0.37 - t * 1.7 - z * 0.11);
+
 export function sway(o, t, much, from = 0) {
   Object.assign(o.uniforms, { windT: t, windBy: { value: new T.Vector2(much, from) } });
   o.vertexShader = `uniform float windT;uniform vec2 windBy;${GUST}\n${o.vertexShader}`.replace(
