@@ -1,19 +1,25 @@
 /** Where it is seen from: floating, and leaning with the pointer or phone. */
 /** @import { Made } from "types/sem5.ts" */
 import { leaning, reduceMotion } from "../kit/stage.js";
+import { afloat } from "./design/afloat.js";
 
 /**
- * A slow spring that gives way when pressed or tilted
+ * Afloat, and giving way where it is pressed or tilted
  * @param {Made} made
  */
-export function floating({ stage, tiltButton, note, renderer }) {
-  const bob = { x: 0, z: 0, y: 0, vx: 0, vz: 0, vy: 0 },
+export function floating({ stage, tiltButton, note, renderer, camera, controls }) {
+  const float = afloat(),
     push = leaning(stage, tiltButton, note);
   let down = 0;
   renderer.domElement.addEventListener("pointerdown", () => (down = performance.now()));
-  renderer.domElement.addEventListener("pointerup", () => {
-    if (performance.now() - down < 220) bob.vy -= 1.1;
+  renderer.domElement.addEventListener("pointerup", (event) => {
+    if (performance.now() - down > 220) return;
+    // a tap to one side pushes that side down
+    const box = stage.getBoundingClientRect();
+    const across = (((event.clientX - box.left) / box.width) * 2 - 1) * 3;
+    const right = camera.position.clone().sub(controls.target).setY(0).normalize();
+    float.knock(120, right.z * across, -right.x * across);
   });
   const still = reduceMotion;
-  return { bob, push, still };
+  return { float, push, still };
 }

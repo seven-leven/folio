@@ -3,13 +3,11 @@
  * floats, pinned to the next, and every joint rides the same swell as the sea, so a wave passes down the line.
  */
 import * as T from "three";
+import { swell } from "../waves.js";
 
 export const LEVEL = -0.05; // the boards, a step below the houses' own decks
 const UNIT = 2.4;
 const GAP = 0.1;
-
-export const swell = (x, z, t) =>
-  1.5 * (0.1 * Math.sin(x * 0.42 + t * 0.9) + 0.07 * Math.sin(z * 0.55 - t * 0.7 + x * 0.2));
 
 function merged(list) {
   const geometry = new T.BufferGeometry();

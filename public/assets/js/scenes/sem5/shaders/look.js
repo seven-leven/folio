@@ -1,11 +1,9 @@
 /** The drawing code (GLSL) of ../look.js. A shader that needs something from the scene is a function that asks for it. */
 
 import { HAZE } from "../palette.js";
-export const wave = /* glsl */ `
-float wave(vec2 p){
-  return .10*sin(p.x*.42+t*.9)+.07*sin(p.y*.55-t*.7+p.x*.2)+.035*sin(p.x*1.3+p.y*.9+t*1.6);
-}
-`;
+import { waveCode } from "../waves.js";
+
+export const wave = waveCode("wave");
 
 export const skinUniforms = /* glsl */ `#include <common>
 varying vec3 vL,vW,vN;uniform vec3 un,cutc;uniform float ud,mist,gone,t,night;uniform sampler2D tx;`;

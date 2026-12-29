@@ -111,7 +111,7 @@ export interface Made extends Page {
   outline: From<typeof finish.outline, "outline">;
 
   // views.floating
-  bob: From<typeof views.floating, "bob">;
+  float: From<typeof views.floating, "float">;
   push: From<typeof views.floating, "push">;
   still: From<typeof views.floating, "still">;
 

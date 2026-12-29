@@ -27,7 +27,7 @@ export const waterVertex = /* glsl */ `varying vec2 p;void main(){p=position.xy;
 
 export const waterFragment = /* glsl */ `
 varying vec2 p;
-uniform float t,show,turn,slope,night,inner[31],full[6];
+uniform float t,show,turn,slope,trim,night,inner[31],full[6];
 uniform vec3 c[6];
 void main(){
   float r=abs(p.x);
@@ -38,7 +38,7 @@ void main(){
   float a=turn+(p.x<0.?3.14159:0.);
   int k=int(mod(floor(a/1.0472+.5),6.));
   bool ballast=k==0||k==2||k==4;
-  float y=full[k]-p.x*slope+(ballast?-sign(p.x)*slope*2.2:0.)+.012*sin(r*7.+t*2.1)+.008*sin(r*13.-t*3.);
+  float y=full[k]-p.x*slope+(ballast?-sign(p.x)*trim*4.:0.)+.012*sin(r*7.+t*2.1)+.008*sin(r*13.-t*3.);
   if(p.y>y)discard;
   vec3 q=c[k]*(.78+.35*smoothstep(-2.8,-1.8,p.y));
   q+=.22*smoothstep(.035,.0,y-p.y);

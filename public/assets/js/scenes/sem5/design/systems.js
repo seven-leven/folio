@@ -263,7 +263,7 @@ export function systems({ house, card, room, pic, SHARED, night, look }) {
     const a = all[Math.floor(f)];
     return a + (all[Math.min(28, Math.floor(f) + 1)] - a) * (f % 1) - 0.13;
   });
-  const [turn, slope] = [{ value: 0 }, { value: 0 }];
+  const [turn, slope, trim] = [{ value: 0 }, { value: 0 }, { value: 0 }];
   const water = new T.Mesh(
     new T.PlaneGeometry(12.4, 1.5).translate(0, -2.2, 0),
     new T.ShaderMaterial({
@@ -278,7 +278,9 @@ export function systems({ house, card, room, pic, SHARED, night, look }) {
         night,
         inner: { value: inner },
         c: { value: ROUND.map(([, c]) => lit(c)) },
-        full: { value: [-1.92, -2.05, -1.92, -1.86, -1.92, -2.12] },
+        trim,
+        // the ballast is shared out so that the house, heavier on one side, sits level
+        full: { value: [-1.79, -2.05, -2.04, -1.86, -1.94, -2.12] },
       },
       vertexShader: waterVertex,
       fragmentShader: waterFragment,
@@ -395,7 +397,9 @@ export function systems({ house, card, room, pic, SHARED, night, look }) {
     for (const m of flows) m.visible = pipes.value > 0.01;
     turn.value = yaw;
     slope.value = Math.tan(tilt);
-    lean.value = Math.max(-1, Math.min(1, tilt * 40));
+    // pumps are too slow for a wave: they answer a lean that lasts
+    trim.value += (tilt - trim.value) * (1 - Math.exp(-dt / 5));
+    lean.value = Math.max(-1, Math.min(1, trim.value * 80));
     const dark = night.value;
     sun.value = dark > 0.5 ? 0 : 1;
     store.value = dark > 0.5 ? -1 : 1;

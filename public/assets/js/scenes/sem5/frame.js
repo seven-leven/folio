@@ -1,8 +1,12 @@
 /** What happens on every frame, and at each size: slice, float, draw. */
 /** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
-import { LEVEL, swell } from "./context/pontoon.js";
+import { LEVEL } from "./context/pontoon.js";
+import { afloat } from "./design/afloat.js";
 import { FAR, WATERLINE } from "./measures.js";
+import { swell } from "./waves.js";
+
+const UP = new T.Vector3(0, 1, 0);
 
 /**
  * Fits the picture to its figure
@@ -87,7 +91,7 @@ export function frames({
   postCamera,
   TURN,
   outline,
-  bob,
+  float,
   push,
   still,
   state,
@@ -95,6 +99,8 @@ export function frames({
   let cutAt = +slider.value;
   state.shadowEvery = 1;
   let count = 0;
+  const others = near.map((g) => afloat(g.position.x, g.position.z));
+  const lean = new T.Quaternion();
   const frame = (_now, dt) => {
     renderer.shadowMap.needsUpdate = count++ % state.shadowEvery === 0;
     if (!still) SHARED.t.value += dt;
@@ -109,17 +115,20 @@ export function frames({
     solo.value = eased < 0.02 ? 400 : SHARED.d.value;
     const facing = SHARED.n.value.copy(camera.position).sub(controls.target).setY(0).normalize(),
       yaw = Math.atan2(facing.x, facing.z);
-    const targetX = still ? 0 : -push.x * 0.05 + 0.018 * Math.sin(now * 0.8),
-      targetZ = still ? 0 : push.z * 0.03 + 0.014 * Math.sin(now * 0.63 + 1),
-      targetY = still ? 0 : 0.09 * Math.sin(now * 0.9);
-    bob.vx += ((targetX - bob.x) * 5 - bob.vx * 1.1) * dt;
-    bob.x += bob.vx * dt;
-    bob.vz += ((targetZ - bob.z) * 5 - bob.vz * 1.1) * dt;
-    bob.z += bob.vz * dt;
-    bob.vy += ((targetY - bob.y) * 7 - bob.vy * 1.3) * dt;
-    bob.y += bob.vy * dt;
-    const tilt = new T.Quaternion().setFromAxisAngle(facing, bob.x),
-      sideAxis = new T.Vector3(facing.z, 0, -facing.x);
+    // the hand leans it as seen, the water as it lies: both go to the float in the lagoon's own axes
+    const sideAxis = new T.Vector3(facing.z, 0, -facing.x);
+    const [roll, pitch] = [-push.x * 0.035, push.z * 0.022];
+    if (!still)
+      float.step(now, dt, {
+        x: facing.x * roll + sideAxis.x * pitch,
+        z: facing.z * roll + sideAxis.z * pitch,
+      });
+    const bob = {
+      x: float.at.x * facing.x + float.at.z * facing.z,
+      z: float.at.x * sideAxis.x + float.at.z * sideAxis.z,
+      y: float.at.y,
+    };
+    const tilt = new T.Quaternion().setFromAxisAngle(facing, bob.x);
     tilt.multiply(new T.Quaternion().setFromAxisAngle(sideAxis, bob.z * (1 - eased)));
     house.quaternion.copy(tilt).multiply(TURN);
     house.position.y = bob.y;
@@ -167,8 +176,10 @@ export function frames({
     alive(now, still ? 0 : dt, SHARED.d.value, show, tide);
     blow(show * T.MathUtils.smoothstep(facing.z, 0.8, 0.96));
     near.forEach((g, i) => {
-      g.position.y = 0.09 * Math.sin(now * 0.8 + i * 1.7);
-      g.rotation.z = 0.015 * Math.sin(now * 0.7 + i);
+      const { at } = others[i];
+      if (!still) others[i].step(now, dt);
+      g.position.y = at.y;
+      g.quaternion.setFromAxisAngle(UP, g.userData.turn).premultiply(lean.set(at.x / 2, 0, at.z / 2, 1).normalize());
       g.userData.u.gone.value =
         T.MathUtils.smoothstep(g.position.x * facing.x + g.position.z * facing.z - SHARED.d.value, -9, -5) * 1.01;
     });

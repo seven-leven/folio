@@ -244,6 +244,9 @@
   border-radius: var(--radius-sm);
   background: var(--white);
 }
+.yr-fig--map {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
 /* Source photos are small; don't stretch them far past native size. */
 .yr-fig--small {
   max-width: 420px;
