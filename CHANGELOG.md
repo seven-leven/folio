@@ -15,6 +15,8 @@ commit.
 
 ## Unreleased
 
+- 2026-12-29 | Semester 5: the house floats by its real weight, and a depth map of the lagoon
+- 2026-12-29 | Semester 5: concrete frames anchor the house, ropes that hang and pull, weathered materials, and a truer lagoon map
 - 2026-12-28 | Open every 3D model on each pull request, and stop if one breaks
 - 2026-12-28 | 3D scenes: each model's colours in one file, and Semester 2's two longest files split
 - 2026-12-27 | Homepage: Semester 6 is finished
