@@ -58,7 +58,7 @@ export function skyAndSea({ tex, scene, SHARED, sea, WAVE, near }) {
   surf.renderOrder = 2;
   scene.add(surf);
   const sheet = new T.Mesh(
-    new T.PlaneGeometry(240, 46, 480, 1),
+    new T.PlaneGeometry(240, 46, 960, 1),
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,

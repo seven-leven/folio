@@ -4,7 +4,7 @@ import * as T from "three";
 import { LEVEL } from "./context/pontoon.js";
 import { afloat } from "./design/afloat.js";
 import { FAR, WATERLINE } from "./measures.js";
-import { swell } from "./waves.js";
+import { swell, tideAt } from "./waves.js";
 
 const UP = new T.Vector3(0, 1, 0);
 
@@ -102,6 +102,7 @@ export function frames({
   let count = 0;
   const others = near.map((g) => afloat(g.position.x, g.position.z));
   const lean = new T.Quaternion();
+  const afloatAt = new T.Vector3();
   const frame = (_now, dt) => {
     renderer.shadowMap.needsUpdate = count++ % state.shadowEvery === 0;
     if (!still) SHARED.t.value += dt;
@@ -146,7 +147,7 @@ export function frames({
     inside.forEach((m) => (m.material.opacity = m.userData.op * show * (fixed.has(m) ? front : 1)));
     flow({ shown: show, square: T.MathUtils.smoothstep(facing.z, 0.8, 0.96), yaw, tilt: bob.x, dt: still ? 0 : dt });
     // the tide: the houses, paths and sea ride it, so what stands on the bottom goes down as the water comes up
-    const tide = still ? 0 : 0.3 * Math.sin(now * 0.11);
+    const tide = still ? 0 : tideAt(now);
     ride(now);
     tether(now, still ? 0 : dt, TURN, tide);
     between.turn(facing, yaw, tide, now);
@@ -189,8 +190,12 @@ export function frames({
     const gone = (now * 1.9 + 43) % 92;
     plane.position.set(46 - gone, 13.9 + gone * 0.035, -30);
     boat.position.x = ((now * 0.25 + 12) % 34) - 22;
-    boat.position.y = WATERLINE + 0.42 + 0.08 * Math.sin(now * 1.1);
-    boat.rotation.z = 0.03 * Math.sin(now * 0.9);
+    far.localToWorld(afloatAt.copy(boat.position));
+    const [ahead, behind] = [-1, 1].map((s) =>
+      swell(afloatAt.x - s * Math.cos(yaw), afloatAt.z + s * Math.sin(yaw), now),
+    );
+    boat.position.y = WATERLINE + 0.42 + (ahead + behind) / 2;
+    boat.rotation.z = (ahead - behind) / 2;
     isle.lookAt(camera.position.x, isle.position.y, camera.position.z);
     // also on the frames that reuse the last shadow map
     house.updateMatrixWorld();

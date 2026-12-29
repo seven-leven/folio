@@ -4,7 +4,7 @@ import { HAZE } from "../palette.js";
 import { waveCode } from "../waves.js";
 import { weather, weatherNoise } from "./weather.js";
 
-export const wave = waveCode("wave");
+export const wave = waveCode("wave", true);
 
 export const skinUniforms = /* glsl */ `#include <common>
 varying vec3 vL,vW,vN;uniform vec3 un,cutc;uniform float ud,mist,gone,t,night;uniform sampler2D tx;${weatherNoise}`;

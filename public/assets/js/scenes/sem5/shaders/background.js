@@ -1,6 +1,7 @@
 /** The drawing code (GLSL) of ../background.js. A shader that needs something from the scene is a function that asks for it. */
 import { GUST } from "./breeze.js";
 import { HORIZON } from "../palette.js";
+import { chopCode } from "../waves.js";
 
 export const skyVertex = /* glsl */ `
 varying vec3 v;
@@ -58,6 +59,7 @@ uniform vec3 n;
 uniform sampler2D water;
 uniform vec2 homes[${near.length + 1}];
 ${GUST}
+${chopCode}
 void main(){
   if(dot(w,n)>d)discard;
   float R=length(w.xz);
@@ -69,6 +71,10 @@ void main(){
   float puff=smoothstep(.62,.95,gust(w.xz+vec2(0.,3.*a.g),t)+.35*(a.r-.4));
   vec3 ruff=texture2D(water,w.xz*vec2(.34,.20)-vec2(t*.05,t*.012)).rgb;
   c=mix(c,c*.70+.42*smoothstep(.40,.72,ruff.g)*vec3(.75,.95,1.),puff*.62*(1.-smoothstep(30.,80.,R)));
+  // the sun on the chop's near and far sides
+  vec2 steep=chop(w.xz)*(1.-smoothstep(14.,48.,R));
+  c*=1.+1.1*dot(steep,vec2(-.75,.66));
+  c+=.10*smoothstep(.10,.26,dot(steep,vec2(-.75,.66)));
   c=mix(c,vec3(.93),.75*smoothstep(.55,0.,R-6.3+.18*sin(atan(w.x,w.z)*9.+t)));
   c=mix(c,${HORIZON},smoothstep(12.,110.,R));
   float e=smoothstep(.10,.0,d-dot(w,n));
