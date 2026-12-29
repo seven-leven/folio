@@ -2,11 +2,12 @@
 
 import { HAZE } from "../palette.js";
 import { waveCode } from "../waves.js";
+import { weather, weatherNoise } from "./weather.js";
 
 export const wave = waveCode("wave");
 
 export const skinUniforms = /* glsl */ `#include <common>
-varying vec3 vL,vW,vN;uniform vec3 un,cutc;uniform float ud,mist,gone,t,night;uniform sampler2D tx;`;
+varying vec3 vL,vW,vN;uniform vec3 un,cutc;uniform float ud,mist,gone,t,night;uniform sampler2D tx;${weatherNoise}`;
 
 export const skinTexture = ({ kind, OPENING, scale }) => /* glsl */ `
 float cd=ud-dot(vW,un);
@@ -17,6 +18,7 @@ b/=b.x+b.y+b.z;
 float s=${scale.toFixed(2)};
 vec3 c=texture2D(tx,vL.zy*s).rgb*b.x+texture2D(tx,vL.xz*s).rgb*b.y+texture2D(tx,vL.xy*s).rgb*b.z;
 ${kind === "wood" || kind === "walk" ? `if(vN.y>.9){float q=vL.${kind === "wood" ? "x" : "z"}/.17,f=abs(fract(q)-.5),w=fwidth(q);c*=(.93+.12*fract(sin(floor(q)*12.99)*43758.5))*(1.-.55*smoothstep(.5-max(.035,w*.6),.5-w*.1,f)*(1.-smoothstep(.35,.8,w)));}` : kind === "roof" ? "if(vN.y<0.)c=vec3(.76,.81,.80)*(.86+.5*texture2D(tx,vL.xz*.2).g);" : kind === "bark" ? "c*=mix(vec3(.55,.60,.50),vec3(1.),smoothstep(-1.02,-.72,vL.y));" : kind === "concrete" ? "if(ud<7.&&vL.y<-.1)c*=1.28;" : ""}
+${weather(kind)}
 diffuseColor.rgb*=c;
 `;
 

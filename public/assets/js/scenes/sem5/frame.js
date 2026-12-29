@@ -70,6 +70,7 @@ export function frames({
   deckGlow,
   faces,
   gangway,
+  tether,
   slide,
   flyers,
   grip,
@@ -147,6 +148,7 @@ export function frames({
     // the tide: the houses, paths and sea ride it, so what stands on the bottom goes down as the water comes up
     const tide = still ? 0 : 0.3 * Math.sin(now * 0.11);
     ride(now);
+    tether(now, still ? 0 : dt, TURN, tide);
     between.turn(facing, yaw, tide, now);
     isle.position.y = WATERLINE + 3.1 - tide;
     dusk.set(night.value, camera, show);

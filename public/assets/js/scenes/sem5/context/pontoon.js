@@ -4,6 +4,7 @@
  */
 import * as T from "three";
 import { swell } from "../waves.js";
+import { forCopies } from "./copies.js";
 
 export const LEVEL = -0.05; // the boards, a step below the houses' own decks
 const UNIT = 2.4;
@@ -54,16 +55,7 @@ export function pontoons({ scene, skin, dist }) {
   // the same skins, for many copies of one unit
   const copies = (k) => {
     if (materials[k]) return materials[k];
-    const m = skin(k, null, dist);
-    const { onBeforeCompile, customProgramCacheKey } = m;
-    m.onBeforeCompile = (shader) => {
-      onBeforeCompile.call(m, shader);
-      shader.vertexShader = shader.vertexShader.replace(
-        "modelMatrix*vec4(position",
-        "modelMatrix*instanceMatrix*vec4(position",
-      );
-    };
-    m.customProgramCacheKey = () => `${customProgramCacheKey.call(m)}-copies`;
+    const m = forCopies(skin(k, null, dist));
     materials[k] = m;
     return m;
   };

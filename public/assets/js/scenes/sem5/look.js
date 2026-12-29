@@ -209,7 +209,7 @@ export function tools({ tex, SHARED, house, skin }) {
       "void main() {if(dot(vCut,un)>ud)discard;",
     );
   };
-  return { solid, vec, pic, rope, ring, deckGlow };
+  return { solid, vec, pic, rope, strand: ropeMaterial, ring, deckGlow };
 }
 
 /**
