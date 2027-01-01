@@ -15,8 +15,10 @@ commit.
 
 ## Unreleased
 
-- 2027-01-01 | Semester 1: one story, a room for one inside a wall of books
 - 2027-01-01 | Semester 1: a room for myself, told in my own words
+- 2027-01-01 | Sem 5's 3D scene opens sooner and runs faster, above all on phones
+- 2027-01-01 | Sem 5: the mooring lines hold the house, which drifts until they pull tight
+- 2027-01-01 | Semester 5: diagram 6 shows the house drifting on its ropes
 - 2026-12-29 | Sem 5: a living lagoon bed, glowing algae at night, turquoise sea and a built kite
 - 2026-12-29 | Semester 5: list the anchors, ropes and weathering among the new parts
 - 2026-12-29 | Semester 5: a lagoon sea worked out from wind, tide and depth, six diagrams of how the house floats, and a new still

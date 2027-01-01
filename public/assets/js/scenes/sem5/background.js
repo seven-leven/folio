@@ -2,6 +2,7 @@
 /** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
 import { stars } from "./background/stars.js";
+import { PHONE } from "./lighten.js";
 import { WATERLINE } from "./measures.js";
 import {
   skyVertex,
@@ -11,6 +12,8 @@ import {
   waterSheetVertex,
   waterSheetFragment,
 } from "./shaders/background.js";
+
+const FINE = PHONE ? 130 : 220; // squares along each side of the sea
 
 /**
  * The island far off
@@ -39,7 +42,7 @@ export function skyAndSea({ tex, scene, SHARED, sea, WAVE, near }) {
     ),
   ).renderOrder = -5;
   const charted = stars(scene, SHARED);
-  const seaGeometry = new T.PlaneGeometry(260, 260, 220, 220);
+  const seaGeometry = new T.PlaneGeometry(260, 260, FINE, FINE);
   seaGeometry.rotateX(-Math.PI / 2);
   const surf = new T.Mesh(
     seaGeometry,
@@ -58,7 +61,7 @@ export function skyAndSea({ tex, scene, SHARED, sea, WAVE, near }) {
   surf.renderOrder = 2;
   scene.add(surf);
   const sheet = new T.Mesh(
-    new T.PlaneGeometry(240, 46, 960, 1),
+    new T.PlaneGeometry(240, 46, PHONE ? 480 : 960, 1),
     new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,

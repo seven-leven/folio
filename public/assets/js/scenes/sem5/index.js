@@ -49,6 +49,7 @@ export const start = build([
   // finish: over the whole picture
   ["finish", finish.postcard], // printed on a postcard: the drawing's own paper, colour grade and grain
   ["finish", finish.outline], // the drawing's thick white outline: the house alone, as one solid shape
+  ["finish", finish.joined], // what stands still and is made alike, drawn in one go
 
   // night: after dark
   ["night", night.button], // the Night button

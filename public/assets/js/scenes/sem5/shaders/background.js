@@ -55,6 +55,7 @@ void main(){
 export const seaFragment = ({ near }) => /* glsl */ `
 varying vec3 w;
 uniform float t,d,heave,night;
+uniform vec2 drift;
 uniform vec3 n;
 uniform sampler2D water;
 uniform vec2 homes[${near.length + 1}];
@@ -62,7 +63,7 @@ ${GUST}
 ${chopCode}
 void main(){
   if(dot(w,n)>d)discard;
-  float R=length(w.xz);
+  float R=length(w.xz-drift);
   if(R<6.25)discard;
   vec2 u=w.xz*.07;
   vec3 a=texture2D(water,u+t*.006).rgb,b=texture2D(water,u.yx*1.7-t*.008).rgb;
@@ -124,16 +125,16 @@ export const waterSheetFragment = ({ WATERLINE }) => /* glsl */ `
 varying vec3 w;
 varying vec2 l;
 uniform float t,d,heave,night;
-uniform vec2 slope;
+uniform vec2 slope,aside;
 uniform sampler2D water;
 uniform float prof[31];
 void main(){
-  float y=w.y-heave-l.x*slope.x;
+  float x=l.x-aside.x,y=w.y-heave-x*slope.x;
   if(y>-3.&&y<0.){
     float f=(y+3.)*10.;
     int i=int(f);
     float R=mix(prof[i],prof[min(i+1,30)],fract(f));
-    if(length(vec2(l.x,d))<R)discard;
+    if(length(vec2(x,d-aside.y))<R)discard;
   }
   float q=clamp((${WATERLINE.toFixed(2)}-w.y)/9.,0.,1.);
   vec3 a=texture2D(water,vec2(l.x,w.y)*.055+vec2(t*.006,t*.004)).rgb;
