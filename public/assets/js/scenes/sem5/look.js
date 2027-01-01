@@ -47,6 +47,8 @@ export function light({ nightButton, tex, scene }) {
     d: { value: FAR },
     slope: { value: new T.Vector2() },
     heave: { value: 0 },
+    drift: { value: new T.Vector2() }, // east and south, as far as the lines let it
+    aside: { value: new T.Vector2() }, // the same, along the cut and towards the viewer
     water: { value: tex("water") },
     prof: { value: new Array(31).fill(0) },
     night: { value: nightButton?.getAttribute("aria-pressed") === "true" ? 1 : 0 }, // 0 by day, 1 after dark

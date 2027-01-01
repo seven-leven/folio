@@ -2,7 +2,7 @@
  * What holds the house: eight lines, each from a bollard to an open cube of cast concrete on the lagoon bed. A cube is
  * 2.4 m each way with beams 40 cm thick, 9 t, its lowest beams sunk in the sand so that it digs in: by a rough sum, the
  * eight hold the house through a 30 m/s storm. Coral only takes on what never moves, so the frames are its ground, and
- * fish go in and out of them. The last stretch of each line is chain, whose weight eases the pull; the rest is rope
+ * fish go in and out of them. What the lines do to the house is in design/lines.js. The last stretch of each line is chain, whose weight eases the pull; the rest is rope
  * with oysters lashed to it. Lines hang by their weight, are slowed by the water, go with the waves, and pull tight as
  * the house and the tide move.
  */
@@ -11,19 +11,13 @@ import { steady } from "../../kit/chance.js";
 import { current } from "../waves.js";
 import { groundFragment, groundVertex } from "../shaders/mooring.js";
 import { PHONE } from "../lighten.js";
+import { angleOf, CUBE as SHAPE, EDGE, EYE, LINES, LONG, SAND } from "../design/lines.js";
 import { forCopies } from "./copies.js";
 
-const LINES = 8;
 const NODES = 22; // along each line
 const CHAIN = 5; // of its stretches, these last ones
-const EDGE = { r: 6.9, y: -0.4 }; // where a rope leaves the fender
-const FAR = 13; // from the middle of the house to the middle of a cube
-const CUBE = 2.4;
-const BEAM = 0.4;
-const SAND = -5.62;
+const { far: FAR, wide: CUBE, beam: BEAM } = SHAPE;
 const FOOT = SAND - 0.3; // a cube's underside
-const EYE = FOOT + CUBE + 0.1; // the ring the chain is shackled to, on the beam nearest the house
-const SLACK = 1.035; // longer than the straight way, for the tide
 const ROPE = 0.05; // half its thickness
 const SIDES = 8;
 const LINK = 0.19;
@@ -31,7 +25,8 @@ const STEP = 1 / 60;
 const PULL = { rope: 1.1, chain: 7.5 }; // how fast each would start to sink, m/s2: a loaded rope nearly floats
 const DRAG = { rope: 3.2, chain: 1.3 }; // how soon each goes with the water, a second
 
-const angleOf = (i) => ((i + 0.5) / LINES) * Math.PI * 2;
+// how readily a bead is moved: one of chain is three times as heavy as one of rope
+const EASE = Array.from({ length: NODES }, (_, j) => (j === 0 || j === NODES - 1 ? 0 : j >= NODES - CHAIN ? 1 : 3));
 
 /** An oyster: two cupped shells, one deeper, with a pointed hinge and a frilled edge. Hangs from the hinge, 1 long. */
 function oyster(rnd) {
@@ -163,7 +158,7 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
     // round the bollard's foot, over the deck's edge and down the fender
     rope([out(6.49, 0.36), out(6.66, 0.1), out(6.85, -0.16), out(EDGE.r, EDGE.y)], ROPE);
     edges.push(out(EDGE.r, EDGE.y));
-    eyes.push(out(FAR - CUBE / 2 + BEAM / 2, EYE));
+    eyes.push(out(EYE.r, EYE.y));
 
     const at = new T.Matrix4().makeRotationY(-a).setPosition(out(FAR, FOOT));
     solid(shape, cast, ground).applyMatrix4(at);
@@ -243,7 +238,7 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
   }
 
   // ---- the lines: beads a set way apart. A bead goes on as it went, less what the water takes, and sinks
-  const reach = edges[0].distanceTo(eyes[0]) * SLACK;
+  const reach = LONG;
   const gap = reach / (NODES - 1);
   const isChain = (j) => j >= NODES - CHAIN;
   const beads = edges.map((from, i) =>
@@ -252,7 +247,38 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
       return { p, was: p.clone(), flow: vec() }; // flow: what the water does there
     }),
   );
-  const [go, apart, place] = [vec(), vec(), vec()];
+  const [go, place] = [vec(), vec()];
+  // a pull at one end of a tight line is felt along all of it at once, so its stretches are worked out together: each
+  // shares a bead with the next, which makes a row of sums that is solved in one pass there and one back
+  const ways = Array.from({ length: NODES - 1 }, () => vec());
+  const [over, next, pull] = [0, 0, 0].map(() => new Float64Array(NODES));
+  function tighten(line) {
+    for (let round = 0; round < 3; round++) {
+      let any = false;
+      for (let j = 0; j < NODES - 1; j++) {
+        const way = ways[j].subVectors(line[j + 1].p, line[j].p);
+        const long = way.length();
+        way.divideScalar(long || 1);
+        over[j] = Math.max(0, long - gap); // a rope pulls, it never pushes
+        any ||= over[j] > 1e-5;
+      }
+      if (!any) return;
+      for (let j = 0; j < NODES - 1; j++) {
+        const tied = j && over[j] && over[j - 1] ? -EASE[j] * ways[j].dot(ways[j - 1]) : 0;
+        const own = over[j] ? EASE[j] + EASE[j + 1] : 1;
+        const rest = own - tied * (j ? next[j - 1] : 0);
+        const ahead = j < NODES - 2 && over[j] && over[j + 1] ? -EASE[j + 1] * ways[j].dot(ways[j + 1]) : 0;
+        next[j] = ahead / rest;
+        pull[j] = (over[j] - tied * (j ? pull[j - 1] : 0)) / rest;
+      }
+      for (let j = NODES - 3; j >= 0; j--) pull[j] -= next[j] * pull[j + 1];
+      for (let j = 0; j < NODES - 1; j++) {
+        if (pull[j] <= 0) continue;
+        line[j].p.addScaledVector(ways[j], pull[j] * EASE[j]);
+        line[j + 1].p.addScaledVector(ways[j], -pull[j] * EASE[j + 1]);
+      }
+    }
+  }
   function swing(time, turn, back, tide, fresh = true) {
     beads.forEach((line, i) => {
       line.forEach(({ p, was, flow }, j) => {
@@ -265,21 +291,10 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
         p.add(go);
         p.y -= PULL[k] * STEP * STEP;
       });
-      for (let round = 0; round < 14; round++) {
-        line[0].p.copy(edges[i]).applyMatrix4(atRest);
-        line[NODES - 1].p.copy(eyes[i]).y -= tide;
-        for (let j = 1; j < NODES; j++) {
-          const [a, b] = [line[j - 1].p, line[j].p];
-          apart.subVectors(b, a);
-          const long = apart.length();
-          if (long <= gap) continue; // a rope pulls, it never pushes
-          const [holdA, holdB] = [j === 1 ? 0 : 1, j === NODES - 1 ? 0 : 1];
-          apart.multiplyScalar((long - gap) / long / (holdA + holdB));
-          a.addScaledVector(apart, holdA);
-          b.addScaledVector(apart, -holdB);
-        }
-        for (const { p } of line) p.y = Math.max(p.y, SAND + 0.05 - tide); // it lies on the sand
-      }
+      line[0].p.copy(edges[i]).applyMatrix4(atRest);
+      line[NODES - 1].p.copy(eyes[i]).y -= tide;
+      tighten(line);
+      for (const { p } of line) p.y = Math.max(p.y, SAND + 0.05 - tide); // it lies on the sand
     });
   }
 

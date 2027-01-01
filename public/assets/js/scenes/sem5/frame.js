@@ -148,14 +148,17 @@ export function frames({
     const tilt = new T.Quaternion().setFromAxisAngle(facing, bob.x);
     tilt.multiply(new T.Quaternion().setFromAxisAngle(sideAxis, bob.z * (1 - eased)));
     house.quaternion.copy(tilt).multiply(TURN);
-    house.position.y = bob.y;
+    const { east, south } = float.at;
+    house.position.set(east, bob.y, south);
+    SHARED.drift.value.set(east, south);
+    const aside = SHARED.aside.value.set(east * sideAxis.x + south * sideAxis.z, east * facing.x + south * facing.z);
     SHARED.heave.value = bob.y;
     SHARED.slope.value.x = Math.tan(bob.x);
     card.quaternion
       .copy(new T.Quaternion().setFromAxisAngle(facing, bob.x))
       .multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), yaw));
     card.position.copy(facing).multiplyScalar(SHARED.d.value);
-    card.position.y = bob.y;
+    card.position.addScaledVector(sideAxis, aside.x).y = bob.y;
     const show = Math.max(0, (eased - 0.93) / 0.07);
     card.visible = show > 0;
     const front = T.MathUtils.smoothstep(facing.z, 0.93, 0.985);

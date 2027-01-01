@@ -8,7 +8,7 @@ import { afloat } from "./design/afloat.js";
  * @param {Made} made
  */
 export function floating({ stage, tiltButton, note, renderer, camera, controls }) {
-  const float = afloat(),
+  const float = afloat(0, 0, true),
     push = leaning(stage, tiltButton, note);
   let down = 0;
   renderer.domElement.addEventListener("pointerdown", () => (down = performance.now()));
