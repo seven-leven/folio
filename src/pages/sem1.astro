@@ -10,7 +10,7 @@ import Footer from "../components/Footer.astro";
 <BaseLayout
   page="sem1.html"
   title="Books, Serenity and Cosmic Wonder"
-  description="Books, Serenity and Cosmic Wonder: a reading nook in a house courtyard, the Semester 1 architectural design project by Gaahis Yaugoob. The title borrows from Bocchi the Rock!'s Guitar, Loneliness and Blue Planet."
+  description="Books, Serenity and Cosmic Wonder: a room for one reader inside a wall of books, in a house courtyard. The Semester 1 architectural design project by Gaahis Yaugoob."
   image="assets/img/cover-sem1.webp"
   styles={["sem1"]}
   bodyClass="project-page project-reading-nook pk"
@@ -24,16 +24,12 @@ import Footer from "../components/Footer.astro";
             <p class="pk-kicker">Semester 1 · Architectural Design I · 2023</p>
             <h1 class="pk-title">Books, Serenity <em>and Cosmic Wonder</em></h1>
             <p class="sem-mark"><span class="sem-bar" data-at="1" role="img" aria-label="Semester 1 of 6"><i></i><i></i><i></i><i></i><i></i><i></i></span></p>
-            <p class="pk-sub">A reading nook in a house courtyard. The title borrows from Bocchi the Rock!’s “Guitar, Loneliness and Blue Planet”.</p>
+            <p class="pk-sub">A room for one reader, inside a wall of books.</p>
             <p class="pk-standfirst">
-              Step into this enchanting reading nook, a space that invites book lovers to immerse
-              themselves in a world of literary wonder. The book shelf showcases your beloved books
-              while ambient and natural lighting bathes the nook in a soft glow. LED strip lights
-              illuminate the spines, casting a mesmerizing aura. Sink into the plush comfort of a
-              bean bag, where time stands still as you delve into the pages of your chosen
-              adventure. The mirrored flooring offers a glimpse into another dimension, a world that
-              await within the pages. This haven is an invitation to step inside, unplug, and
-              reconnect with the enchanting world of stories.
+              “Me, books, my fuzzy eyes against the world.” That was my note for how this room
+              should feel. Reading is one of my favourite things to do, so I designed the place I
+              would want to do it in: a box eight feet square in a house courtyard, with shelves for
+              walls and space in the middle for one person.
             </p>
             <dl class="pk-facts">
               <div><dt>Site</dt><dd>A house courtyard</dd></div>
@@ -63,32 +59,70 @@ import Footer from "../components/Footer.astro";
           <a href="#model">Model</a>
           <a href="#views">Views</a>
           <a href="#details">Details</a>
+          <a href="#looking-back">Looking back</a>
         </div>
       </nav>
 
       <div class="pk-wrap pk-body">
-        <StageMark id="stage-concept" no="01" label="Concept" say="A reading nook in a house courtyard: what it needs to hold, light and shelter." />
+        <StageMark id="stage-concept" no="01" label="Concept" say="Look closely, read a wall, then make a room out of one." />
         <section id="concept" class="animate-on-scroll-target">
-          <h2>Concept</h2>
+          <h2>What a wall can hold</h2>
+          <p>
+            Two short exercises came before the nook. The first was to watch ink move through water
+            and turn it into a form. The drawings only worked once I stopped explaining the ink and
+            recorded it. The second was to draw the entrances of five houses. This one had moss on
+            the wall, scratches, and a cat flap that had been sealed shut. Big details and small
+            ones, each wall told you something about the people behind it.
+          </p>
+          <div class="pk-grid pk-grid--2">
+            <figure>
+              <img
+                src="assets/projects/sem1/eureka-model.webp"
+                alt="Paper model on a black base: a spiral at the centre with white planes fanning out around it"
+                width="1400" height="1077" loading="lazy" decoding="async"
+              >
+              <figcaption>Exercise 1, “Eureka”: ink in water, as a model</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="assets/projects/sem1/poche-study.webp"
+                alt="Hand-drawn study of a house entrance: illustration, plan, section and elevation, with notes on the moss, the scratches and the sealed cat flap"
+                width="2000" height="1414" loading="lazy" decoding="async"
+              >
+              <figcaption>Exercise 2, poché study: one of five house entrances</figcaption>
+            </figure>
+          </div>
           <div class="pk-grid pk-grid--split">
-            <p>
-              The concept revolves around creating an intimate and immersive reading experience. Key
-              elements include comfortable seating, ample book storage, quality lighting, and a
-              connection to nature, fostering tranquility and focus.
-            </p>
+            <div>
+              <p>
+                Poché is the solid part of a plan, the thickness of a wall. The last brief was to
+                design with it. So the nook is mostly wall: shelves for about 1,000 books, which is
+                two hours of reading a day for eleven years. What is left in the middle is the room.
+              </p>
+              <p>
+                The title borrows from “Guitar, Loneliness and Blue Planet” in <em>Bocchi the
+                Rock!</em>, written in the show by a girl with social anxiety who still wants to be
+                heard. The nook is for that kind of person: alone, but not short of company.
+              </p>
+            </div>
             <figure>
               <img
                 src="assets/projects/sem1/parti.webp"
                 alt="Bubble diagram: the reading nook at the centre, with inspiration, materials, lighting, features, space size, climate, quality and colour palette around it"
                 width="2400" height="1796" loading="lazy" decoding="async"
               >
-              <figcaption>Bubble diagram</figcaption>
+              <figcaption>Concept map, with the note on how the space should feel at the left</figcaption>
             </figure>
           </div>
         </section>
 
         <section id="site" class="animate-on-scroll-target">
-          <h2>Site Analysis</h2>
+          <h2>A quiet corner</h2>
+          <p>
+            The courtyard was private, unused and quiet, which suits a room for one. What it lacked
+            was cover: the sun is harsh and everything there weathers. The nook had to let the light
+            in and keep the rest out.
+          </p>
           <figure>
             <img
               src="assets/projects/sem1/site.webp"
@@ -127,19 +161,14 @@ import Footer from "../components/Footer.astro";
               </ul>
             </div>
           </div>
-          <p>
-            The site benefits from abundant natural light and privacy. Considerations include
-            managing direct sunlight and potential weathering, while leveraging the quiet, secluded
-            nature of the location.
-          </p>
         </section>
 
-        <StageMark id="stage-development" no="02" label="Development" say="Stack of books, model 1, model 2: averaging the slopes into one form." />
+        <StageMark id="stage-development" no="02" label="Development" say="From a stack of books to a box you can reach every corner of." />
         <section id="development" class="animate-on-scroll-target">
           <h2>Development</h2>
           <div class="pk-grid pk-grid--2">
             <div>
-              <h3>Form</h3>
+              <h3>The stack</h3>
               <figure>
                 <img
                   src="assets/projects/sem1/form-building.webp"
@@ -148,13 +177,14 @@ import Footer from "../components/Footer.astro";
                 >
               </figure>
               <p>
-                The form evolves from a simple allocated space, incorporating transparent glazing
-                and wooden compliments, to a stacked, accessible structure that considers optimal
-                viewing angles and user comfort.
+                I started from two things on a bedside: a lamp, for its glow, and a stack of books.
+                The first version copied the stack and looked unnatural. The second twisted it, and
+                the corners became hard to reach. The final one went back to a plain box and kept
+                the stack as sloping bands, averaged from the steeper ones I had tried.
               </p>
             </div>
             <div>
-              <h3>Roof Design</h3>
+              <h3>The roof</h3>
               <figure>
                 <img
                   src="assets/projects/sem1/form-roof.webp"
@@ -163,17 +193,22 @@ import Footer from "../components/Footer.astro";
                 >
               </figure>
               <p>
-                The roof design prioritizes water drainage and protection from the elements,
-                evolving from a simple flat roof to a sloped design that effectively directs
-                rainwater away, ensuring durability.
+                A flat roof would hold water, and a pointed one did not fit the bands. Folding it
+                along one diagonal did both jobs: the rain runs off to two corners, and the slope
+                carries on from the walls.
               </p>
             </div>
           </div>
         </section>
 
-        <StageMark id="stage-final" no="03" label="Final" say="The reading nook, drawn, built and detailed." />
+        <StageMark id="stage-final" no="03" label="Final" say="The wall, the room inside it, and how it holds together." />
         <section id="drawings" class="animate-on-scroll-target">
-          <h2>Plans, Elevations, &amp; Sections</h2>
+          <h2>Thick wall, small room</h2>
+          <p>
+            In plan, the shelves wrap all four sides and the door is cut from the same bands, so
+            from the courtyard it almost disappears. Inside there is a bean bag and a stool for the
+            high shelves. The floor is a mirror, which makes the small room feel bigger.
+          </p>
           <div class="pk-grid pk-grid--3">
             <figure>
               <img
@@ -232,7 +267,11 @@ import Footer from "../components/Footer.astro";
         </section>
 
         <section id="views" class="animate-on-scroll-target">
-          <h2>External Views</h2>
+          <h2>A lamp in the courtyard</h2>
+          <p>
+            By day the walls let soft light in. After dark the LED strips behind the books turn it
+            round, and the nook becomes the bedside lamp it started from.
+          </p>
           <div class="pk-grid pk-grid--2">
             <figure>
               <img
@@ -254,28 +293,27 @@ import Footer from "../components/Footer.astro";
         </section>
 
         <section id="details" class="animate-on-scroll-target">
-          <h2>Details</h2>
+          <h2>Holding it together</h2>
           <p>
-            The details illustrate key construction elements, including the sloped roof connection,
-            simple door mechanism, material usage for shelving and cladding, and foundation details.
-            The axonometric view provides a comprehensive look at the assembled components.
+            Steel pipes do the standing. The shelves clamp to them, the timber bands hang off them,
+            and the roof sits on top with rubber rings to keep the rain out.
           </p>
           <div class="pk-grid pk-grid--2">
             <figure>
               <img
                 src="assets/projects/sem1/detail-a-1-2.webp"
-                alt="Detail A - Roof and Wall"
+                alt="Detail A: a pipe clamp joins the shelf plank to the steel pipe, and a keyhole hanger holds the timber band"
                 width="2400" height="1901" loading="lazy" decoding="async"
               >
-              <figcaption>Detail A: Roof-Wall Junction (Scale 1:2)</figcaption>
+              <figcaption>Detail A: shelf and timber band fixed to the pipe (Scale 1:2)</figcaption>
             </figure>
             <figure>
               <img
                 src="assets/projects/sem1/detail-b-1-5.webp"
-                alt="Detail B - Foundation and Cladding"
+                alt="Detail B: a plate at the head of the pipe bolted to the roof sheet, with rubber rings against water"
                 width="2342" height="1435" loading="lazy" decoding="async"
               >
-              <figcaption>Detail B: Base/Cladding Detail (Scale 1:5)</figcaption>
+              <figcaption>Detail B: roof fixed to the head of the pipe (Scale 1:5)</figcaption>
             </figure>
           </div>
           <figure class="pk-figure--narrow">
@@ -286,6 +324,15 @@ import Footer from "../components/Footer.astro";
             >
             <figcaption>Axonometric Cutaway</figcaption>
           </figure>
+        </section>
+
+        <section id="looking-back" class="animate-on-scroll-target">
+          <h2>Looking back</h2>
+          <p>
+            I designed the structure first and the experience second. It took three more semesters to
+            reverse that order. But the note on the concept map came before any of the structure, and
+            it is still the best description of the project.
+          </p>
         </section>
       </div>
     </main>
