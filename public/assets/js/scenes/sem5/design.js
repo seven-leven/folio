@@ -10,6 +10,7 @@ import { roofFrame } from "./design/roof.js";
 import { joints, plantStems, trueUp } from "./design/steel.js";
 import { systems } from "./design/systems.js";
 import { steady } from "../kit/chance.js";
+import { plumb } from "./lighten.js";
 import { TINT } from "./palette.js";
 
 /**
@@ -43,13 +44,13 @@ export function solarStrips({ house, look, solid, vec, pic }) {
   {
     house.updateMatrixWorld(true);
     const roof = house.getObjectByName("roof"),
-      ray = new T.Raycaster(),
       points = [],
       normals = [],
       _uv = [],
+      over = plumb(roof),
       h = (x, z) => {
-        ray.set(vec(x, 20, z), vec(0, -1, 0));
-        return ray.intersectObject(roof)[0]?.point.y;
+        const heights = over(x, z);
+        return heights.length ? Math.max(...heights) : undefined;
       };
     const stands = [];
     for (let i = 0; i < 22; i++) {
@@ -207,6 +208,7 @@ export function plants({ house, solid, pic }) {
       const m = pic("d22_pottend-plant", 0.95 * w, 0.74 * w, house);
       m.position.set(x, y + 0.6 * w, z);
       m.rotation.y = (q * Math.PI) / 2;
+      m.userData.still = true;
     }
   }
   return { faces };

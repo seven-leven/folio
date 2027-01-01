@@ -5,6 +5,7 @@ import { cluster } from "./context/cluster.js";
 import { mooring } from "./context/mooring.js";
 import { pontoons } from "./context/pontoon.js";
 import { RIM, turned } from "./design/hull.js";
+import { coarser, PHONE } from "./lighten.js";
 import { steady } from "../kit/chance.js";
 
 /**
@@ -24,6 +25,7 @@ export function moorings({ SHARED, night, scene, look, skin, house, solid, vec, 
     solid(bollard, "iron");
     const lamp = new T.Mesh(new T.CylinderGeometry(0.155, 0.155, 0.05, 20, 1, true), deckGlow); // a lit band under its head
     lamp.position.set(x, 0.49, z);
+    lamp.userData.still = true;
     house.add(lamp);
     // and between them, an uplight at the foot of the wall
     const geometry = new T.CylinderGeometry(0.075, 0.09, 0.07, 14);
@@ -31,6 +33,7 @@ export function moorings({ SHARED, night, scene, look, skin, house, solid, vec, 
     solid(geometry, "iron");
     const lens = new T.Mesh(new T.CircleGeometry(0.058, 14).rotateX(-Math.PI / 2), deckGlow);
     lens.position.set(Math.cos(angle) * 3.82, 0.089, Math.sin(angle) * 3.82);
+    lens.userData.still = true;
     house.add(lens);
     for (const y of [0.3, 0.4]) rope(ring(0.165, y, z, x, 10), 0.045, true);
   }
@@ -88,6 +91,7 @@ export function moorings({ SHARED, night, scene, look, skin, house, solid, vec, 
         Z = vec().crossVectors(out, Y);
       m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(out, Y, Z));
       m.position.set(Math.cos(angle) * radius, y, Math.sin(angle) * radius).addScaledVector(out, w * 0.46);
+      m.userData.still = true;
     }
   }
   const { tether, bottom } = mooring({ scene, house, solid, skin, pic, rope, strand, vec, look, SHARED, night });
@@ -140,6 +144,8 @@ export function neighbours({ scene, SHARED, night, look, solo, skin, main, solid
   );
   const plain = new T.CylinderGeometry(6.5, 6.5, 0.16, 72).translate(0, -0.08, 0);
   const beam = new T.CylinderGeometry(6.5, 6.48, 0.4, 72, 1, true).translate(0, -0.36, 0);
+  // on a phone one of their dots is 5 cm wide or more
+  const shapes = main.map((m) => [PHONE ? coarser(m.geometry, [0.4, 0.2, 0.1, 0.05]) : m.geometry, m.name]);
   const near = [
     [-24, -25, 0.42, 0.9],
     [21, -33, 0.46, 2.4],
@@ -150,10 +156,7 @@ export function neighbours({ scene, SHARED, night, look, solo, skin, main, solid
   ].map(([x, z, mist, turn]) => {
     const group = new T.Group(),
       u = { value: mist, gone: { value: 0 } };
-    for (const m of main) {
-      const mesh = new T.Mesh(m.geometry, skin(m.name, u));
-      group.add(mesh);
-    }
+    for (const [shape, kind] of shapes) group.add(new T.Mesh(shape, skin(kind, u)));
     // from this far their decks are plain
     group.add(new T.Mesh(plain, skin("wood", u)), new T.Mesh(beam, skin("concrete", u)));
     group.position.set(x, 0, z);

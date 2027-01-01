@@ -4,6 +4,7 @@
  * the core; and the panel's stiffening ribs run between the two, three of them over the posts further out.
  */
 import * as T from "three";
+import { plumb } from "../lighten.js";
 import { bench } from "./steel.js";
 
 const RAD = Math.PI / 180;
@@ -47,14 +48,12 @@ function bar(pairs, deep, closed) {
 export function roofFrame({ house, solid, steel, dark, panel }) {
   house.updateMatrixWorld(true);
   const roof = house.getObjectByName("roof");
-  const ray = new T.Raycaster();
-  const UP = new T.Vector3(0, 1, 0);
+  const over = plumb(roof);
   // the underside of the roof at a radius and an angle
   const under = (r, deg) => {
     for (let q = r; q > r - 0.5; q -= 0.05) {
-      ray.set(new T.Vector3(Math.sin(deg * RAD) * q, 8, Math.cos(deg * RAD) * q), UP);
-      const hit = ray.intersectObject(roof)[0];
-      if (hit) return hit.point.y - 0.004;
+      const heights = over(Math.sin(deg * RAD) * q, Math.cos(deg * RAD) * q).filter((y) => y >= 8);
+      if (heights.length) return Math.min(...heights) - 0.004;
     }
     return 8.4;
   };

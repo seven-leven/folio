@@ -47,10 +47,15 @@ export function flock(groups, rnd, keep) {
         ];
         for (const other of members) {
           if (other === fish) continue;
-          const [dx, dy, dz] = [other.x - fish.x, other.y - fish.y, (other.z - fish.z) * 0.35]; // spread across the picture, not behind each other
+          // spread across the picture, not behind each other
+          const dx = other.x - fish.x;
+          const dy = other.y - fish.y;
+          const dz = (other.z - fish.z) * 0.35;
+          const apartSq = dx * dx + dy * dy + dz * dz;
+          if (apartSq * 0.5 > see) continue; // never nearer than this, whichever way it heads
           const along = dx * headX + dy * headY + dz * headZ;
           // longer than they are tall, so they rank up nose to tail with rows close above each other
-          const distanceSq = (dx * dx + dy * dy + dz * dz - along * along) * 1.5 + along * along * 0.5;
+          const distanceSq = (apartSq - along * along) * 1.5 + along * along * 0.5;
           if (distanceSq > see || along < -gap * 2.2) continue;
           const distance = Math.sqrt(distanceSq) + 1e-4;
           if (distance < gap) {
