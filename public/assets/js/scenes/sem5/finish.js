@@ -1,6 +1,7 @@
 /** The finish of Semester 5: printed on a postcard, with the drawing's thick white outline. */
 /** @import { Made } from "types/sem5.ts" */
 import * as T from "three";
+import { join, PHONE } from "./lighten.js";
 import { afterDark } from "./night/after-dark.js";
 import { postcardVertex, postcardFragment } from "./shaders/look.js";
 
@@ -23,7 +24,7 @@ export function postcard({ tex, house, near }) {
       ...dusk.uniforms,
     },
     vertexShader: postcardVertex,
-    fragmentShader: postcardFragment({ dusk }),
+    fragmentShader: postcardFragment({ dusk, turns: PHONE ? 10 : 16 }),
   });
   const postScene = new T.Scene(),
     postCamera = new T.Camera();
@@ -65,4 +66,12 @@ export function outline({ renderer, scene, camera, controls, house, skin, rad, p
     post.uniforms.lw.value = Math.max(0.0028, 0.085 * px);
   };
   return { TURN, outline };
+}
+
+/**
+ * What stands still and is made alike, drawn in one go
+ * @param {Made} made
+ */
+export function joined({ scene }) {
+  join(scene);
 }

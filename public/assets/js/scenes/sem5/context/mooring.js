@@ -10,6 +10,7 @@ import * as T from "three";
 import { steady } from "../../kit/chance.js";
 import { current } from "../waves.js";
 import { groundFragment, groundVertex } from "../shaders/mooring.js";
+import { PHONE } from "../lighten.js";
 import { forCopies } from "./copies.js";
 
 const LINES = 8;
@@ -34,7 +35,7 @@ const angleOf = (i) => ((i + 0.5) / LINES) * Math.PI * 2;
 
 /** An oyster: two cupped shells, one deeper, with a pointed hinge and a frilled edge. Hangs from the hinge, 1 long. */
 function oyster(rnd) {
-  const [ROUND, OUT] = [22, 6];
+  const [ROUND, OUT] = [22, PHONE ? 3 : 6];
   const points = [];
   const faces = [];
   const frill = Array.from({ length: ROUND }, () => rnd());
@@ -248,19 +249,19 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
   const beads = edges.map((from, i) =>
     Array.from({ length: NODES }, (_, j) => {
       const p = from.clone().lerp(eyes[i], j / (NODES - 1));
-      return { p, was: p.clone() };
+      return { p, was: p.clone(), flow: vec() }; // flow: what the water does there
     }),
   );
-  const [water, go, apart, place] = [vec(), vec(), vec(), vec()];
-  function swing(time, turn, back, tide) {
+  const [go, apart, place] = [vec(), vec(), vec()];
+  function swing(time, turn, back, tide, fresh = true) {
     beads.forEach((line, i) => {
-      line.forEach(({ p, was }, j) => {
+      line.forEach(({ p, was, flow }, j) => {
         if (j === 0 || j === NODES - 1) return;
         const k = isChain(j) ? "chain" : "rope";
         go.subVectors(p, was);
         was.copy(p);
-        current(place.copy(p).applyQuaternion(turn), time, water).applyQuaternion(back).multiplyScalar(STEP);
-        go.lerp(water, 1 - Math.exp(-DRAG[k] * STEP));
+        if (fresh) current(place.copy(p).applyQuaternion(turn), time, flow).applyQuaternion(back).multiplyScalar(STEP);
+        go.lerp(flow, 1 - Math.exp(-DRAG[k] * STEP));
         p.add(go);
         p.y -= PULL[k] * STEP * STEP;
       });
@@ -385,7 +386,7 @@ export function mooring({ scene, house, solid, skin, pic, rope, strand, vec, loo
     if (!settled) {
       ground.quaternion.copy(turn);
       lines.quaternion.copy(turn);
-      for (let i = 0; i < 500; i++) swing(0, turn, back, tide);
+      for (let i = 0; i < 500; i++) swing(0, turn, back, tide, i % 10 === 0); // the water stands still meanwhile
       draw();
       settled = true;
     }

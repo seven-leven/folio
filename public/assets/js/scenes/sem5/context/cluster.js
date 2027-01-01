@@ -115,6 +115,7 @@ export function cluster({ scene, solid, skin, pic, look, SHARED, night, rnd, dis
     const group = new T.Group();
     const u = { value: mist, gone: { value: 0 } };
     const bark = skin("bark", u, stand);
+    bark.userData.same = "bark"; // a tree is one piece
     for (const w of wood) solid(w, bark, group);
     const leaves = pic("d22_pottend-plant", 1, 1, group, { dist: stand, gone: u.gone, mist, give: 0.26, from: 1 });
     leaves.geometry = crown;
@@ -135,6 +136,7 @@ export function cluster({ scene, solid, skin, pic, look, SHARED, night, rnd, dis
   scene.add(deck);
   const worn = { value: 0.12, gone: { value: 0 } };
   const wear = Object.fromEntries(["walk", "bench", "concrete"].map((k) => [k, skin(k, worn, stand)]));
+  for (const k in wear) wear[k].userData.same = k;
   const box = (k, x, y, z, w, h, d) => {
     const m = solid(new T.BoxGeometry(w, h, d).translate(x, y + h / 2, z), wear[k], deck);
     m.castShadow = false;

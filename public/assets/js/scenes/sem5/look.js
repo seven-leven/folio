@@ -6,6 +6,7 @@ import { dress } from "../kit/controls.js";
 import { loadPack } from "../kit/pack.js";
 import { sway } from "./background/breeze.js";
 import { OPENING } from "./design/doors.js";
+import { PHONE } from "./lighten.js";
 import { FAR } from "./measures.js";
 import { wave, skinUniforms, skinTexture, skinCut, pictureLight, ropeTwist } from "./shaders/look.js";
 import { SUNK } from "./shaders/water.js";
@@ -55,7 +56,7 @@ export function light({ nightButton, tex, scene }) {
   const sun = new T.DirectionalLight(0xfff0d8, 1.9);
   sun.position.set(-14, 20, 17);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(PHONE ? 1024 : 2048);
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 13, bottom: -9, near: 1, far: 60 });
@@ -117,6 +118,7 @@ export function materials({ tex, SHARED, night }) {
     if (kind === "paper")
       Object.assign(material, { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -6 }); // over the deck boards it lies on
     material.customProgramCacheKey = () => `sem5-${kind}`; // each kind is its own program
+    if (!mist && dist === SHARED.d) material.userData.same = kind;
     return material;
   }
   return { look, solo, skin };
@@ -169,6 +171,7 @@ export function tools({ tex, SHARED, night, house, skin }) {
         );
     };
     mesh.material.customProgramCacheKey = () => `sem5-pic-${give > 0}-${sunk}`;
+    if (dist === SHARED.d && !mist && !give) mesh.material.userData.same = `${file} ${lit} ${sunk}`;
     at.add(mesh);
     return mesh;
   }
@@ -193,6 +196,7 @@ export function tools({ tex, SHARED, night, house, skin }) {
     return material;
   };
   const ropeMaterial = ropeSkin();
+  ropeMaterial.userData.same = "twist";
   function rope(pts, rad = 0.05, closed = false) {
     const c = new T.CatmullRomCurve3(pts, closed),
       len = c.getLength(),
@@ -212,6 +216,7 @@ export function tools({ tex, SHARED, night, house, skin }) {
       vec(x + Math.cos((i / n) * 2 * Math.PI) * R, y, z + Math.sin((i / n) * 2 * Math.PI) * R),
     );
   const deckGlow = new T.MeshBasicMaterial({ color: 0x8d8a80, side: T.DoubleSide });
+  deckGlow.userData.same = "glow";
   deckGlow.onBeforeCompile = (shader) => {
     // goes with the part of the deck that is sliced off
     Object.assign(shader.uniforms, { un: SHARED.n, ud: SHARED.d });

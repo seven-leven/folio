@@ -3,6 +3,7 @@
 import * as T from "three";
 import { LEVEL } from "./context/pontoon.js";
 import { afloat } from "./design/afloat.js";
+import { PHONE } from "./lighten.js";
 import { FAR, WATERLINE } from "./measures.js";
 import { swell, tideAt } from "./waves.js";
 
@@ -13,7 +14,9 @@ const UP = new T.Vector3(0, 1, 0);
  * @param {Made} made
  */
 export function sizes({ renderer, camera, controls, post, state }) {
-  function resize(w, h, dots) {
+  function resize(w, h, most) {
+    // in full screen a phone would have four times the dots to draw
+    const dots = PHONE ? Math.max(1.6, Math.min(most, Math.sqrt(1e6 / (w * h)))) : most;
     renderer.setPixelRatio(dots);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -36,7 +39,9 @@ export function sizes({ renderer, camera, controls, post, state }) {
     post.uniforms.px.value.set(1 / drawnSize.x, 1 / drawnSize.y);
     post.uniforms.asp.value = w / h;
     state.mask?.dispose();
-    state.mask = new T.WebGLRenderTarget(drawnSize.x, drawnSize.y, { samples: 4 });
+    const part = PHONE ? 0.5 : 1; // the white outline is drawn from it, and is wide
+    const [across, down] = [drawnSize.x, drawnSize.y].map((v) => Math.ceil(v * part));
+    state.mask = new T.WebGLRenderTarget(across, down, { samples: 4 });
     post.uniforms.mk.value = state.mask.texture;
   }
   return { resize };
@@ -98,8 +103,18 @@ export function frames({
   state,
 }) {
   let cutAt = +slider.value;
-  state.shadowEvery = 1;
+  state.shadowEvery = PHONE ? 3 : 1; // the sun rides with the house, so they hardly move
   let count = 0;
+  let waited = 0;
+  const since = () => {
+    let last = 0;
+    return () => {
+      const gone = waited - last;
+      last = waited;
+      return gone;
+    };
+  };
+  const [ropesWait, shoalsWait] = [since(), since()];
   const others = near.map((g) => afloat(g.position.x, g.position.z));
   const lean = new T.Quaternion();
   const afloatAt = new T.Vector3();
@@ -149,7 +164,10 @@ export function frames({
     // the tide: the houses, paths and sea ride it, so what stands on the bottom goes down as the water comes up
     const tide = still ? 0 : tideAt(now);
     ride(now);
-    tether(now, still ? 0 : dt, TURN, tide);
+    // on a phone the ropes and the shoals take turns, a frame each
+    waited += still ? 0 : dt;
+    const both = !PHONE || count === 1;
+    if (both || count % 2) tether(now, ropesWait(), TURN, tide);
     between.turn(facing, yaw, tide, now);
     isle.position.y = WATERLINE + 3.1 - tide;
     dusk.set(night.value, camera, show);
@@ -170,7 +188,7 @@ export function frames({
       m.scale.x = dir * m.userData.faces;
     });
     hunt(now, still ? 0 : dt, SHARED.d.value);
-    alive(now, still ? 0 : dt, SHARED.d.value, show, tide);
+    if (both || count % 2 === 0) alive(now, shoalsWait(), SHARED.d.value, show, tide);
     blow(show * T.MathUtils.smoothstep(facing.z, 0.8, 0.96));
     near.forEach((g, i) => {
       const { at } = others[i];
@@ -220,11 +238,18 @@ export function frames({
  * Once every picture is in
  * @param {Made} made
  */
-export async function ready({ stage, slider, pack, renderer, near, state }) {
+export async function ready({ stage, slider, pack, renderer, scene, camera, near, state }) {
   await pack.ready();
+  // the drawing code is made ready off the page's own thread, for the kind of picture it will draw into
+  const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType });
+  renderer.setRenderTarget(target);
+  const compiled = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  await compiled;
+  target.dispose();
   slider.addEventListener("input", () => stage.classList.toggle("is-sliced", slider.value > 0.5));
   const lighter = (step) => {
-    state.shadowEvery = step === 1 ? 3 : 6;
+    state.shadowEvery = step === 1 && !PHONE ? 3 : 6;
     if (step === 2)
       near.slice(3).forEach((g) => {
         g.visible = false;

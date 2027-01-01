@@ -42,7 +42,7 @@ diffuseColor.rgb*=mix(c,c*vec3(.55,.85,.50),smoothstep(-.9,-1.5,vW.y));
 
 export const postcardVertex = /* glsl */ `varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 
-export const postcardFragment = ({ dusk }) => /* glsl */ `
+export const postcardFragment = ({ dusk, turns }) => /* glsl */ `
 varying vec2 u;
 uniform sampler2D c,z,card,mk;
 uniform float lw;
@@ -61,8 +61,8 @@ void main(){
   float line=1.-.93*smoothstep(-1.2,-1.5,at.y)*max(smoothstep(6.6,7.6,length(at.xz)),smoothstep(-3.1,-3.5,at.y));
   k=mix(k,vec3(.20,.19,.20),.5*smoothstep(.02,.09,e/m)*step(m,90.)*line);
   float o=0.;
-  for(int i=0;i<16;i++){
-    float a=float(i)*.3927;
+  for(int i=0;i<${turns};i++){
+    float a=float(i)*${((2 * Math.PI) / turns).toFixed(4)};
     vec2 q=vec2(cos(a)/asp,sin(a))*lw;
     o=max(o,max(texture2D(mk,u+q).a,texture2D(mk,u+q*.5).a));
   }
