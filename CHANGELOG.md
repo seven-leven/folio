@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- 2027-01-01 | Semester 1: a room for myself, told in my own words
 - 2027-01-01 | Sem 5's 3D scene opens sooner and runs faster, above all on phones
 - 2027-01-01 | Sem 5: the mooring lines hold the house, which drifts until they pull tight
 - 2027-01-01 | Semester 5: diagram 6 shows the house drifting on its ropes
