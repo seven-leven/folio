@@ -15,6 +15,7 @@ commit.
 
 ## Unreleased
 
+- 2027-01-02 | Professional map: 172 projects on 88 islands, every ward and phase filled in
 - 2027-01-01 | Semester 1: a room for myself, told in my own words
 - 2027-01-01 | Sem 5's 3D scene opens sooner and runs faster, above all on phones
 - 2027-01-01 | Sem 5: the mooring lines hold the house, which drifts until they pull tight
