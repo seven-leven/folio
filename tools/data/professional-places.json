@@ -1,5 +1,5 @@
 {
-  "_about": "Where each project in the register is. 'locations' maps the register's Location column to an atoll and island; 'projects' overrides single projects by their exact Project name (use 'sites' for a project on several islands, or 'area' to set a Malé ward / Hulhumalé phase). Atoll null = not placed on the map yet.",
+  "_about": "Where each project in the register is. 'locations' maps the register's Location column to an atoll and island; 'projects' overrides single projects by their number in the register's # column, so no project names are public (use 'sites' for a project on several islands, or 'area' to set a Malé ward / Hulhumalé phase). Atoll null = not placed on the map yet.",
   "locations": {
     "Malé": {
       "atoll": "Malé",
@@ -78,9 +78,8 @@
       "island": "Dhiffushi"
     },
     "K. (Kaafu) Thulhadhoo": {
-      "atoll": "Kaafu",
-      "island": "Thulusdhoo",
-      "note": "register typo for Thulusdhoo"
+      "atoll": "Baa",
+      "island": "Thulhaadhoo"
     },
     "Kuda huraa": {
       "atoll": "Kaafu",
@@ -149,70 +148,113 @@
     "Multiple Island (55)": {
       "atoll": null,
       "note": "local councils across 55 islands (list to add)"
+    },
+    "ADh. Mahibadhoo": {
+      "atoll": "Alif Dhaal",
+      "island": "Mahibadhoo"
+    },
+    "R. Dhuvaafaru": {
+      "atoll": "Raa",
+      "island": "Dhuvaafaru"
+    },
+    "AA. Himandhoo": {
+      "atoll": "Alif Alif",
+      "island": "Himandhoo"
+    },
+    "Not recorded": {
+      "atoll": null,
+      "note": "a project whose island isn't recorded"
     }
   },
   "projects": {
-    "IUM Capmuses": {
-      "sites": [
-        {
-          "atoll": "Thaa",
-          "island": "Veymandoo"
-        },
-        {
-          "atoll": "Shaviyani",
-          "island": "Funadhoo"
-        },
-        {
-          "atoll": "Lhaviyani",
-          "island": "Naifaru"
-        },
-        {
-          "atoll": "Lhaviyani",
-          "island": "Hinnavaru"
-        }
-      ]
-    },
-    "labor accommodation (50pax)": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "toilet (1 per 6 person)": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "kitchen and pantry": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "dinning facility": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "4x store": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "laundry": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "mosque": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "site office": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "Temp buildings": {
-      "atoll": "Kaafu",
-      "island": "Baccarat (resort island)"
-    },
-    "2d render Floor Plans": {
+    "1": {
       "atoll": "Vaavu",
       "island": "Accor (resort island)"
     },
-    "Lot 1 2 and 3 Airports Designs": {
+    "2": {
+      "area": "Machchangolhi"
+    },
+    "3": {
+      "area": "Hulhumalé Phase 1"
+    },
+    "4": {
+      "area": "Machchangolhi"
+    },
+    "25": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "26": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "27": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "28": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "29": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "30": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "31": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "32": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "33": {
+      "atoll": "Kaafu",
+      "island": "Baccarat (resort island)"
+    },
+    "39": {
+      "area": "Hulhumalé Phase 1"
+    },
+    "57": {
+      "area": "Hulhumalé Phase 1"
+    },
+    "58": {
+      "area": "Hulhumalé Phase 1"
+    },
+    "59": {
+      "area": "Hulhumalé Phase 1"
+    },
+    "61": {
+      "area": "Maafannu"
+    },
+    "63": {
+      "area": "Machchangolhi"
+    },
+    "68": {
+      "area": "Henveiru"
+    },
+    "69": {
+      "area": "Hulhumalé Phase 2"
+    },
+    "71": {
+      "area": "Machchangolhi"
+    },
+    "80": {
+      "area": "Maafannu"
+    },
+    "81": {
+      "sites": [
+        {
+          "atoll": null,
+          "note": "a lagoon in Ari Atoll"
+        }
+      ]
+    },
+    "82": {
       "sites": [
         {
           "atoll": "Shaviyani"
@@ -235,7 +277,22 @@
       ],
       "note": "islands to add; the atolls are from memory"
     },
-    "Stamping": {
+    "85": {
+      "area": "Galolhu"
+    },
+    "86": {
+      "area": "Hulhumalé Phase 2"
+    },
+    "87": {
+      "area": "Machchangolhi"
+    },
+    "99": {
+      "area": "Hulhumalé Phase 1"
+    },
+    "121": {
+      "area": "Galolhu"
+    },
+    "126": {
       "sites": [
         {
           "atoll": "Raa"
@@ -248,30 +305,288 @@
         },
         {
           "atoll": "Malé",
-          "island": "Hulhumalé"
+          "island": "Hulhumalé",
+          "area": "Hulhumalé Phase 1"
         }
       ],
       "note": "islands to add"
     },
-    "Majeediyya school School": {
-      "area": "Henveiru"
-    },
-    "Medina School": {
-      "island": "Hulhumalé"
-    },
-    "Alimathaage": {
+    "131": {
       "area": "Galolhu"
     },
-    "Alimathaage Theater Design": {
-      "area": "Galolhu"
-    },
-    "Kelaavi": {
-      "area": "Galolhu"
-    },
-    "Hulhumale Fire Station": {
+    "134": {
       "area": "Hulhumalé Phase 2"
     },
-    "AIS Hulhumale": {
+    "142": {
+      "area": "Machchangolhi"
+    },
+    "143": {
+      "area": "Galolhu"
+    },
+    "144": {
+      "area": "Machchangolhi"
+    },
+    "145": {
+      "sites": [
+        {
+          "atoll": "Haa Alif",
+          "island": "Maarandhoo"
+        },
+        {
+          "atoll": "Haa Alif",
+          "island": "Thuraakunu"
+        },
+        {
+          "atoll": "Haa Alif",
+          "island": "Uligamu"
+        },
+        {
+          "atoll": "Haa Alif",
+          "island": "Muraidhoo"
+        },
+        {
+          "atoll": "Haa Alif",
+          "island": "Baarah"
+        },
+        {
+          "atoll": "Haa Alif",
+          "island": "Filladhoo"
+        },
+        {
+          "atoll": "Haa Alif",
+          "island": "Thakandhoo"
+        },
+        {
+          "atoll": "Haa Alif",
+          "island": "Utheemu"
+        },
+        {
+          "atoll": "Haa Dhaalu",
+          "island": "Naavaidhoo"
+        },
+        {
+          "atoll": "Haa Dhaalu",
+          "island": "Nellaidhoo"
+        },
+        {
+          "atoll": "Haa Dhaalu",
+          "island": "Nolhivaramu"
+        },
+        {
+          "atoll": "Haa Dhaalu",
+          "island": "Nolhivaranfaru"
+        },
+        {
+          "atoll": "Shaviyani",
+          "island": "Lhaimagu"
+        },
+        {
+          "atoll": "Shaviyani",
+          "island": "Maaungoodhoo"
+        },
+        {
+          "atoll": "Shaviyani",
+          "island": "Maroshi"
+        },
+        {
+          "atoll": "Shaviyani",
+          "island": "Bilehffahi"
+        },
+        {
+          "atoll": "Noonu",
+          "island": "Kudafari"
+        },
+        {
+          "atoll": "Noonu",
+          "island": "Maafaru"
+        },
+        {
+          "atoll": "Noonu",
+          "island": "Holhudhoo"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Alifushi"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Rasmaadhoo"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Innamaadhoo"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Inguraidhoo"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Fainu"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Kinolhas"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Maduvari"
+        },
+        {
+          "atoll": "Raa",
+          "island": "Maakurathu"
+        },
+        {
+          "atoll": "Baa",
+          "island": "Dhonfanu"
+        },
+        {
+          "atoll": "Baa",
+          "island": "Hithaadhoo"
+        },
+        {
+          "atoll": "Baa",
+          "island": "Kendhoo"
+        },
+        {
+          "atoll": "Lhaviyani",
+          "island": "Olhuvelifushi"
+        },
+        {
+          "atoll": "Lhaviyani",
+          "island": "Hinnavaru"
+        },
+        {
+          "atoll": "Kaafu",
+          "island": "Gulhi"
+        },
+        {
+          "atoll": "Alif Alif",
+          "island": "Himandhoo"
+        },
+        {
+          "atoll": "Alif Alif",
+          "island": "Bodufolhudhoo"
+        },
+        {
+          "atoll": "Alif Alif",
+          "island": "Rasdhoo"
+        },
+        {
+          "atoll": "Alif Alif",
+          "island": "Thoddoo"
+        },
+        {
+          "atoll": "Alif Alif",
+          "island": "Ukulhas"
+        },
+        {
+          "atoll": "Alif Dhaal",
+          "island": "Omadhoo"
+        },
+        {
+          "atoll": "Alif Dhaal",
+          "island": "Dhangethi"
+        },
+        {
+          "atoll": "Vaavu",
+          "island": "Keyodhoo"
+        },
+        {
+          "atoll": "Meemu",
+          "island": "Naalaafushi"
+        },
+        {
+          "atoll": "Faafu",
+          "island": "Magoodhoo"
+        },
+        {
+          "atoll": "Faafu",
+          "island": "Nilandhoo"
+        },
+        {
+          "atoll": "Dhaalu",
+          "island": "Rinbudhoo"
+        },
+        {
+          "atoll": "Thaa",
+          "island": "Kandoodhoo"
+        },
+        {
+          "atoll": "Thaa",
+          "island": "Vandhoo"
+        },
+        {
+          "atoll": "Thaa",
+          "island": "Hirilandhoo"
+        },
+        {
+          "atoll": "Laamu",
+          "island": "Maamendhoo"
+        },
+        {
+          "atoll": "Gaafu Alif",
+          "island": "Villingili"
+        },
+        {
+          "atoll": "Gaafu Alif",
+          "island": "Gemanafushi"
+        },
+        {
+          "atoll": "Gaafu Alif",
+          "island": "Kanduhulhudhoo"
+        },
+        {
+          "atoll": "Gaafu Alif",
+          "island": "Kolamaafushi"
+        },
+        {
+          "atoll": "Gaafu Alif",
+          "island": "Dhevvadhoo"
+        },
+        {
+          "atoll": "Gaafu Dhaalu",
+          "island": "Vaadhoo"
+        }
+      ]
+    },
+    "146": {
+      "area": "Hulhumalé Phase 1"
+    },
+    "151": {
+      "island": "Hulhumalé",
+      "area": "Hulhumalé Phase 1"
+    },
+    "152": {
+      "area": "Maafannu"
+    },
+    "155": {
+      "area": "Henveiru"
+    },
+    "166": {
+      "sites": [
+        {
+          "atoll": "Thaa",
+          "island": "Veymandoo"
+        },
+        {
+          "atoll": "Shaviyani",
+          "island": "Funadhoo"
+        },
+        {
+          "atoll": "Lhaviyani",
+          "island": "Naifaru"
+        },
+        {
+          "atoll": "Lhaviyani",
+          "island": "Hinnavaru"
+        }
+      ]
+    },
+    "170": {
+      "area": "Henveiru"
+    },
+    "180": {
       "area": "Hulhumalé Phase 1"
     }
   }

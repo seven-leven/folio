@@ -21,7 +21,7 @@ numpy, pandas, scipy, scikit-learn and requests (and torch for `titanic.py`).
 
 `professional.py` is different: it reads the work project register (Excel) and writes the per-atoll counts, the Greater
 Malé breakdown and the stats straight into the map section of `src/pages/index.astro`. Locations are placed with
-`professional-places.json`: add a register location there, or override a single project by its exact name (`sites` for
+`professional-places.json`: add a register location there, or override a single project by its number in the register's `#` column (`sites` for
 several islands, `area` for a Malé ward or Hulhumalé phase). The script prints anything it couldn't place.
 
 ```

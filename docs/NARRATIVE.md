@@ -19,7 +19,7 @@ Every page on the site is good on its own. Together they don't yet tell one stor
 - **The hero shows Semesters 1–4,** with Sem 4 as the main tile. The two newest and strongest
   semesters (5 and 6) aren't on the first screen.
 - **The sections are a list of folders:** Academic, Professional, Personal, Skills, About.
-  Nothing connects the engineering degree to the architecture, the 156 projects to the
+  Nothing connects the engineering degree to the architecture, the 172 projects to the
   coursework, or the birds and the code to either.
 - **The semesters are told unevenly.** Sem 5 and 6 are told as stories ("Searching",
   "Testing", "Yielding", "Looking back"; "Goods are counted. People are known."). Sem 1–3 are
@@ -68,7 +68,7 @@ known." And the counting is everywhere:
 | Counting (the engineer) | Knowing (the architect) |
 |---|---|
 | Wind load on a 14-storey tower; forty years of wind data | A courtyard you can see the sky from (Sem 6) |
-| 156 projects across 19 atolls, counted by atoll | A host family who wants guests and privacy (Sem 4) |
+| 172 projects across 20 atolls, counted by atoll | A host family who wants guests and privacy (Sem 4) |
 | 15 of 204 birds drawn, live | Each bird drawn by hand, one at a time |
 | A mancala bot, a Coup rating, a Titanic model | Why I kept losing, and what the bot taught me |
 | A breakwater sized to the waves | An island's people who use the shore (Thulusdhoo) |
@@ -97,7 +97,7 @@ Where they disagree with the mindset shift, the shift wins.
 
 | Reader | Time | Arrives via | Must leave knowing | Path |
 |---|---|---|---|---|
-| Employer (engineering or architecture firm) | 1–2 min | CV link, LinkedIn | Both degrees are real; I can take a design to drawings; 156 projects of practice | Hero → Professional map → one semester → CV |
+| Employer (engineering or architecture firm) | 1–2 min | CV link, LinkedIn | Both degrees are real; I can take a design to drawings; 172 projects of practice | Hero → Professional map → one semester → CV |
 | Tutor, jury, admissions | 10–30 min | Course, application | How I think; how I've grown from Sem 1 to 6; that I reflect | Hero → Academic arc → Sem 6 → Sem 1 → Looking back |
 | Peer or islander | 2–5 min | Shared link, Tumblr | That this is about places they know | Hero → a semester in their island or ward → birds |
 | Someone from the code side | 3–10 min | GitHub, a coding page | That the code solves my own problems, and connects to the rest | Coding page → timeline → "This portfolio" → hero |
@@ -118,7 +118,7 @@ chapter titles that say something.
 |---|---|---|---|
 | Prologue | Hero | **Who I am, in one sentence** + the strongest image (Sem 6 or 5) | State the through-line |
 | Part 1 | 01 Academic | **01 Learning to count, learning to know**: engineering (2019–23), then six semesters (2023–26) | Show the growth |
-| Part 2 | 02 Professional | **02 In practice**: 156 projects, and two or three of them told | Prove it works in the real world |
+| Part 2 | 02 Professional | **02 In practice**: 172 projects, and two or three of them told | Prove it works in the real world |
 | Part 3 | 03 Personal | **03 After hours**: the birds, the code, the kitchen | Show what I do unasked |
 | Epilogue | Skills, About, Contact | **About me** in my own words, then skills as evidence, then contact | Make it personal, then easy to act on |
 
@@ -135,7 +135,7 @@ what changed.
 - **Line 2, through-line**, not a title. Draft: _"I'm a civil engineer studying architecture in
   Malé. Engineering taught me to count; architecture is teaching me to know."_
 - **Line 3, the proof**, in numbers that are true: _"Six studio semesters, a 14-storey tower,
-  156 projects across 19 atolls, and 15 of the Maldives' 204 birds drawn so far."_
+  172 projects across 20 atolls, and 15 of the Maldives' 204 birds drawn so far."_
 - **Image:** the strongest current work. Today that's Sem 5 or 6, not Sem 4. **(you)** Which
   single image would you hang on a wall?
 - **Buttons:** "See the work" and "Download CV". Nothing else.
@@ -169,7 +169,7 @@ to the next. Draft hand-over lines, to be replaced by your own:
 
 ### Part 2: in practice
 
-The map (156 projects, 19 atolls, 33 islands) shows reach; it doesn't show what you did.
+The map (172 projects, 20 atolls, 88 islands) shows reach; it doesn't show what you did.
 
 - Add **two or three projects told in a paragraph each:** the site, my part, the drawing I'm
   proudest of, what it taught me. **(you)** Which ones, and what can be shown publicly?
@@ -218,7 +218,7 @@ pitch). The narrative adds four:
 3. **One honest admission per page.** What didn't work, a dead end, a crit comment. Sem 5's
    "Looking back" and Sem 1's "Looks too unnatural" sketches already do it; it's what makes a
    page believable.
-4. **Numbers only when they're true and help.** 156 projects, 15 of 204 birds, 84 homes. Never
+4. **Numbers only when they're true and help.** 172 projects, 15 of 204 birds, 84 homes. Never
    round up, never "100+".
 
 ## 7. Joins between pages

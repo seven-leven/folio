@@ -4,7 +4,8 @@ into the homepage map, legend and stats (src/pages/index.astro).
 Usage: python tools/data/professional.py "<Project Register (standardised).xlsx>"
 
 - Counts projects marked "In Your Tenure" = Yes on the "Project Register" sheet.
-- Places each one with tools/data/professional-places.json (edit that to place more).
+- Places each one with tools/data/professional-places.json (edit that to place more). It is public, so
+  projects are keyed by their number in the register's # column, never by name.
 - Greater Malé is split into areas: Malé wards from the building prefix (H. Henveiru,
   G. Galolhu, M. Machchangolhi, Ma. Maafannu); Hulhumalé phases from 5-digit lot numbers
   (1xxxx Phase 1, 2xxxx Phase 2); S-prefixed lots (e.g. "S8 G14") and 3xxxx lots are Thilafushi plots.
@@ -53,7 +54,7 @@ unplaced = []
 unclear_male = []
 for r in mine:
     project, location = str(r[2]).strip(), r[4]
-    override = PLACES["projects"].get(project, {})
+    override = PLACES["projects"].get(str(r[0]), {})
     if "sites" in override:
         sites = override["sites"]
     else:
@@ -65,7 +66,7 @@ for r in mine:
         sites = [place]
     placed = [s for s in sites if s.get("atoll")]
     if not placed:
-        unplaced.append((project, r[1], sites[0].get("note", "")))
+        unplaced.append((f"#{r[0]} {project}", r[1], sites[0].get("note", "")))
         continue
     for atoll in {s["atoll"] for s in placed}:
         per_atoll[atoll] += 1
@@ -76,11 +77,11 @@ for r in mine:
             area = s.get("area") or male_area(s.get("island", "Hulhumalé"), project)
             areas[area] += 1
             if "not recorded" in area:
-                unclear_male.append((area, project))
+                unclear_male.append((area, f"#{r[0]} {project}"))
 
 total = len(mine)
 placed_total = total - len(unplaced)
-atolls_with_work = sum(1 for a in ATOLLS if per_atoll[a])
+atolls_with_work = sum(1 for a in ATOLLS if per_atoll[a] and a != "Malé")  # Malé is a map area, not an atoll
 
 # --- Write into index.astro -------------------------------------------------------------
 html = INDEX.read_text(encoding="utf-8")
